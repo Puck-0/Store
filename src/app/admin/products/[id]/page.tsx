@@ -8,7 +8,7 @@ import { store } from "@/config/store";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Product, ProductColor } from "@/lib/types";
-import { addColor, deleteColor, deleteProduct, removeImage, saveStock, updateProduct } from "../actions";
+import { addColor, addImages, deleteColor, deleteProduct, removeImage, saveStock, updateProduct } from "../actions";
 
 export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   if ((await getProfile())?.role !== "admin") notFound();
@@ -66,7 +66,12 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                   </li>
                 ))}
               </ul>
-              <ImageUpload productId={product.id} colorId={color.id} />
+              <ImageUpload
+                folder={`${product.id}/${color.id}`}
+                save={addImages.bind(null, color.id)}
+                label="Add images"
+                multiple
+              />
 
               <ActionForm action={saveStock.bind(null, color.id)} submit="Save stock" className="flex flex-col gap-3">
                 <fieldset>

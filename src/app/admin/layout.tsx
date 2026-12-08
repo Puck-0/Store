@@ -10,9 +10,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">
-      <nav className="mb-6 flex gap-4 border-b pb-3">
+      <nav className="mb-6 flex flex-wrap gap-4 border-b pb-3">
         <Link href="/admin">Overview</Link>
         <Link href="/admin/products">Products</Link>
+        <Link href="/admin/coupons">Coupons</Link>
+        <Link href="/admin/events">Events</Link>
       </nav>
       {children}
     </div>

@@ -4,18 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { parseWhole, readProduct, slugify } from "@/lib/product-input";
-import { IMAGE_BUCKET, storagePath } from "@/lib/storage";
+import { removeFiles } from "@/lib/remove-files";
+import { storagePath } from "@/lib/storage";
 import type { FormState } from "@/components/admin/action-form";
-
-type Db = Awaited<ReturnType<typeof requireAdmin>>;
 
 const failed: FormState = { error: "Could not save. Please try again." };
 const refresh = () => revalidatePath("/", "layout");
-
-async function removeFiles(db: Db, urls: string[]) {
-  const paths = urls.map(storagePath).filter((p): p is string => p !== null);
-  if (paths.length) await db.storage.from(IMAGE_BUCKET).remove(paths);
-}
 
 export async function createProduct(_: FormState, form: FormData): Promise<FormState> {
   const db = await requireAdmin();

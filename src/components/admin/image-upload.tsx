@@ -1,15 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { addImages } from "@/app/admin/products/actions";
 import { IMAGE_BUCKET } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
+import type { FormState } from "./action-form";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const MAX_BYTES = 5 * 1024 * 1024;
 
 // Files go straight from the browser to Supabase Storage; only admins pass its policy.
-export function ImageUpload({ productId, colorId }: { productId: string; colorId: string }) {
+export function ImageUpload({
+  folder,
+  save,
+  multiple = false,
+  label,
+}: {
+  folder: string;
+  /** Server action that records the uploaded URLs. */
+  save: (urls: string[]) => Promise<FormState>;
+  multiple?: boolean;
+  label: string;
+}) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -29,7 +40,7 @@ export function ImageUpload({ productId, colorId }: { productId: string; colorId
     let failed = false;
 
     for (const file of files) {
-      const path = `${productId}/${colorId}/${crypto.randomUUID()}.${TYPES[file.type]}`;
+      const path = `${folder}/${crypto.randomUUID()}.${TYPES[file.type]}`;
       const { error } = await bucket.upload(path, file, { cacheControl: "31536000" });
       if (error) {
         failed = true;
@@ -38,7 +49,7 @@ export function ImageUpload({ productId, colorId }: { productId: string; colorId
       urls.push(bucket.getPublicUrl(path).data.publicUrl);
     }
 
-    const saved = urls.length ? await addImages(colorId, urls) : {};
+    const saved = urls.length ? await save(urls) : {};
     setMessage(failed || saved.error ? "Upload failed. Please try again." : "");
     setBusy(false);
     input.value = "";
@@ -46,10 +57,10 @@ export function ImageUpload({ productId, colorId }: { productId: string; colorId
 
   return (
     <label className="block">
-      <span className="mb-1 block text-sm">Add images</span>
+      <span className="mb-1 block text-sm">{label}</span>
       <input
         type="file"
-        multiple
+        multiple={multiple}
         accept={Object.keys(TYPES).join(",")}
         disabled={busy}
         onChange={(e) => upload(e.currentTarget)}
