@@ -1,0 +1,23 @@
+import { createClient } from "@/lib/supabase/server";
+
+export type Profile = {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  role: "customer" | "admin";
+};
+
+/** The signed-in user's profile, or null. Always verified on the server. */
+export async function getProfile(): Promise<Profile | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims.sub;
+  if (!userId) return null;
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("id, email, full_name, role")
+    .eq("id", userId)
+    .maybeSingle<Profile>();
+  return profile;
+}

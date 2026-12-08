@@ -8,6 +8,6 @@ Next.js + TypeScript + Tailwind + Supabase.
 3. Copy `.env.example` to `.env.local` and fill the project URL and publishable key.
 4. `npm install` then `npm run dev`.
 
-Google sign-in is added in phase 2; `supabase/make-admin.sql` is used after it.
+After your first Google sign-in, run `supabase/make-admin.sql` with your email.
 
 Project status, decisions and next steps: see `PROJECT.md`.
