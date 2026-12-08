@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProfile } from "@/lib/auth";
 
@@ -6,5 +7,14 @@ import { getProfile } from "@/lib/auth";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await getProfile();
   if (profile?.role !== "admin") notFound();
-  return children;
+
+  return (
+    <div className="mx-auto max-w-3xl p-4 sm:p-8">
+      <nav className="mb-6 flex gap-4 border-b pb-3">
+        <Link href="/admin">Overview</Link>
+        <Link href="/admin/products">Products</Link>
+      </nav>
+      {children}
+    </div>
+  );
 }

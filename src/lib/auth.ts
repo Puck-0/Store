@@ -21,3 +21,10 @@ export async function getProfile(): Promise<Profile | null> {
     .maybeSingle<Profile>();
   return profile;
 }
+
+/** Use at the start of every admin server action. */
+export async function requireAdmin() {
+  const profile = await getProfile();
+  if (profile?.role !== "admin") throw new Error("Admins only");
+  return createClient();
+}
