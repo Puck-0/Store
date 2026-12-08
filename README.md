@@ -9,3 +9,5 @@ Next.js + TypeScript + Tailwind + Supabase.
 4. `npm install` then `npm run dev`.
 
 Google sign-in is added in phase 2; `supabase/make-admin.sql` is used after it.
+
+Project status, decisions and next steps: see `PROJECT.md`.

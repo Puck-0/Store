@@ -38,7 +38,7 @@ create table product_colors (
 create table variants (
   id uuid primary key default gen_random_uuid(),
   color_id uuid not null references product_colors (id) on delete cascade,
-  size int not null check (size between 30 and 50),
+  size text not null check (size <> ''),  -- '42', 'M', 'One size'
   stock int not null default 0 check (stock >= 0),
   unique (color_id, size)
 );
@@ -87,7 +87,7 @@ create table order_items (
   variant_id uuid references variants (id) on delete set null,
   product_name text not null,
   color_name text not null,
-  size int not null,
+  size text not null,
   unit_price_cents int not null,
   quantity int not null check (quantity > 0)
 );

@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { store } from "@/config/store";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sneaker Store",
-  description: "Demo sneaker store",
+  title: store.name,
+  description: store.description,
 };
 
+// Layout stays left-to-right in every language, including Arabic.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" dir="ltr">
+    <html lang={store.defaultLocale} dir="ltr">
       <body className="antialiased">{children}</body>
     </html>
   );
