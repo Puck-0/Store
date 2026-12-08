@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export type Profile = {
@@ -7,8 +8,8 @@ export type Profile = {
   role: "customer" | "admin";
 };
 
-/** The signed-in user's profile, or null. Always verified on the server. */
-export async function getProfile(): Promise<Profile | null> {
+/** The signed-in user's profile, or null. Verified on the server, once per request. */
+export const getProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims.sub;
@@ -20,7 +21,7 @@ export async function getProfile(): Promise<Profile | null> {
     .eq("id", userId)
     .maybeSingle<Profile>();
   return profile;
-}
+});
 
 /** Use at the start of every admin server action. */
 export async function requireAdmin() {
