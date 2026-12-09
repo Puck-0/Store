@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ProductGrid } from "@/components/store/product-grid";
 import { store } from "@/config/store";
-import { en as t } from "@/i18n/en";
+import { getT } from "@/i18n/server";
 import { getCatalog } from "@/lib/catalog";
 import { filterCatalog, readQuery } from "@/lib/catalog-filter";
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
+  const t = await getT();
   const query = readQuery(await searchParams);
   const { products, failed } = await getCatalog();
   const results = filterCatalog(products, query);

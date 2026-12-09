@@ -1,6 +1,11 @@
-// Every visible storefront text lives here, ready for French and Arabic.
+// English is the source of truth: fr.ts and ar.ts must have exactly the same keys.
 export const en = {
   products: "Products",
+  admin: "Admin",
+  adminDemo: "Admin demo",
+  signIn: "Sign in with Google",
+  signOut: "Sign out",
+  language: "Language",
   newArrivals: "New arrivals",
   onSale: "On sale",
   viewAll: "View all",
@@ -50,3 +55,5 @@ export const en = {
   loadFailed: "Could not load products. Please refresh.",
   signInFailed: "Sign-in failed. Please try again.",
 };
+
+export type Dict = typeof en;

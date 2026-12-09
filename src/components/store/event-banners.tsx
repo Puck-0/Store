@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { pick } from "@/i18n";
+import { getLocale } from "@/i18n/server";
 import type { StoreEvent } from "@/lib/types";
 
-export function EventBanners({ events }: { events: StoreEvent[] }) {
+export async function EventBanners({ events }: { events: StoreEvent[] }) {
   if (!events.length) return null;
+  const locale = await getLocale();
   return (
     <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto">
       {events.map((event) => {
@@ -13,7 +16,7 @@ export function EventBanners({ events }: { events: StoreEvent[] }) {
               <Image src={event.image_url} alt="" fill preload sizes="(max-width: 1024px) 100vw, 1000px" className="object-cover" />
             )}
             <span className={`relative w-full p-4 text-xl font-bold ${event.image_url ? "bg-black/55 text-white" : ""}`}>
-              {event.title_en}
+              {pick(locale, { en: event.title_en, fr: event.title_fr, ar: event.title_ar })}
             </span>
           </span>
         );

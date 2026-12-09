@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
-import { en as t } from "@/i18n/en";
+import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM } from "@/lib/cart";
 import type { ProductColor } from "@/lib/types";
 
@@ -22,6 +22,7 @@ export function ProductView({
   children: React.ReactNode;
   extra?: React.ReactNode;
 }) {
+  const t = useT();
   const [colorId, setColorId] = useState(
     () => (colors.find((c) => c.variants.some((v) => v.stock > 0)) ?? colors[0])?.id,
   );

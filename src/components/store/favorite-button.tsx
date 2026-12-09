@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { GoogleSignIn } from "@/components/google-sign-in";
-import { en as t } from "@/i18n/en";
+import { useT } from "@/i18n/client";
 import { createClient } from "@/lib/supabase/client";
 
 export function FavoriteButton({
@@ -16,6 +16,7 @@ export function FavoriteButton({
   userId: string | null;
   initial: boolean;
 }) {
+  const t = useT();
   const [on, setOn] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState(false);

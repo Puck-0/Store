@@ -1,11 +1,12 @@
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { ProductGrid } from "@/components/store/product-grid";
-import { en as t } from "@/i18n/en";
+import { getT } from "@/i18n/server";
 import { getFavorites, getOrders } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
 
 export default async function AccountPage() {
+  const t = await getT();
   const profile = await getProfile();
 
   if (!profile) {

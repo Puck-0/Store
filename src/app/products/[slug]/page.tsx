@@ -3,19 +3,25 @@ import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/store/favorite-button";
 import { Price } from "@/components/store/price";
 import { ProductView } from "@/components/store/product-view";
-import { store } from "@/config/store";
+import { store, type Locale } from "@/config/store";
+import { pick } from "@/i18n";
+import { getLocale } from "@/i18n/server";
 import { isFavorite } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
 import { getProduct } from "@/lib/catalog";
 
+const describe = (p: { description_en: string; description_fr: string | null; description_ar: string | null }, locale: Locale) =>
+  pick(locale, { en: p.description_en, fr: p.description_fr, ar: p.description_ar });
+
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const product = await getProduct((await params).slug);
-  return product ? { title: `${product.name} · ${store.name}`, description: product.description_en } : {};
+  return product ? { title: `${product.name} · ${store.name}`, description: describe(product, await getLocale()) } : {};
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
+  const locale = await getLocale();
   const profile = await getProfile();
   const favorite = profile ? await isFavorite(profile.id, product.id) : false;
   const colors = [...product.product_colors].sort((a, b) => a.name.localeCompare(b.name));
@@ -38,7 +44,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold">{product.name}</h1>
           <Price cents={product.price_cents} discount={product.discount_percent} />
-          <p className="mt-2 whitespace-pre-line">{product.description_en}</p>
+          <p className="mt-2 whitespace-pre-line">{describe(product, locale)}</p>
         </div>
       </ProductView>
     </main>

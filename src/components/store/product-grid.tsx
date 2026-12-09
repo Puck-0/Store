@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { en as t } from "@/i18n/en";
+import { getT } from "@/i18n/server";
 import { inStock } from "@/lib/catalog-filter";
 import type { CatalogProduct } from "@/lib/types";
 import { Price } from "./price";
 
-export function ProductGrid({ products }: { products: CatalogProduct[] }) {
+export async function ProductGrid({ products }: { products: CatalogProduct[] }) {
+  const t = await getT();
   return (
     <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
       {products.map((p) => {

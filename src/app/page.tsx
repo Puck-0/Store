@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { EventBanners } from "@/components/store/event-banners";
 import { ProductGrid } from "@/components/store/product-grid";
-import { en as t } from "@/i18n/en";
+import { getT } from "@/i18n/server";
 import { getCatalog, getLiveEvents } from "@/lib/catalog";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
+  const t = await getT();
   const [{ error }, events, { products, failed }] = await Promise.all([searchParams, getLiveEvents(), getCatalog()]);
   const sections = [
     { title: t.newArrivals, items: products.slice(0, 4), href: "/products" },

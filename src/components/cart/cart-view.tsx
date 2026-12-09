@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GoogleSignIn } from "@/components/google-sign-in";
-import { en as t } from "@/i18n/en";
+import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM, shippingFor } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
 import { finalPrice } from "@/lib/pricing";
@@ -23,6 +23,7 @@ type Detail = {
 };
 
 export function CartView() {
+  const t = useT();
   const { ready, userId, lines, error, setQuantity } = useCart();
   const [details, setDetails] = useState<Record<string, Detail>>();
   const [failed, setFailed] = useState(false);

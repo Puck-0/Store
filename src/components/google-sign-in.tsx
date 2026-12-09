@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/client";
 import { createClient } from "@/lib/supabase/client";
 
 export function GoogleSignIn({ next = "/" }: { next?: string }) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
 
   async function signIn() {
@@ -20,9 +22,9 @@ export function GoogleSignIn({ next = "/" }: { next?: string }) {
   return (
     <>
       <button type="button" onClick={signIn} className="rounded border px-4 py-2 font-medium">
-        Sign in with Google
+        {t.signIn}
       </button>
-      {failed && <span role="alert">Sign-in failed. Try again.</span>}
+      {failed && <span role="alert">{t.signInFailed}</span>}
     </>
   );
 }
