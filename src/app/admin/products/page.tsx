@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getProfile } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-access";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import type { Product, ProductColor } from "@/lib/types";
@@ -9,7 +8,7 @@ import type { Product, ProductColor } from "@/lib/types";
 type Row = Product & { product_colors: ProductColor[] };
 
 export default async function ProductsPage() {
-  if ((await getProfile())?.role !== "admin") notFound();
+  await requireAdminPage();
 
   const db = await createClient();
   const { data, error } = await db

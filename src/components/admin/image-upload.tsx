@@ -4,6 +4,7 @@ import { useState } from "react";
 import { IMAGE_BUCKET } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
 import type { FormState } from "./action-form";
+import { useIsDemo } from "./demo-context";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -23,10 +24,16 @@ export function ImageUpload({
 }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const demo = useIsDemo();
 
   async function upload(input: HTMLInputElement) {
     const files = Array.from(input.files ?? []);
     if (!files.length) return;
+    if (demo) {
+      setMessage("Demo mode: nothing was uploaded.");
+      input.value = "";
+      return;
+    }
     if (files.some((f) => !TYPES[f.type] || f.size > MAX_BYTES)) {
       setMessage("Use JPG, PNG or WebP images up to 5 MB.");
       input.value = "";

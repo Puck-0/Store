@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { adminDb, DEMO_RESULT } from "@/lib/admin-access";
 import { parseWhole, readProduct, slugify } from "@/lib/product-input";
 import { removeFiles } from "@/lib/remove-files";
 import { storagePath } from "@/lib/storage";
@@ -12,7 +12,8 @@ const failed: FormState = { error: "Could not save. Please try again." };
 const refresh = () => revalidatePath("/", "layout");
 
 export async function createProduct(_: FormState, form: FormData): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const input = readProduct(form);
   if ("error" in input) return { error: input.error };
 
@@ -25,7 +26,8 @@ export async function createProduct(_: FormState, form: FormData): Promise<FormS
 }
 
 export async function updateProduct(id: string, _: FormState, form: FormData): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const input = readProduct(form);
   if ("error" in input) return { error: input.error };
 
@@ -36,7 +38,8 @@ export async function updateProduct(id: string, _: FormState, form: FormData): P
 }
 
 export async function deleteProduct(id: string): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const { data: colors } = await db.from("product_colors").select("images").eq("product_id", id);
   const { error } = await db.from("products").delete().eq("id", id);
   if (error) return failed;
@@ -47,7 +50,8 @@ export async function deleteProduct(id: string): Promise<FormState> {
 }
 
 export async function addColor(productId: string, _: FormState, form: FormData): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const name = String(form.get("name") ?? "").trim();
   const hex = String(form.get("hex") ?? "");
   if (!name || name.length > 40) return { error: "Color name is required." };
@@ -60,7 +64,8 @@ export async function addColor(productId: string, _: FormState, form: FormData):
 }
 
 export async function deleteColor(colorId: string): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const { data, error } = await db.from("product_colors").delete().eq("id", colorId).select("images");
   if (error) return failed;
 
@@ -70,7 +75,8 @@ export async function deleteColor(colorId: string): Promise<FormState> {
 }
 
 export async function addImages(colorId: string, urls: string[]): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   if (urls.some((url) => storagePath(url) === null)) return failed;
 
   const { data: color } = await db.from("product_colors").select("images").eq("id", colorId).single();
@@ -85,7 +91,8 @@ export async function addImages(colorId: string, urls: string[]): Promise<FormSt
 }
 
 export async function removeImage(colorId: string, url: string): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const { data: color } = await db.from("product_colors").select("images").eq("id", colorId).single();
   if (!color) return failed;
 
@@ -101,7 +108,8 @@ export async function removeImage(colorId: string, url: string): Promise<FormSta
 
 /** An empty field means the size is not offered; 0 means sold out. */
 export async function saveStock(colorId: string, _: FormState, form: FormData): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const keep: { color_id: string; size: string; stock: number }[] = [];
   const drop: string[] = [];
 

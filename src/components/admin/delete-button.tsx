@@ -12,7 +12,7 @@ export function DeleteButton({
   confirmText: string;
   children: React.ReactNode;
 }) {
-  const [error, setError] = useState<string>();
+  const [result, setResult] = useState<FormState>();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -23,12 +23,13 @@ export function DeleteButton({
         className="btn-danger"
         onClick={() => {
           if (!window.confirm(confirmText)) return;
-          startTransition(async () => setError((await action())?.error));
+          startTransition(async () => setResult(await action()));
         }}
       >
         {children}
       </button>
-      {error && <span role="alert" className="text-red-500">{error}</span>}
+      {result?.error && <span role="alert" className="text-red-500">{result.error}</span>}
+      {result?.ok && <span role="status" className="text-sm text-green-600">{result.ok}</span>}
     </>
   );
 }

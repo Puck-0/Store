@@ -42,3 +42,22 @@ export type StoreEvent = {
   ends_at: string | null;
   is_active: boolean;
 };
+
+export type OrderStatus = "pending" | "paid" | "shipped" | "cancelled";
+
+export type Order = {
+  id: string;
+  status: OrderStatus;
+  total_cents: number;
+  coupon_code: string | null;
+  created_at: string;
+  profiles: { full_name: string | null; email: string | null } | null;
+  order_items: {
+    id: string;
+    product_name: string;
+    color_name: string;
+    size: string;
+    unit_price_cents: number;
+    quantity: number;
+  }[];
+};

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/admin/action-form";
-import { requireAdmin } from "@/lib/auth";
+import { adminDb, DEMO_RESULT } from "@/lib/admin-access";
 import { readEvent } from "@/lib/marketing-input";
 import { removeFiles } from "@/lib/remove-files";
 import { storagePath } from "@/lib/storage";
@@ -12,7 +12,8 @@ const refresh = () => revalidatePath("/", "layout");
 
 /** id is null for a new event. */
 export async function saveEvent(id: string | null, _: FormState, form: FormData): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const input = readEvent(form);
   if ("error" in input) return { error: input.error };
 
@@ -25,7 +26,8 @@ export async function saveEvent(id: string | null, _: FormState, form: FormData)
 }
 
 export async function setEventImage(id: string, urls: string[]): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const url = urls[0];
   if (!url || storagePath(url) === null) return failed;
 
@@ -40,7 +42,8 @@ export async function setEventImage(id: string, urls: string[]): Promise<FormSta
 }
 
 export async function deleteEvent(id: string): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const { data, error } = await db.from("events").delete().eq("id", id).select("image_url");
   if (error) return failed;
 

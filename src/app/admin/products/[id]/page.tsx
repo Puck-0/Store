@@ -4,14 +4,15 @@ import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { ProductFields } from "@/components/admin/product-fields";
+import { SizeStock } from "@/components/admin/size-stock";
 import { store } from "@/config/store";
-import { getProfile } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-access";
 import { createClient } from "@/lib/supabase/server";
 import type { Product, ProductColor } from "@/lib/types";
 import { addColor, addImages, deleteColor, deleteProduct, removeImage, saveStock, updateProduct } from "../actions";
 
 export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
-  if ((await getProfile())?.role !== "admin") notFound();
+  await requireAdminPage();
 
   const { id } = await params;
   const db = await createClient();
@@ -38,10 +39,8 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
         <h2 className="text-xl font-bold">Colors, images and sizes</h2>
 
         {colors.map((color) => {
-          const stock = new Map(color.variants.map((v) => [v.size, v.stock]));
-          const sizes = [...new Set([...store.sizes, ...stock.keys()])].sort((a, b) =>
-            a.localeCompare(b, "en", { numeric: true }),
-          );
+          const stock = Object.fromEntries(color.variants.map((v) => [v.size, v.stock]));
+          const sizes = [...new Set([...store.sizes, ...Object.keys(stock)])];
           return (
             <article key={color.id} aria-label={color.name} className="flex flex-col gap-3 rounded border p-4">
               <div className="flex items-center justify-between gap-3">
@@ -74,23 +73,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
               />
 
               <ActionForm action={saveStock.bind(null, color.id)} submit="Save stock" className="flex flex-col gap-3">
-                <fieldset>
-                  <legend className="text-sm">Stock per size (empty = size not offered, 0 = sold out)</legend>
-                  <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                    {sizes.map((size) => (
-                      <label key={size} className="text-sm">
-                        {size}
-                        <input
-                          name={`size:${size}`}
-                          type="number"
-                          min={0}
-                          defaultValue={stock.get(size) ?? ""}
-                          className="field"
-                        />
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+                <SizeStock sizes={sizes} stock={stock} />
               </ActionForm>
             </article>
           );

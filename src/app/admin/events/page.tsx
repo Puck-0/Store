@@ -1,9 +1,8 @@
 import Image from "next/image";
-import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { ImageUpload } from "@/components/admin/image-upload";
-import { getProfile } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-access";
 import { toDay } from "@/lib/marketing-input";
 import { createClient } from "@/lib/supabase/server";
 import type { StoreEvent } from "@/lib/types";
@@ -54,7 +53,7 @@ function EventFields({ event }: { event?: StoreEvent }) {
 }
 
 export default async function EventsPage() {
-  if ((await getProfile())?.role !== "admin") notFound();
+  await requireAdminPage();
 
   const db = await createClient();
   const { data, error } = await db.from("events").select("*").order("starts_at", { ascending: false });

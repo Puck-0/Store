@@ -1,11 +1,10 @@
-import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/action-form";
 import { ProductFields } from "@/components/admin/product-fields";
-import { getProfile } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-access";
 import { createProduct } from "../actions";
 
 export default async function NewProductPage() {
-  if ((await getProfile())?.role !== "admin") notFound();
+  await requireAdminPage();
 
   return (
     <main>

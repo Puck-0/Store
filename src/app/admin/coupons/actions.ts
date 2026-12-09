@@ -2,14 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/admin/action-form";
-import { requireAdmin } from "@/lib/auth";
+import { adminDb, DEMO_RESULT } from "@/lib/admin-access";
 import { readCoupon } from "@/lib/marketing-input";
 
 const failed: FormState = { error: "Could not save. Please try again." };
 
 /** id is null for a new coupon. */
 export async function saveCoupon(id: string | null, _: FormState, form: FormData): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const input = readCoupon(form);
   if ("error" in input) return { error: input.error };
 
@@ -23,7 +24,8 @@ export async function saveCoupon(id: string | null, _: FormState, form: FormData
 }
 
 export async function deleteCoupon(id: string): Promise<FormState> {
-  const db = await requireAdmin();
+  const db = await adminDb();
+  if (!db) return DEMO_RESULT;
   const { error } = await db.from("coupons").delete().eq("id", id);
   if (error) return failed;
   revalidatePath("/admin/coupons");

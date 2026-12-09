@@ -1,8 +1,8 @@
-import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
-import { getProfile } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-access";
 import { toDay } from "@/lib/marketing-input";
+import { demoCoupons } from "@/lib/demo-data";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import type { Coupon } from "@/lib/types";
@@ -58,10 +58,13 @@ function CouponFields({ coupon }: { coupon?: Coupon }) {
 }
 
 export default async function CouponsPage() {
-  if ((await getProfile())?.role !== "admin") notFound();
+  const access = await requireAdminPage();
 
-  const db = await createClient();
-  const { data, error } = await db.from("coupons").select("*").order("code");
+  // Real coupon codes stay private: demo visitors see samples.
+  const { data, error } =
+    access === "demo"
+      ? { data: demoCoupons, error: null }
+      : await (await createClient()).from("coupons").select("*").order("code");
   const coupons = (data ?? []) as Coupon[];
   const now = new Date().toISOString();
 
