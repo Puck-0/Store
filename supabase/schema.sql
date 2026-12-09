@@ -121,6 +121,9 @@ end $$;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute function handle_new_user();
 
+-- Only the trigger runs this; nobody can call it through the API.
+revoke execute on function handle_new_user() from public, anon, authenticated;
+
 -- Privileges: start from nothing, then grant only what is needed ----------
 revoke all on profiles, products, product_colors, variants, cart_items, favorites,
   coupons, orders, order_items, events from anon, authenticated;
