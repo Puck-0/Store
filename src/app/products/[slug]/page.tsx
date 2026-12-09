@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FavoriteButton } from "@/components/store/favorite-button";
 import { Price } from "@/components/store/price";
 import { ProductView } from "@/components/store/product-view";
 import { store } from "@/config/store";
+import { isFavorite } from "@/lib/account";
+import { getProfile } from "@/lib/auth";
 import { getProduct } from "@/lib/catalog";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
@@ -13,11 +16,25 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
+  const profile = await getProfile();
+  const favorite = profile ? await isFavorite(profile.id, product.id) : false;
   const colors = [...product.product_colors].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <main className="mx-auto max-w-5xl p-4 sm:p-8">
-      <ProductView name={product.name} colors={colors}>
+      <ProductView
+        name={product.name}
+        colors={colors}
+        extra={
+          <FavoriteButton
+            key={product.id}
+            productId={product.id}
+            slug={product.slug}
+            userId={profile?.id ?? null}
+            initial={favorite}
+          />
+        }
+      >
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold">{product.name}</h1>
           <Price cents={product.price_cents} discount={product.discount_percent} />

@@ -1,24 +1,41 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
+import { useCart } from "@/components/cart/cart-provider";
 import { en as t } from "@/i18n/en";
+import { MAX_PER_ITEM } from "@/lib/cart";
 import type { ProductColor } from "@/lib/types";
 
 const bySize = (a: { size: string }, b: { size: string }) => a.size.localeCompare(b.size, "en", { numeric: true });
 
 /** Color, image and size selection. `children` is the title and price. */
-export function ProductView({ name, colors, children }: { name: string; colors: ProductColor[]; children: React.ReactNode }) {
+export function ProductView({
+  name,
+  colors,
+  children,
+  extra,
+}: {
+  name: string;
+  colors: ProductColor[];
+  children: React.ReactNode;
+  extra?: React.ReactNode;
+}) {
   const [colorId, setColorId] = useState(
     () => (colors.find((c) => c.variants.some((v) => v.stock > 0)) ?? colors[0])?.id,
   );
   const [size, setSize] = useState<string>();
   const [imageIndex, setImageIndex] = useState(0);
+  const [addedId, setAddedId] = useState<string>();
+  const cart = useCart();
 
   const color = colors.find((c) => c.id === colorId);
   const image = color?.images[imageIndex] ?? color?.images[0];
   const sizes = [...(color?.variants ?? [])].sort(bySize);
   const variant = sizes.find((v) => v.size === size && v.stock > 0);
+  const inCart = cart.lines.find((l) => l.variantId === variant?.id)?.quantity ?? 0;
+  const atMax = Boolean(variant) && inCart >= Math.min(variant!.stock, MAX_PER_ITEM);
   const soldOut = !colors.some((c) => c.variants.some((v) => v.stock > 0));
 
   return (
@@ -99,11 +116,28 @@ export function ProductView({ name, colors, children }: { name: string; colors: 
           {soldOut ? t.soldOut : variant ? (variant.stock <= 3 ? t.onlyLeft(variant.stock) : t.inStock) : t.chooseSize}
         </p>
 
-        {/* The cart is wired in phase 4b. */}
-        <button type="button" disabled className="btn-primary">
+        <button
+          type="button"
+          disabled={!variant || !cart.ready || atMax}
+          onClick={async () => {
+            await cart.setQuantity(variant!.id, inCart + 1);
+            setAddedId(variant!.id);
+          }}
+          className="btn-primary"
+        >
           {t.addToCart}
         </button>
-        <p className="text-sm opacity-70">{t.cartSoon}</p>
+        {cart.error && <p role="alert" className="text-red-500">{t.cartFailed}</p>}
+        {atMax && <p className="text-sm">{t.maxReached}</p>}
+        {!cart.error && addedId && addedId === variant?.id && (
+          <p role="status" className="text-green-600">
+            {t.added}{" "}
+            <Link href="/cart" className="underline">
+              {t.viewCart}
+            </Link>
+          </p>
+        )}
+        {extra}
       </div>
     </div>
   );

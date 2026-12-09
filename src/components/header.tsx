@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { store } from "@/config/store";
 import { getProfile } from "@/lib/auth";
+import { CartLink } from "./cart/cart-link";
 import { GoogleSignIn } from "./google-sign-in";
 
 export async function Header() {
@@ -13,6 +14,7 @@ export async function Header() {
       </Link>
       <nav className="flex flex-wrap items-center gap-4">
         <Link href="/products">Products</Link>
+        <CartLink />
         {profile?.role !== "admin" && store.demoMode && <Link href="/admin">Admin demo</Link>}
         {profile ? (
           <>
