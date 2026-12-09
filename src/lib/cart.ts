@@ -30,6 +30,7 @@ export function setLine(lines: CartLine[], variantId: string, quantity: number):
     : [...lines, { variantId, quantity: next }];
 }
 
+/** Shipping for what the customer pays for the goods, after any discount code. */
 export function shippingFor(subtotalCents: number) {
-  return subtotalCents === 0 || subtotalCents >= store.freeShippingFromCents ? 0 : store.shippingCents;
+  return subtotalCents >= store.freeShippingFromCents ? 0 : store.shippingCents;
 }

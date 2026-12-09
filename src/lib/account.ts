@@ -25,6 +25,7 @@ export async function getOrders(userId: string) {
     .from("orders")
     .select("id, status, total_cents, coupon_code, created_at, order_items(*)")
     .eq("user_id", userId)
+    .neq("status", "pending") // unfinished checkouts are not orders yet
     .order("created_at", { ascending: false });
   return (data ?? []) as unknown as Order[];
 }

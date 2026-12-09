@@ -1,0 +1,58 @@
+import { notFound, redirect } from "next/navigation";
+import { getT } from "@/i18n/server";
+import { getProfile } from "@/lib/auth";
+import { fulfillOrder } from "@/lib/fulfill";
+import { formatMoney } from "@/lib/money";
+import { getProvider } from "@/lib/payments";
+import { createClient } from "@/lib/supabase/server";
+import { store } from "@/config/store";
+
+async function loadOrder(orderId: string) {
+  const profile = await getProfile();
+  if (!profile || getProvider()?.name !== "mock") return null;
+  const db = await createClient();
+  const { data } = await db
+    .from("orders")
+    .select("id, total_cents, status")
+    .eq("id", orderId)
+    .eq("user_id", profile.id)
+    .maybeSingle();
+  return data?.status === "pending" ? data : null;
+}
+
+export default async function MockPayment({ params }: PageProps<"/checkout/mock/[orderId]">) {
+  const { orderId } = await params;
+  const order = await loadOrder(orderId);
+  if (!order) notFound();
+  const t = await getT();
+
+  async function pay() {
+    "use server";
+    const current = await loadOrder(orderId);
+    if (!current) notFound();
+    await fulfillOrder({
+      orderId,
+      sessionId: `mock_${orderId}`,
+      amountCents: current.total_cents,
+      currency: store.currency,
+      paymentRef: null,
+    });
+    redirect(`/checkout/success?order=${orderId}`);
+  }
+
+  return (
+    <main className="mx-auto flex max-w-md flex-col gap-4 p-4 sm:p-8">
+      <h1 className="text-2xl font-bold">{t.mockTitle}</h1>
+      <p>{t.mockNote}</p>
+      <p className="text-xl font-bold">{formatMoney(order.total_cents)}</p>
+      <form action={pay} className="flex gap-3">
+        <button type="submit" className="btn-primary">
+          {t.payNow}
+        </button>
+        <a href="/cart" className="rounded border px-4 py-2">
+          {t.cancel}
+        </a>
+      </form>
+    </main>
+  );
+}

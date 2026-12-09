@@ -54,6 +54,7 @@ type Cart = {
   lines: CartLine[];
   error: boolean;
   setQuantity: (variantId: string, quantity: number) => Promise<void>;
+  reload: () => Promise<void>;
 };
 
 const CartContext = createContext<Cart | null>(null);
@@ -113,5 +114,10 @@ export function CartProvider({ userId, children }: { userId: string | null; chil
     [userId],
   );
 
-  return <CartContext value={{ ready, userId, lines, error, setQuantity }}>{children}</CartContext>;
+  // Re-reads the account cart (after a purchase empties it on the server).
+  const reload = useCallback(async () => {
+    if (userId) setLines(await loadAccountCart(userId).catch(() => []));
+  }, [userId]);
+
+  return <CartContext value={{ ready, userId, lines, error, setQuantity, reload }}>{children}</CartContext>;
 }

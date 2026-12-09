@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { applyCoupon, startCheckout } from "@/app/cart/actions";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM, shippingFor } from "@/lib/cart";
@@ -27,6 +28,10 @@ export function CartView() {
   const { ready, userId, lines, error, setQuantity } = useCart();
   const [details, setDetails] = useState<Record<string, Detail>>();
   const [failed, setFailed] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<{ code: string; percent: number | null; amountCents: number | null } | null>(null);
+  const [message, setMessage] = useState<string>();
+  const [busy, setBusy] = useState(false);
   const ids = lines.map((l) => l.variantId).sort().join(",");
 
   // Prices and stock are always read fresh, never from the browser's storage.
@@ -70,7 +75,49 @@ export function CartView() {
     return { ...line, detail, product, available, price, tooMany: available && line.quantity > detail.stock };
   });
   const subtotal = rows.reduce((sum, r) => sum + (r.available ? r.price * Math.min(r.quantity, r.detail.stock) : 0), 0);
-  const shipping = shippingFor(subtotal);
+  // Same rule as the database; the order itself is always priced by the database.
+  const discount = !coupon
+    ? 0
+    : coupon.percent != null
+      ? Math.round((subtotal * coupon.percent) / 100)
+      : Math.min(subtotal, coupon.amountCents ?? 0);
+  const shipping = shippingFor(subtotal - discount);
+  const canCheckout = Boolean(userId) && rows.every((r) => r.available && !r.tooMany);
+  const errorText: Record<string, string> = {
+    coupon_invalid: t.couponInvalid,
+    coupon_expired: t.couponExpired,
+    coupon_used_up: t.couponUsedUp,
+    rate_limited: t.tooManyAttempts,
+    unavailable: t.cartChanged,
+    total_too_small: t.totalTooSmall,
+    payments_unavailable: t.paymentsUnavailable,
+  };
+
+  async function submitCoupon(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage(undefined);
+    const result = await applyCoupon(couponInput);
+    if (result.ok) {
+      setCoupon({ code: result.code, percent: result.percent, amountCents: result.amountCents });
+      setCouponInput("");
+    } else {
+      setMessage(errorText[result.error] ?? t.checkoutFailed);
+    }
+    setBusy(false);
+  }
+
+  async function pay() {
+    setBusy(true);
+    setMessage(undefined);
+    const result = await startCheckout(coupon?.code ?? null);
+    if ("url" in result) {
+      window.location.assign(result.url);
+      return;
+    }
+    setMessage(errorText[result.error] ?? t.checkoutFailed);
+    setBusy(false);
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -128,23 +175,55 @@ export function CartView() {
           <dt>{t.subtotal}</dt>
           <dd>{formatMoney(subtotal)}</dd>
         </div>
+        {coupon && (
+          <div className="flex justify-between">
+            <dt>
+              {t.discount} ({coupon.code}){" "}
+              <button type="button" onClick={() => setCoupon(null)} className="text-sm underline">
+                {t.remove}
+              </button>
+            </dt>
+            <dd>-{formatMoney(discount)}</dd>
+          </div>
+        )}
         <div className="flex justify-between">
           <dt>{t.shipping}</dt>
           <dd>{shipping ? formatMoney(shipping) : t.free}</dd>
         </div>
         <div className="flex justify-between text-lg font-bold">
           <dt>{t.total}</dt>
-          <dd>{formatMoney(subtotal + shipping)}</dd>
+          <dd>{formatMoney(subtotal - discount + shipping)}</dd>
         </div>
       </dl>
 
       {userId ? (
         <>
-          {/* Checkout is wired in phase 5. */}
-          <button type="button" disabled className="btn-primary">
-            {t.checkout}
+          {!coupon && (
+            <form onSubmit={submitCoupon} className="flex flex-wrap items-center gap-2">
+              <label className="sr-only" htmlFor="coupon">
+                {t.couponLabel}
+              </label>
+              <input
+                id="coupon"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value)}
+                placeholder={t.couponLabel}
+                maxLength={40}
+                className="field"
+              />
+              <button type="submit" disabled={busy || !couponInput.trim()} className="rounded border px-4 py-2">
+                {t.apply}
+              </button>
+            </form>
+          )}
+          {message && (
+            <p role="alert" className="text-red-500">
+              {message}
+            </p>
+          )}
+          <button type="button" disabled={!canCheckout || busy} onClick={pay} className="btn-primary">
+            {busy ? t.redirecting : t.checkout}
           </button>
-          <p className="text-sm opacity-70">{t.checkoutSoon}</p>
         </>
       ) : (
         <div className="flex flex-col items-start gap-2">
