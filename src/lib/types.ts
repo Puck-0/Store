@@ -61,3 +61,5 @@ export type Order = {
     quantity: number;
   }[];
 };
+
+export type CatalogProduct = Product & { product_colors: ProductColor[] };

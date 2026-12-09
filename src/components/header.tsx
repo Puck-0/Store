@@ -12,6 +12,7 @@ export async function Header() {
         {store.name}
       </Link>
       <nav className="flex flex-wrap items-center gap-4">
+        <Link href="/products">Products</Link>
         {profile?.role !== "admin" && store.demoMode && <Link href="/admin">Admin demo</Link>}
         {profile ? (
           <>

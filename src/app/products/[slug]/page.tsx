@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Price } from "@/components/store/price";
+import { ProductView } from "@/components/store/product-view";
+import { store } from "@/config/store";
+import { getProduct } from "@/lib/catalog";
+
+export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
+  const product = await getProduct((await params).slug);
+  return product ? { title: `${product.name} · ${store.name}`, description: product.description_en } : {};
+}
+
+export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  const product = await getProduct((await params).slug);
+  if (!product) notFound();
+  const colors = [...product.product_colors].sort((a, b) => a.name.localeCompare(b.name));
+
+  return (
+    <main className="mx-auto max-w-5xl p-4 sm:p-8">
+      <ProductView name={product.name} colors={colors}>
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold">{product.name}</h1>
+          <Price cents={product.price_cents} discount={product.discount_percent} />
+          <p className="mt-2 whitespace-pre-line">{product.description_en}</p>
+        </div>
+      </ProductView>
+    </main>
+  );
+}

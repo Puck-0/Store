@@ -5,7 +5,10 @@
   --foreground: #171717;
 }
 
+/* Brand look: change these to restyle the store. */
 @theme inline {
+  --color-sale: #dc2626;
+  --radius-card: 0.5rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 }
