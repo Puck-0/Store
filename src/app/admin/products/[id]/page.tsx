@@ -6,8 +6,8 @@ import { DeleteButton } from "@/components/admin/delete-button";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { ProductFields } from "@/components/admin/product-fields";
 import { SizeStock } from "@/components/admin/size-stock";
-import { store } from "@/config/store";
 import { requireAdminPage } from "@/lib/admin-access";
+import { getSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import type { Product, ProductColor } from "@/lib/types";
 import { addColor, addImages, deleteColor, deleteProduct, removeImage, saveStock, updateProduct } from "../actions";
@@ -15,6 +15,7 @@ import { addColor, addImages, deleteColor, deleteProduct, removeImage, saveStock
 export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   await requireAdminPage();
   const { a } = await getT();
+  const settings = await getSettings();
 
   const { id } = await params;
   const db = await createClient();
@@ -42,7 +43,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
 
         {colors.map((color) => {
           const stock = Object.fromEntries(color.variants.map((v) => [v.size, v.stock]));
-          const sizes = [...new Set([...store.sizes, ...Object.keys(stock)])];
+          const sizes = [...new Set([...settings.sizes, ...Object.keys(stock)])];
           return (
             <article key={color.id} aria-label={color.name} className="flex flex-col gap-3 rounded border p-4">
               <div className="flex items-center justify-between gap-3">

@@ -21,7 +21,7 @@ export async function fulfillOrder(e: PaidEvent): Promise<"paid" | "already" | "
 
   const { data: order, error } = await db
     .from("orders")
-    .select("total_cents, stripe_session_id")
+    .select("total_cents, stripe_session_id, currency")
     .eq("id", e.orderId)
     .maybeSingle();
   if (error) throw error;
@@ -30,7 +30,7 @@ export async function fulfillOrder(e: PaidEvent): Promise<"paid" | "already" | "
   // What was paid must be exactly what we asked for, on the session we opened for this order.
   if (
     order.total_cents !== e.amountCents ||
-    e.currency.toLowerCase() !== store.currency.toLowerCase() ||
+    e.currency.toLowerCase() !== (order.currency ?? store.currency).toLowerCase() ||
     order.stripe_session_id !== e.sessionId
   ) {
     console.error("Payment does not match order", e.orderId);

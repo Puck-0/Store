@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
-import { formatMoney } from "@/lib/money";
+import { getMoney } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import type { Product, ProductColor } from "@/lib/types";
 
@@ -11,6 +11,7 @@ type Row = Product & { product_colors: ProductColor[] };
 export default async function ProductsPage() {
   await requireAdminPage();
   const { a } = await getT();
+  const money = await getMoney();
 
   const db = await createClient();
   const { data, error } = await db
@@ -42,7 +43,7 @@ export default async function ProductsPage() {
                 <span className="flex-1">
                   <span className="block font-medium">{p.name}</span>
                   <span className="block text-sm opacity-70">
-                    {formatMoney(p.price_cents)}
+                    {money(p.price_cents)}
                     {p.discount_percent > 0 && ` · -${p.discount_percent}%`} · {a.stock(stock)}
                   </span>
                 </span>

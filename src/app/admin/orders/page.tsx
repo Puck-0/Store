@@ -1,7 +1,7 @@
 import { ActionForm } from "@/components/admin/action-form";
 import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
-import { formatMoney } from "@/lib/money";
+import { getMoney } from "@/lib/settings";
 import { getAdminOrders } from "@/lib/orders";
 import { setOrderStatus } from "./actions";
 
@@ -9,6 +9,7 @@ export default async function OrdersPage() {
   const access = await requireAdminPage();
   const t = await getT();
   const { a } = t;
+  const money = await getMoney();
   const { orders, failed } = await getAdminOrders(access);
 
   return (
@@ -22,7 +23,7 @@ export default async function OrdersPage() {
           <li key={o.id} className="rounded border p-4">
             <details>
               <summary className="cursor-pointer">
-                <strong>{o.profiles?.full_name ?? o.profiles?.email}</strong> · {formatMoney(o.total_cents)} · {t.status[o.status as keyof typeof t.status] ?? o.status} ·{" "}
+                <strong>{o.profiles?.full_name ?? o.profiles?.email}</strong> · {money(o.total_cents)} · {t.status[o.status as keyof typeof t.status] ?? o.status} ·{" "}
                 {new Date(o.created_at).toISOString().slice(0, 10)}
               </summary>
               <div className="mt-3 flex flex-col gap-3">
@@ -31,7 +32,7 @@ export default async function OrdersPage() {
                   {o.order_items.map((item) => (
                     <li key={item.id}>
                       {item.quantity} × {item.product_name} ({item.color_name}, {item.size}) ·{" "}
-                      {formatMoney(item.unit_price_cents)}
+                      {money(item.unit_price_cents)}
                     </li>
                   ))}
                 </ul>

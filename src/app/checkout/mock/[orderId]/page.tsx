@@ -2,8 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { getT } from "@/i18n/server";
 import { getProfile } from "@/lib/auth";
 import { fulfillOrder } from "@/lib/fulfill";
-import { formatMoney } from "@/lib/money";
 import { getProvider } from "@/lib/payments";
+import { getMoney } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import { store } from "@/config/store";
 
@@ -13,7 +13,7 @@ async function loadOrder(orderId: string) {
   const db = await createClient();
   const { data } = await db
     .from("orders")
-    .select("id, total_cents, status")
+    .select("id, total_cents, status, currency")
     .eq("id", orderId)
     .eq("user_id", profile.id)
     .maybeSingle();
@@ -25,6 +25,7 @@ export default async function MockPayment({ params }: PageProps<"/checkout/mock/
   const order = await loadOrder(orderId);
   if (!order) notFound();
   const t = await getT();
+  const money = await getMoney();
 
   async function pay() {
     "use server";
@@ -34,7 +35,7 @@ export default async function MockPayment({ params }: PageProps<"/checkout/mock/
       orderId,
       sessionId: `mock_${orderId}`,
       amountCents: current.total_cents,
-      currency: store.currency,
+      currency: current.currency ?? store.currency,
       paymentRef: null,
     });
     redirect(`/checkout/success?order=${orderId}`);
@@ -44,7 +45,7 @@ export default async function MockPayment({ params }: PageProps<"/checkout/mock/
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 sm:p-8">
       <h1 className="text-2xl font-bold">{t.mockTitle}</h1>
       <p>{t.mockNote}</p>
-      <p className="text-xl font-bold">{formatMoney(order.total_cents)}</p>
+      <p className="text-xl font-bold">{money(order.total_cents)}</p>
       <form action={pay} className="flex gap-3">
         <button type="submit" className="btn-primary">
           {t.payNow}

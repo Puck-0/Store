@@ -7,7 +7,7 @@ import { applyCoupon, startCheckout } from "@/app/cart/actions";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM, shippingFor } from "@/lib/cart";
-import { formatMoney } from "@/lib/money";
+import { useMoney, useSettings } from "@/components/settings-provider";
 import { finalPrice } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/client";
 import { useCart } from "./cart-provider";
@@ -25,6 +25,8 @@ type Detail = {
 
 export function CartView() {
   const t = useT();
+  const money = useMoney();
+  const settings = useSettings();
   const { ready, userId, lines, error, setQuantity } = useCart();
   const [details, setDetails] = useState<Record<string, Detail>>();
   const [failed, setFailed] = useState(false);
@@ -81,7 +83,7 @@ export function CartView() {
     : coupon.percent != null
       ? Math.round((subtotal * coupon.percent) / 100)
       : Math.min(subtotal, coupon.amountCents ?? 0);
-  const shipping = shippingFor(subtotal - discount);
+  const shipping = shippingFor(subtotal - discount, settings);
   const canCheckout = Boolean(userId) && rows.every((r) => r.available && !r.tooMany);
   const errorText: Record<string, string> = {
     coupon_invalid: t.couponInvalid,
@@ -165,7 +167,7 @@ export function CartView() {
                 </button>
               </div>
             </div>
-            {r.available && <span className="font-bold">{formatMoney(r.price * Math.min(r.quantity, r.detail.stock))}</span>}
+            {r.available && <span className="font-bold">{money(r.price * Math.min(r.quantity, r.detail.stock))}</span>}
           </li>
         ))}
       </ul>
@@ -173,7 +175,7 @@ export function CartView() {
       <dl className="flex flex-col gap-1 border-t pt-4">
         <div className="flex justify-between">
           <dt>{t.subtotal}</dt>
-          <dd>{formatMoney(subtotal)}</dd>
+          <dd>{money(subtotal)}</dd>
         </div>
         {coupon && (
           <div className="flex justify-between">
@@ -183,16 +185,16 @@ export function CartView() {
                 {t.remove}
               </button>
             </dt>
-            <dd>-{formatMoney(discount)}</dd>
+            <dd>-{money(discount)}</dd>
           </div>
         )}
         <div className="flex justify-between">
           <dt>{t.shipping}</dt>
-          <dd>{shipping ? formatMoney(shipping) : t.free}</dd>
+          <dd>{shipping ? money(shipping) : t.free}</dd>
         </div>
         <div className="flex justify-between text-lg font-bold">
           <dt>{t.total}</dt>
-          <dd>{formatMoney(subtotal - discount + shipping)}</dd>
+          <dd>{money(subtotal - discount + shipping)}</dd>
         </div>
       </dl>
 

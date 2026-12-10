@@ -3,10 +3,11 @@ import { ProductGrid } from "@/components/store/product-grid";
 import { getT } from "@/i18n/server";
 import { getFavorites, getOrders } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
-import { formatMoney } from "@/lib/money";
+import { getMoney } from "@/lib/settings";
 
 export default async function AccountPage() {
   const t = await getT();
+  const money = await getMoney();
   const profile = await getProfile();
 
   if (!profile) {
@@ -40,7 +41,7 @@ export default async function AccountPage() {
           {orders.map((o) => (
             <li key={o.id} className="rounded-card border p-4">
               <p className="font-medium">
-                {new Date(o.created_at).toISOString().slice(0, 10)} · {formatMoney(o.total_cents)} · {t.status[o.status]}
+                {new Date(o.created_at).toISOString().slice(0, 10)} · {money(o.total_cents)} · {t.status[o.status]}
               </p>
               <ul className="text-sm opacity-80">
                 {o.order_items.map((item) => (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { store } from "@/config/store";
 import { getT } from "@/i18n/server";
 import { getProfile } from "@/lib/auth";
+import { getSettings } from "@/lib/settings";
 import { CartLink } from "./cart/cart-link";
 import { GoogleSignIn } from "./google-sign-in";
 import { LanguageSwitcher } from "./language-switcher";
@@ -9,11 +10,12 @@ import { LanguageSwitcher } from "./language-switcher";
 export async function Header() {
   const profile = await getProfile();
   const t = await getT();
+  const settings = await getSettings();
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
       <Link href="/" className="font-bold">
-        {store.name}
+        {settings.name}
       </Link>
       <nav className="flex flex-wrap items-center gap-4">
         <Link href="/products">{t.products}</Link>

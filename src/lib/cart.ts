@@ -1,6 +1,4 @@
 // Pure cart rules, shared by the browser and (in phase 5) the checkout.
-import { store } from "@/config/store";
-
 export const MAX_PER_ITEM = 10;
 
 export type CartLine = { variantId: string; quantity: number };
@@ -31,6 +29,6 @@ export function setLine(lines: CartLine[], variantId: string, quantity: number):
 }
 
 /** Shipping for what the customer pays for the goods, after any discount code. */
-export function shippingFor(subtotalCents: number) {
-  return subtotalCents >= store.freeShippingFromCents ? 0 : store.shippingCents;
+export function shippingFor(subtotalCents: number, rules: { shippingCents: number; freeShippingFromCents: number }) {
+  return subtotalCents >= rules.freeShippingFromCents ? 0 : rules.shippingCents;
 }

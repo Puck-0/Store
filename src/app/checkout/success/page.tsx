@@ -2,12 +2,13 @@ import Link from "next/link";
 import { OrderStatusRefresh } from "@/components/store/order-status-refresh";
 import { getT } from "@/i18n/server";
 import { getProfile } from "@/lib/auth";
-import { formatMoney } from "@/lib/money";
+import { getMoney } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function CheckoutSuccess({ searchParams }: PageProps<"/checkout/success">) {
   const { order: orderId } = await searchParams;
   const t = await getT();
+  const money = await getMoney();
   const profile = await getProfile();
   const valid = typeof orderId === "string" && /^[0-9a-f-]{36}$/.test(orderId);
 
@@ -29,7 +30,7 @@ export default async function CheckoutSuccess({ searchParams }: PageProps<"/chec
       {order && paid && (
         <>
           <h1 className="text-2xl font-bold">{t.orderConfirmed}</h1>
-          <p>{formatMoney(order.total_cents)}</p>
+          <p>{money(order.total_cents)}</p>
         </>
       )}
       {order?.status === "pending" && <p role="status">{t.orderConfirming}</p>}

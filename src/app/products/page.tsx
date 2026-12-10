@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { ProductGrid } from "@/components/store/product-grid";
-import { store } from "@/config/store";
 import { getT } from "@/i18n/server";
 import { getCatalog } from "@/lib/catalog";
 import { filterCatalog, readQuery } from "@/lib/catalog-filter";
+import { getSettings } from "@/lib/settings";
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
   const t = await getT();
+  const settings = await getSettings();
   const query = readQuery(await searchParams);
   const { products, failed } = await getCatalog();
   const results = filterCatalog(products, query);
-  const sizes = [...new Set([...store.sizes, ...products.flatMap((p) => p.product_colors.flatMap((c) => c.variants.map((v) => v.size)))])]
+  const sizes = [...new Set([...settings.sizes, ...products.flatMap((p) => p.product_colors.flatMap((c) => c.variants.map((v) => v.size)))])]
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 
   return (

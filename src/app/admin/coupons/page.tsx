@@ -5,7 +5,7 @@ import type { Dict } from "@/i18n/en";
 import { requireAdminPage } from "@/lib/admin-access";
 import { toDay } from "@/lib/marketing-input";
 import { demoCoupons } from "@/lib/demo-data";
-import { formatMoney } from "@/lib/money";
+import { getMoney, getSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import type { Coupon } from "@/lib/types";
 import { deleteCoupon, saveCoupon } from "./actions";
@@ -17,7 +17,7 @@ function status(a: Dict["a"], c: Coupon, now: string) {
   return a.couponActive;
 }
 
-function CouponFields({ a, coupon }: { a: Dict["a"]; coupon?: Coupon }) {
+function CouponFields({ a, currency, coupon }: { a: Dict["a"]; currency: string; coupon?: Coupon }) {
   return (
     <>
       <label>
@@ -29,7 +29,7 @@ function CouponFields({ a, coupon }: { a: Dict["a"]; coupon?: Coupon }) {
           {a.fType}
           <select name="type" defaultValue={coupon?.amount_off_cents ? "amount" : "percent"} className="field">
             <option value="percent">{a.typePercent}</option>
-            <option value="amount">{a.typeAmount}</option>
+            <option value="amount">{a.typeAmount(currency)}</option>
           </select>
         </label>
         <label>
@@ -62,6 +62,8 @@ function CouponFields({ a, coupon }: { a: Dict["a"]; coupon?: Coupon }) {
 export default async function CouponsPage() {
   const access = await requireAdminPage();
   const { a } = await getT();
+  const money = await getMoney();
+  const { currency } = await getSettings();
 
   // Real coupon codes stay private: demo visitors see samples.
   const { data, error } =
@@ -81,12 +83,12 @@ export default async function CouponsPage() {
           <li key={c.id} aria-label={c.code} className="rounded border p-4">
             <details>
               <summary className="cursor-pointer">
-                <strong>{c.code}</strong> · -{c.percent_off ? `${c.percent_off}%` : formatMoney(c.amount_off_cents!)} ·{" "}
+                <strong>{c.code}</strong> · -{c.percent_off ? `${c.percent_off}%` : money(c.amount_off_cents!)} ·{" "}
                 {status(a, c, now)} · {a.couponUsed(c.used_count, c.max_uses)}
               </summary>
               <div className="mt-4 flex flex-col gap-3">
                 <ActionForm action={saveCoupon.bind(null, c.id)} submit={a.save} className="flex flex-col gap-3">
-                  <CouponFields a={a} coupon={c} />
+                  <CouponFields a={a} currency={currency} coupon={c} />
                 </ActionForm>
                 <div>
                   <DeleteButton action={deleteCoupon.bind(null, c.id)} confirmText={a.deleteCouponConfirm(c.code)}>
@@ -107,7 +109,7 @@ export default async function CouponsPage() {
           resetOnSuccess
           className="flex flex-col gap-3"
         >
-          <CouponFields a={a} />
+          <CouponFields a={a} currency={currency} />
         </ActionForm>
       </section>
     </main>

@@ -23,6 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/coupons">{a.navCoupons}</Link>
           <Link href="/admin/events">{a.navEvents}</Link>
           <Link href="/admin/orders">{a.navOrders}</Link>
+          <Link href="/admin/settings">{a.navSettings}</Link>
         </nav>
         {children}
       </div>

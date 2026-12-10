@@ -1,8 +1,10 @@
 import { getT } from "@/i18n/server";
+import { getSettings } from "@/lib/settings";
 import type { Product } from "@/lib/types";
 
 export async function ProductFields({ product }: { product?: Product }) {
   const { a } = await getT();
+  const { currency } = await getSettings();
   return (
     <>
       <label>
@@ -11,7 +13,7 @@ export async function ProductFields({ product }: { product?: Product }) {
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label>
-          {a.fPrice}
+          {a.fPrice(currency)}
           <input
             name="price"
             required

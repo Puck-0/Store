@@ -1,13 +1,16 @@
-import { formatMoney } from "@/lib/money";
+"use client";
+
+import { useMoney } from "@/components/settings-provider";
 import { finalPrice } from "@/lib/pricing";
 
 export function Price({ cents, discount }: { cents: number; discount: number }) {
+  const money = useMoney();
   return (
     <span className="flex flex-wrap items-baseline gap-2">
-      <span className="font-bold">{formatMoney(finalPrice(cents, discount))}</span>
+      <span className="font-bold">{money(finalPrice(cents, discount))}</span>
       {discount > 0 && (
         <>
-          <s className="text-sm opacity-60">{formatMoney(cents)}</s>
+          <s className="text-sm opacity-60">{money(cents)}</s>
           <span className="text-sm text-sale">-{discount}%</span>
         </>
       )}

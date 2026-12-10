@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
-import { formatMoney } from "@/lib/money";
+import { getMoney } from "@/lib/settings";
 import { getAdminOrders } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,6 +11,7 @@ export default async function AdminPage() {
   const access = await requireAdminPage();
   const t = await getT();
   const { a } = t;
+  const money = await getMoney();
   const db = await createClient();
   const [{ data: products }, { data: low }, { orders }] = await Promise.all([
     db.from("products").select("id, is_published"),
@@ -23,7 +24,7 @@ export default async function AdminPage() {
     { label: a.statProducts, value: products?.length ?? 0, href: "/admin/products" },
     { label: a.statPublished, value: products?.filter((p) => p.is_published).length ?? 0, href: "/admin/products" },
     { label: a.statOrders, value: orders.length, href: "/admin/orders" },
-    { label: a.statSales, value: formatMoney(sales.reduce((sum, o) => sum + o.total_cents, 0)), href: "/admin/orders" },
+    { label: a.statSales, value: money(sales.reduce((sum, o) => sum + o.total_cents, 0)), href: "/admin/orders" },
   ];
   const lowStock = (low ?? []) as unknown as {
     id: string;
