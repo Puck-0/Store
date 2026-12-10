@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
 import { formatMoney } from "@/lib/money";
 import { getAdminOrders } from "@/lib/orders";
@@ -8,6 +9,8 @@ const LOW_STOCK = 3;
 
 export default async function AdminPage() {
   const access = await requireAdminPage();
+  const t = await getT();
+  const { a } = t;
   const db = await createClient();
   const [{ data: products }, { data: low }, { orders }] = await Promise.all([
     db.from("products").select("id, is_published"),
@@ -17,10 +20,10 @@ export default async function AdminPage() {
   const sales = orders.filter((o) => o.status === "paid" || o.status === "shipped");
 
   const cards = [
-    { label: "Products", value: products?.length ?? 0, href: "/admin/products" },
-    { label: "Published", value: products?.filter((p) => p.is_published).length ?? 0, href: "/admin/products" },
-    { label: "Recent orders", value: orders.length, href: "/admin/orders" },
-    { label: "Recent sales", value: formatMoney(sales.reduce((sum, o) => sum + o.total_cents, 0)), href: "/admin/orders" },
+    { label: a.statProducts, value: products?.length ?? 0, href: "/admin/products" },
+    { label: a.statPublished, value: products?.filter((p) => p.is_published).length ?? 0, href: "/admin/products" },
+    { label: a.statOrders, value: orders.length, href: "/admin/orders" },
+    { label: a.statSales, value: formatMoney(sales.reduce((sum, o) => sum + o.total_cents, 0)), href: "/admin/orders" },
   ];
   const lowStock = (low ?? []) as unknown as {
     id: string;
@@ -31,7 +34,7 @@ export default async function AdminPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">Overview</h1>
+      <h1 className="text-2xl font-bold">{a.overview}</h1>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {cards.map((card) => (
           <li key={card.label}>
@@ -44,8 +47,8 @@ export default async function AdminPage() {
       </ul>
 
       <section>
-        <h2 className="mb-2 font-bold">Low stock</h2>
-        {!lowStock.length && <p className="text-sm opacity-70">Nothing is running out.</p>}
+        <h2 className="mb-2 font-bold">{a.lowStock}</h2>
+        {!lowStock.length && <p className="text-sm opacity-70">{a.nothingLow}</p>}
         <ul className="divide-y">
           {lowStock.map((v) => (
             <li key={v.id}>
@@ -53,7 +56,7 @@ export default async function AdminPage() {
                 <span>
                   {v.product_colors.products.name} · {v.product_colors.name} · {v.size}
                 </span>
-                <span className={v.stock === 0 ? "text-red-500" : ""}>{v.stock === 0 ? "Sold out" : `${v.stock} left`}</span>
+                <span className={v.stock === 0 ? "text-red-500" : ""}>{v.stock === 0 ? t.soldOut : a.left(v.stock)}</span>
               </Link>
             </li>
           ))}

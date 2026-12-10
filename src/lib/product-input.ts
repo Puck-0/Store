@@ -32,10 +32,10 @@ export function readProduct(form: FormData) {
   const discount_percent = parseWhole(text(form, "discount") || "0", 0, 90);
   const description_en = text(form, "description_en");
 
-  if (!name || name.length > 120) return { error: "Name is required (120 characters at most)." } as const;
-  if (price_cents === null) return { error: "Enter a price such as 120 or 99.50." } as const;
-  if (discount_percent === null) return { error: "Discount must be a whole number from 0 to 90." } as const;
-  if (!description_en) return { error: "The English description is required." } as const;
+  if (!name || name.length > 120) return { error: "name" } as const;
+  if (price_cents === null) return { error: "price" } as const;
+  if (discount_percent === null) return { error: "discount" } as const;
+  if (!description_en) return { error: "descEn" } as const;
 
   return {
     data: {

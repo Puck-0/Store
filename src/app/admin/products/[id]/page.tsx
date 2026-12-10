@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getT } from "@/i18n/server";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
@@ -13,6 +14,7 @@ import { addColor, addImages, deleteColor, deleteProduct, removeImage, saveStock
 
 export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   await requireAdminPage();
+  const { a } = await getT();
 
   const { id } = await params;
   const db = await createClient();
@@ -30,13 +32,13 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
     <main className="flex flex-col gap-8">
       <section>
         <h1 className="mb-4 text-2xl font-bold">{product.name}</h1>
-        <ActionForm action={updateProduct.bind(null, product.id)} submit="Save" className="flex flex-col gap-4">
+        <ActionForm action={updateProduct.bind(null, product.id)} submit={a.save} className="flex flex-col gap-4">
           <ProductFields product={product} />
         </ActionForm>
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">Colors, images and sizes</h2>
+        <h2 className="text-xl font-bold">{a.colorsSection}</h2>
 
         {colors.map((color) => {
           const stock = Object.fromEntries(color.variants.map((v) => [v.size, v.stock]));
@@ -48,8 +50,8 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                   <span className="inline-block size-5 rounded-full border" style={{ background: color.hex }} />
                   {color.name}
                 </h3>
-                <DeleteButton action={deleteColor.bind(null, color.id)} confirmText={`Delete color ${color.name}?`}>
-                  Delete color
+                <DeleteButton action={deleteColor.bind(null, color.id)} confirmText={a.deleteColorConfirm(color.name)}>
+                  {a.deleteColor}
                 </DeleteButton>
               </div>
 
@@ -59,8 +61,8 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                     <span className="relative block size-24 overflow-hidden rounded border">
                       <Image src={url} alt={`${product.name} ${color.name}`} fill sizes="96px" className="object-cover" />
                     </span>
-                    <DeleteButton action={removeImage.bind(null, color.id, url)} confirmText="Remove this image?">
-                      Remove
+                    <DeleteButton action={removeImage.bind(null, color.id, url)} confirmText={a.removeImageConfirm}>
+                      {a.remove}
                     </DeleteButton>
                   </li>
                 ))}
@@ -68,11 +70,11 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
               <ImageUpload
                 folder={`${product.id}/${color.id}`}
                 save={addImages.bind(null, color.id)}
-                label="Add images"
+                label={a.addImages}
                 multiple
               />
 
-              <ActionForm action={saveStock.bind(null, color.id)} submit="Save stock" className="flex flex-col gap-3">
+              <ActionForm action={saveStock.bind(null, color.id)} submit={a.saveStock} className="flex flex-col gap-3">
                 <SizeStock sizes={sizes} stock={stock} />
               </ActionForm>
             </article>
@@ -81,17 +83,17 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
 
         <ActionForm
           action={addColor.bind(null, product.id)}
-          submit="Add color"
+          submit={a.addColor}
           resetOnSuccess
           className="flex flex-col gap-3 rounded border border-dashed p-4"
         >
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <label>
-              New color name
+              {a.newColorName}
               <input name="name" required maxLength={40} className="field" />
             </label>
             <label>
-              Color
+              {a.colorLabel}
               <input name="hex" type="color" defaultValue="#111111" className="field h-10 w-16 p-1" />
             </label>
           </div>
@@ -101,9 +103,9 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
       <section className="border-t pt-4">
         <DeleteButton
           action={deleteProduct.bind(null, product.id)}
-          confirmText={`Delete ${product.name} and all its colors and images?`}
+          confirmText={a.deleteProductConfirm(product.name)}
         >
-          Delete product
+          {a.deleteProduct}
         </DeleteButton>
       </section>
     </main>

@@ -1,15 +1,17 @@
+import { getT } from "@/i18n/server";
 import type { Product } from "@/lib/types";
 
-export function ProductFields({ product }: { product?: Product }) {
+export async function ProductFields({ product }: { product?: Product }) {
+  const { a } = await getT();
   return (
     <>
       <label>
-        Name (English, shown in every language)
+        {a.fName}
         <input name="name" required maxLength={120} defaultValue={product?.name} className="field" />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label>
-          Price (USD)
+          {a.fPrice}
           <input
             name="price"
             required
@@ -19,7 +21,7 @@ export function ProductFields({ product }: { product?: Product }) {
           />
         </label>
         <label>
-          Discount %
+          {a.fDiscount}
           <input
             name="discount"
             type="number"
@@ -31,20 +33,20 @@ export function ProductFields({ product }: { product?: Product }) {
         </label>
       </div>
       <label>
-        Description (English)
+        {a.fDescEn}
         <textarea name="description_en" required rows={3} defaultValue={product?.description_en} className="field" />
       </label>
       <label>
-        Description (French, optional)
+        {a.fDescFr}
         <textarea name="description_fr" rows={3} defaultValue={product?.description_fr ?? ""} className="field" />
       </label>
       <label>
-        Description (Arabic, optional)
+        {a.fDescAr}
         <textarea name="description_ar" rows={3} dir="auto" defaultValue={product?.description_ar ?? ""} className="field" />
       </label>
       <label className="flex items-center gap-2">
         <input name="is_published" type="checkbox" defaultChecked={product?.is_published} />
-        Published (visible in the store)
+        {a.fPublished}
       </label>
     </>
   );

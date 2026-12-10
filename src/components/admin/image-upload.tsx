@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/client";
 import { IMAGE_BUCKET } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
 import type { FormState } from "./action-form";
@@ -25,23 +26,24 @@ export function ImageUpload({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const demo = useIsDemo();
+  const { a } = useT();
 
   async function upload(input: HTMLInputElement) {
     const files = Array.from(input.files ?? []);
     if (!files.length) return;
     if (demo) {
-      setMessage("Demo mode: nothing was uploaded.");
+      setMessage(a.uploadDemo);
       input.value = "";
       return;
     }
     if (files.some((f) => !TYPES[f.type] || f.size > MAX_BYTES)) {
-      setMessage("Use JPG, PNG or WebP images up to 5 MB.");
+      setMessage(a.uploadBad);
       input.value = "";
       return;
     }
 
     setBusy(true);
-    setMessage("Uploading…");
+    setMessage(a.uploading);
     const bucket = createClient().storage.from(IMAGE_BUCKET);
     const urls: string[] = [];
     let failed = false;
@@ -57,7 +59,7 @@ export function ImageUpload({
     }
 
     const saved = urls.length ? await save(urls) : {};
-    setMessage(failed || saved.error ? "Upload failed. Please try again." : "");
+    setMessage(failed || saved.error ? a.uploadFailed : "");
     setBusy(false);
     input.value = "";
   }

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { store } from "@/config/store";
+import { getT } from "@/i18n/server";
 import { getProfile } from "./auth";
 import { createClient } from "./supabase/server";
 
@@ -21,7 +22,7 @@ export async function requireAdminPage() {
 
 /**
  * For every admin server action. Returns the database client for admins and
- * null in demo mode, where the action must return DEMO_RESULT without writing.
+ * null in demo mode, where the action must return demoResult() without writing.
  */
 export async function adminDb() {
   const access = await getAdminAccess();
@@ -30,4 +31,7 @@ export async function adminDb() {
   throw new Error("Admins only");
 }
 
-export const DEMO_RESULT = { ok: "Demo mode: nothing was saved." };
+/** Result of every admin action in demo mode, in the visitor's language. */
+export async function demoResult() {
+  return { ok: (await getT()).a.msgDemo };
+}

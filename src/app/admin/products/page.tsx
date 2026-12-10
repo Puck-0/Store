@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +10,7 @@ type Row = Product & { product_colors: ProductColor[] };
 
 export default async function ProductsPage() {
   await requireAdminPage();
+  const { a } = await getT();
 
   const db = await createClient();
   const { data, error } = await db
@@ -20,12 +22,12 @@ export default async function ProductsPage() {
   return (
     <main>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Products</h1>
-        <Link href="/admin/products/new" className="btn-primary">New product</Link>
+        <h1 className="text-2xl font-bold">{a.productsTitle}</h1>
+        <Link href="/admin/products/new" className="btn-primary">{a.newProduct}</Link>
       </div>
 
-      {error && <p role="alert" className="mt-4 text-red-500">Could not load products.</p>}
-      {!error && !products.length && <p className="mt-4">No products yet.</p>}
+      {error && <p role="alert" className="mt-4 text-red-500">{a.productsLoadFailed}</p>}
+      {!error && !products.length && <p className="mt-4">{a.noProducts}</p>}
 
       <ul className="mt-4 divide-y">
         {products.map((p) => {
@@ -41,10 +43,10 @@ export default async function ProductsPage() {
                   <span className="block font-medium">{p.name}</span>
                   <span className="block text-sm opacity-70">
                     {formatMoney(p.price_cents)}
-                    {p.discount_percent > 0 && ` · -${p.discount_percent}%`} · stock {stock}
+                    {p.discount_percent > 0 && ` · -${p.discount_percent}%`} · {a.stock(stock)}
                   </span>
                 </span>
-                <span className="text-sm">{p.is_published ? "Published" : "Hidden"}</span>
+                <span className="text-sm">{p.is_published ? a.published : a.hidden}</span>
               </Link>
             </li>
           );

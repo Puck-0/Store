@@ -1,4 +1,5 @@
 import { ActionForm } from "@/components/admin/action-form";
+import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
 import { formatMoney } from "@/lib/money";
 import { getAdminOrders } from "@/lib/orders";
@@ -6,20 +7,22 @@ import { setOrderStatus } from "./actions";
 
 export default async function OrdersPage() {
   const access = await requireAdminPage();
+  const t = await getT();
+  const { a } = t;
   const { orders, failed } = await getAdminOrders(access);
 
   return (
     <main className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Orders</h1>
-      {failed && <p role="alert" className="text-red-500">Could not load orders.</p>}
-      {!failed && !orders.length && <p>No orders yet.</p>}
+      <h1 className="text-2xl font-bold">{a.ordersTitle}</h1>
+      {failed && <p role="alert" className="text-red-500">{a.ordersLoadFailed}</p>}
+      {!failed && !orders.length && <p>{a.noOrdersYet}</p>}
 
       <ul className="flex flex-col gap-3">
         {orders.map((o) => (
           <li key={o.id} className="rounded border p-4">
             <details>
               <summary className="cursor-pointer">
-                <strong>{o.profiles?.full_name ?? o.profiles?.email}</strong> · {formatMoney(o.total_cents)} · {o.status} ·{" "}
+                <strong>{o.profiles?.full_name ?? o.profiles?.email}</strong> · {formatMoney(o.total_cents)} · {t.status[o.status as keyof typeof t.status] ?? o.status} ·{" "}
                 {new Date(o.created_at).toISOString().slice(0, 10)}
               </summary>
               <div className="mt-3 flex flex-col gap-3">
@@ -32,14 +35,14 @@ export default async function OrdersPage() {
                     </li>
                   ))}
                 </ul>
-                <ActionForm action={setOrderStatus.bind(null, o.id)} submit="Update status" className="flex flex-col gap-2">
+                <ActionForm action={setOrderStatus.bind(null, o.id)} submit={a.updateStatus} className="flex flex-col gap-2">
                   <label>
-                    Status
+                    {a.statusLabel}
                     <select name="status" defaultValue={o.status} className="field">
-                      <option value="pending">Pending</option>
-                      <option value="paid">Paid</option>
-                      <option value="shipped">Shipped</option>
-                      <option value="cancelled">Cancelled</option>
+                      <option value="pending">{t.status.pending}</option>
+                      <option value="paid">{t.status.paid}</option>
+                      <option value="shipped">{t.status.shipped}</option>
+                      <option value="cancelled">{t.status.cancelled}</option>
                     </select>
                   </label>
                 </ActionForm>

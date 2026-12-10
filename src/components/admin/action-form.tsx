@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useTransition } from "react";
+import { useT } from "@/i18n/client";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -18,6 +19,7 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const [state, run, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
   const ref = useRef<HTMLFormElement>(null);
@@ -39,7 +41,7 @@ export function ActionForm({
       {children}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className="btn-primary">
-          {pending ? "Saving…" : submit}
+          {pending ? t.a.saving : submit}
         </button>
         {state.error && <p role="alert" className="text-red-500">{state.error}</p>}
         {state.ok && !pending && <p role="status" className="text-green-600">{state.ok}</p>}

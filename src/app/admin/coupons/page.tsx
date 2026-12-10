@@ -1,5 +1,7 @@
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
+import { getT } from "@/i18n/server";
+import type { Dict } from "@/i18n/en";
 import { requireAdminPage } from "@/lib/admin-access";
 import { toDay } from "@/lib/marketing-input";
 import { demoCoupons } from "@/lib/demo-data";
@@ -8,30 +10,30 @@ import { createClient } from "@/lib/supabase/server";
 import type { Coupon } from "@/lib/types";
 import { deleteCoupon, saveCoupon } from "./actions";
 
-function status(c: Coupon, now: string) {
-  if (!c.is_active) return "Off";
-  if (c.expires_at && new Date(c.expires_at).toISOString() < now) return "Expired";
-  if (c.max_uses !== null && c.used_count >= c.max_uses) return "Used up";
-  return "Active";
+function status(a: Dict["a"], c: Coupon, now: string) {
+  if (!c.is_active) return a.couponOff;
+  if (c.expires_at && new Date(c.expires_at).toISOString() < now) return a.couponExpired;
+  if (c.max_uses !== null && c.used_count >= c.max_uses) return a.couponUsedUp;
+  return a.couponActive;
 }
 
-function CouponFields({ coupon }: { coupon?: Coupon }) {
+function CouponFields({ a, coupon }: { a: Dict["a"]; coupon?: Coupon }) {
   return (
     <>
       <label>
-        Code
+        {a.fCode}
         <input name="code" required maxLength={30} defaultValue={coupon?.code} className="field uppercase" />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label>
-          Type
+          {a.fType}
           <select name="type" defaultValue={coupon?.amount_off_cents ? "amount" : "percent"} className="field">
-            <option value="percent">Percent (%)</option>
-            <option value="amount">Fixed amount (USD)</option>
+            <option value="percent">{a.typePercent}</option>
+            <option value="amount">{a.typeAmount}</option>
           </select>
         </label>
         <label>
-          Value
+          {a.fValue}
           <input
             name="value"
             required
@@ -41,17 +43,17 @@ function CouponFields({ coupon }: { coupon?: Coupon }) {
           />
         </label>
         <label>
-          Expires (optional, UTC)
+          {a.fExpires}
           <input name="expires" type="date" defaultValue={toDay(coupon?.expires_at)} className="field" />
         </label>
         <label>
-          Max uses (optional)
+          {a.fMaxUses}
           <input name="max_uses" type="number" min={1} defaultValue={coupon?.max_uses ?? ""} className="field" />
         </label>
       </div>
       <label className="flex items-center gap-2">
         <input name="is_active" type="checkbox" defaultChecked={coupon?.is_active ?? true} />
-        Active
+        {a.fActive}
       </label>
     </>
   );
@@ -59,6 +61,7 @@ function CouponFields({ coupon }: { coupon?: Coupon }) {
 
 export default async function CouponsPage() {
   const access = await requireAdminPage();
+  const { a } = await getT();
 
   // Real coupon codes stay private: demo visitors see samples.
   const { data, error } =
@@ -70,8 +73,8 @@ export default async function CouponsPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">Coupons</h1>
-      {error && <p role="alert" className="text-red-500">Could not load coupons.</p>}
+      <h1 className="text-2xl font-bold">{a.couponsTitle}</h1>
+      {error && <p role="alert" className="text-red-500">{a.couponsLoadFailed}</p>}
 
       <ul className="flex flex-col gap-3">
         {coupons.map((c) => (
@@ -79,16 +82,15 @@ export default async function CouponsPage() {
             <details>
               <summary className="cursor-pointer">
                 <strong>{c.code}</strong> · -{c.percent_off ? `${c.percent_off}%` : formatMoney(c.amount_off_cents!)} ·{" "}
-                {status(c, now)} · used {c.used_count}
-                {c.max_uses !== null && `/${c.max_uses}`}
+                {status(a, c, now)} · {a.couponUsed(c.used_count, c.max_uses)}
               </summary>
               <div className="mt-4 flex flex-col gap-3">
-                <ActionForm action={saveCoupon.bind(null, c.id)} submit="Save" className="flex flex-col gap-3">
-                  <CouponFields coupon={c} />
+                <ActionForm action={saveCoupon.bind(null, c.id)} submit={a.save} className="flex flex-col gap-3">
+                  <CouponFields a={a} coupon={c} />
                 </ActionForm>
                 <div>
-                  <DeleteButton action={deleteCoupon.bind(null, c.id)} confirmText={`Delete coupon ${c.code}?`}>
-                    Delete
+                  <DeleteButton action={deleteCoupon.bind(null, c.id)} confirmText={a.deleteCouponConfirm(c.code)}>
+                    {a.delete}
                   </DeleteButton>
                 </div>
               </div>
@@ -98,14 +100,14 @@ export default async function CouponsPage() {
       </ul>
 
       <section className="rounded border border-dashed p-4">
-        <h2 className="mb-3 font-bold">New coupon</h2>
+        <h2 className="mb-3 font-bold">{a.newCoupon}</h2>
         <ActionForm
           action={saveCoupon.bind(null, null)}
-          submit="Create coupon"
+          submit={a.createCoupon}
           resetOnSuccess
           className="flex flex-col gap-3"
         >
-          <CouponFields />
+          <CouponFields a={a} />
         </ActionForm>
       </section>
     </main>

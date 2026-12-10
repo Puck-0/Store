@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/client";
 
 const bySize = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
 
@@ -9,6 +10,7 @@ const bySize = (a: string, b: string) => a.localeCompare(b, "en", { numeric: tru
  * Submits one "size:X" field per size; an empty value removes the size.
  */
 export function SizeStock({ sizes, stock }: { sizes: string[]; stock: Record<string, number> }) {
+  const { a } = useT();
   const [all, setAll] = useState(() => [...sizes].sort(bySize));
   const [qty, setQty] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(stock).map(([size, n]) => [size, String(n)])),
@@ -38,7 +40,7 @@ export function SizeStock({ sizes, stock }: { sizes: string[]; stock: Record<str
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-2 text-sm">Sizes on sale (tap to add or remove)</legend>
+      <legend className="mb-2 text-sm">{a.sizesLegend}</legend>
 
       <div className="flex flex-wrap gap-2">
         {all.map((size) => (
@@ -56,8 +58,8 @@ export function SizeStock({ sizes, stock }: { sizes: string[]; stock: Record<str
 
       <div className="flex gap-2">
         <input
-          aria-label="Other size"
-          placeholder="Other size"
+          aria-label={a.otherSize}
+          placeholder={a.otherSize}
           value={custom}
           maxLength={12}
           onChange={(e) => setCustom(e.target.value)}
@@ -69,7 +71,7 @@ export function SizeStock({ sizes, stock }: { sizes: string[]; stock: Record<str
           className="field mt-0! w-32!"
         />
         <button type="button" onClick={addCustom} className="rounded border px-3">
-          Add size
+          {a.addSize}
         </button>
       </div>
 
@@ -78,7 +80,7 @@ export function SizeStock({ sizes, stock }: { sizes: string[]; stock: Record<str
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {selected.map((size) => (
               <label key={size} className="text-sm">
-                Size {size}
+                {a.sizeN(size)}
                 <input
                   name={`size:${size}`}
                   type="number"
@@ -93,8 +95,8 @@ export function SizeStock({ sizes, stock }: { sizes: string[]; stock: Record<str
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <input
-              aria-label="Quantity for all sizes"
-              placeholder="Qty"
+              aria-label={a.qtyAll}
+              placeholder={a.qty}
               type="number"
               min={0}
               value={bulk}
@@ -107,7 +109,7 @@ export function SizeStock({ sizes, stock }: { sizes: string[]; stock: Record<str
               onClick={() => setQty(Object.fromEntries(selected.map((size) => [size, bulk])))}
               className="rounded border px-3 py-2 disabled:opacity-50"
             >
-              Apply to all
+              {a.applyAll}
             </button>
           </div>
         </>
@@ -119,7 +121,7 @@ export function SizeStock({ sizes, stock }: { sizes: string[]; stock: Record<str
       ))}
 
       <p className="text-sm opacity-70">
-        {selected.length} sizes · {total} items in total
+        {a.sizesSummary(selected.length, total)}
       </p>
     </fieldset>
   );

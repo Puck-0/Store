@@ -17,18 +17,18 @@ export function readCoupon(form: FormData) {
   const expires = text(form, "expires");
   const uses = text(form, "max_uses");
 
-  if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return { error: "Code: 3 to 30 letters, numbers, - or _." } as const;
+  if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return { error: "code" } as const;
 
   const percent_off = type === "percent" ? parseWhole(value, 1, 90) : null;
   const amount_off_cents = type === "amount" ? parsePrice(value) : null;
   if (percent_off === null && amount_off_cents === null) {
-    return { error: type === "percent" ? "Percent must be from 1 to 90." : "Enter an amount such as 10 or 7.50." } as const;
+    return { error: type === "percent" ? "percent" : "amount" } as const;
   }
 
   const expires_at = expires ? parseDay(expires, true) : null;
-  if (expires && !expires_at) return { error: "Invalid expiry date." } as const;
+  if (expires && !expires_at) return { error: "expiry" } as const;
   const max_uses = uses ? parseWhole(uses, 1, 999999) : null;
-  if (uses && max_uses === null) return { error: "Maximum uses must be a whole number above 0." } as const;
+  if (uses && max_uses === null) return { error: "maxUses" } as const;
 
   return {
     data: { code, percent_off, amount_off_cents, expires_at, max_uses, is_active: form.get("is_active") === "on" },
@@ -41,14 +41,14 @@ export function readEvent(form: FormData) {
   const starts = text(form, "starts");
   const ends = text(form, "ends");
 
-  if (!title_en || title_en.length > 120) return { error: "The English title is required (120 characters at most)." } as const;
+  if (!title_en || title_en.length > 120) return { error: "titleEn" } as const;
   // A path on this site, or a full https address.
-  if (link && !/^(\/(?![/\\])|https:\/\/)\S*$/.test(link)) return { error: "Link must start with / or https://" } as const;
+  if (link && !/^(\/(?![/\\])|https:\/\/)\S*$/.test(link)) return { error: "link" } as const;
 
   const starts_at = starts ? parseDay(starts) : new Date().toISOString();
   const ends_at = ends ? parseDay(ends, true) : null;
-  if (!starts_at || (ends && !ends_at)) return { error: "Invalid date." } as const;
-  if (ends_at && ends_at < starts_at) return { error: "The end date is before the start date." } as const;
+  if (!starts_at || (ends && !ends_at)) return { error: "date" } as const;
+  if (ends_at && ends_at < starts_at) return { error: "dateOrder" } as const;
 
   return {
     data: {
