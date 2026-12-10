@@ -58,6 +58,11 @@ export default async function SettingsPage() {
         </div>
 
         <label>
+          {a.fCountries}
+          <input name="countries" required defaultValue={s.shippingCountries.join(", ")} className="field uppercase" />
+        </label>
+
+        <label>
           {a.fSizes}
           <input name="sizes" required defaultValue={s.sizes.join(", ")} className="field" />
         </label>

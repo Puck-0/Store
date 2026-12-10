@@ -4,6 +4,7 @@ import { getT } from "@/i18n/server";
 import { getFavorites, getOrders } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
 import { getMoney } from "@/lib/settings";
+import { addressLines } from "@/lib/shipping";
 
 export default async function AccountPage() {
   const t = await getT();
@@ -50,6 +51,11 @@ export default async function AccountPage() {
                   </li>
                 ))}
               </ul>
+              {o.ship_address && (
+                <p className="mt-2 text-sm opacity-80">
+                  {t.shipTo}: {addressLines(o.ship_name ?? null, o.ship_address).join(", ")}
+                </p>
+              )}
             </li>
           ))}
         </ul>

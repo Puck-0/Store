@@ -4,6 +4,7 @@ export type CheckoutInput = {
   totalCents: number;
   currency: string; // lowercase ISO code
   email: string | null;
+  shippingCountries: string[]; // ISO codes the customer can ship to
   description: string;
   successUrl: string;
   cancelUrl: string;

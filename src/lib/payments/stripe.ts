@@ -35,6 +35,8 @@ export const stripeProvider: PaymentProvider = {
       "line_items[0][price_data][product_data][name]": i.description,
       expires_at: String(Math.floor(Date.now() / 1000) + 31 * 60),
     });
+    i.shippingCountries.forEach((c, n) => p.set(`shipping_address_collection[allowed_countries][${n}]`, c));
+    p.set("phone_number_collection[enabled]", "true");
     if (i.email) p.set("customer_email", i.email);
     const session = await call("checkout/sessions", p, `order-${i.orderId}`);
     return { url: session.url, sessionId: session.id };

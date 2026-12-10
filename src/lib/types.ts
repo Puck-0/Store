@@ -51,6 +51,9 @@ export type Order = {
   total_cents: number;
   coupon_code: string | null;
   created_at: string;
+  ship_name?: string | null;
+  ship_phone?: string | null;
+  ship_address?: Partial<import("./shipping").ShipAddress> | null;
   profiles: { full_name: string | null; email: string | null } | null;
   order_items: {
     id: string;

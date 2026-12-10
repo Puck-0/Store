@@ -1,4 +1,5 @@
 import { fulfillOrder } from "@/lib/fulfill";
+import { readShipping } from "@/lib/shipping";
 import { verifyStripeSignature } from "@/lib/payments/stripe";
 
 type StripeEvent = {
@@ -12,6 +13,9 @@ type StripeEvent = {
       payment_intent?: string | null;
       client_reference_id?: string | null;
       metadata?: { order_id?: string };
+      collected_information?: { shipping_details?: { name?: string; address?: Record<string, unknown> } | null } | null;
+      shipping_details?: { name?: string; address?: Record<string, unknown> } | null;
+      customer_details?: { phone?: string | null } | null;
     };
   };
 };
@@ -45,6 +49,7 @@ export async function POST(request: Request) {
       amountCents: s.amount_total,
       currency: s.currency,
       paymentRef: s.payment_intent ?? null,
+      shipping: readShipping(s),
     });
   } catch (error) {
     console.error("Webhook failed", error);

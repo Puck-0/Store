@@ -56,6 +56,7 @@ export async function startCheckout(code: string | null): Promise<{ url: string 
       totalCents: order.total_cents,
       currency: settings.currency.toLowerCase(),
       email: profile.email,
+      shippingCountries: settings.shippingCountries,
       description: settings.name,
       successUrl: `${origin}/checkout/success?order=${order.order_id}`,
       cancelUrl: `${origin}/cart`,

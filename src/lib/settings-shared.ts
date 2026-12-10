@@ -7,6 +7,7 @@ export type Settings = {
   currencySymbol: string | null;
   shippingCents: number;
   freeShippingFromCents: number;
+  shippingCountries: string[];
   sizes: string[];
 };
 
@@ -16,5 +17,6 @@ export const defaultSettings: Settings = {
   currencySymbol: null,
   shippingCents: store.shippingCents,
   freeShippingFromCents: store.freeShippingFromCents,
+  shippingCountries: [...store.shippingCountries],
   sizes: [...store.sizes],
 };

@@ -3,6 +3,7 @@ import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
 import { getMoney } from "@/lib/settings";
 import { getAdminOrders } from "@/lib/orders";
+import { addressLines } from "@/lib/shipping";
 import { setOrderStatus } from "./actions";
 
 export default async function OrdersPage() {
@@ -28,6 +29,15 @@ export default async function OrdersPage() {
               </summary>
               <div className="mt-3 flex flex-col gap-3">
                 <p className="text-sm opacity-70">{o.profiles?.email}</p>
+                {o.ship_address && (
+                  <p className="text-sm">
+                    <strong>{t.shipTo}</strong>
+                    {addressLines(o.ship_name ?? null, o.ship_address).map((line) => (
+                      <span key={line} className="block">{line}</span>
+                    ))}
+                    {o.ship_phone && <span className="block">{o.ship_phone}</span>}
+                  </p>
+                )}
                 <ul className="text-sm">
                   {o.order_items.map((item) => (
                     <li key={item.id}>

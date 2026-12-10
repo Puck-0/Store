@@ -23,7 +23,7 @@ export async function getOrders(userId: string) {
   const db = await createClient();
   const { data } = await db
     .from("orders")
-    .select("id, status, total_cents, coupon_code, created_at, order_items(*)")
+    .select("id, status, total_cents, coupon_code, created_at, ship_name, ship_address, order_items(*)")
     .eq("user_id", userId)
     .neq("status", "pending") // unfinished checkouts are not orders yet
     .order("created_at", { ascending: false });

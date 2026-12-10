@@ -14,6 +14,7 @@ export const getSettings = cache(async (): Promise<Settings> => {
     currencySymbol: data.currency_symbol,
     shippingCents: data.shipping_cents,
     freeShippingFromCents: data.free_shipping_from_cents,
+    shippingCountries: data.shipping_countries?.length ? data.shipping_countries : defaultSettings.shippingCountries,
     sizes: data.sizes?.length ? data.sizes : defaultSettings.sizes,
   };
 });

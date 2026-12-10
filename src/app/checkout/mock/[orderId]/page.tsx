@@ -37,6 +37,11 @@ export default async function MockPayment({ params }: PageProps<"/checkout/mock/
       amountCents: current.total_cents,
       currency: current.currency ?? store.currency,
       paymentRef: null,
+      shipping: {
+        name: "Demo Customer",
+        phone: "+1 555 0100",
+        address: { line1: "1 Demo Street", line2: "", city: "Demo City", state: "", postal_code: "00000", country: "US" },
+      },
     });
     redirect(`/checkout/success?order=${orderId}`);
   }

@@ -1,6 +1,7 @@
 import "server-only";
 import { store } from "@/config/store";
 import { getProvider } from "./payments";
+import type { ShippingInfo } from "./shipping";
 import { serviceClient } from "./supabase/service";
 
 export type PaidEvent = {
@@ -9,6 +10,7 @@ export type PaidEvent = {
   amountCents: number;
   currency: string;
   paymentRef: string | null;
+  shipping?: ShippingInfo | null;
 };
 
 /**
@@ -46,6 +48,14 @@ export async function fulfillOrder(e: PaidEvent): Promise<"paid" | "already" | "
   if (result === "out_of_stock" || result === "cancelled") {
     if (e.paymentRef) await getProvider()?.refund(e.paymentRef, e.orderId);
     return "refunded";
+  }
+  if (e.shipping) {
+    // First address wins; a repeated webhook never overwrites it.
+    await db
+      .from("orders")
+      .update({ ship_name: e.shipping.name || null, ship_phone: e.shipping.phone, ship_address: e.shipping.address })
+      .eq("id", e.orderId)
+      .is("ship_address", null);
   }
   return result === "paid" ? "paid" : "already";
 }
