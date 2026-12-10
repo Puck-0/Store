@@ -181,7 +181,8 @@ create policy "read own or admin" on order_items for select
   using (exists (select 1 from orders o where o.id = order_id));
 
 -- Product images -----------------------------------------------------------
-insert into storage.buckets (id, name, public) values ('product-images', 'product-images', true);
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('product-images', 'product-images', true, 5242880, array['image/jpeg', 'image/png', 'image/webp']);
 create policy "admin manages product images" on storage.objects for all to authenticated
   using (bucket_id = 'product-images' and public.is_admin())
   with check (bucket_id = 'product-images' and public.is_admin());

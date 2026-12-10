@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "";
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : "";
 const dev = process.env.NODE_ENV !== "production";
 
 // Browser-side protections. Scripts need 'unsafe-inline' because Next.js writes small inline scripts;
@@ -32,8 +33,10 @@ const nextConfig: NextConfig = {
   },
   // Pages depend on the signed-in user, so they render per request (no cacheComponents).
   images: {
-    // Product images served by Supabase Storage.
-    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],
+    // Only OUR Supabase project may be resized by this site; any other host would let strangers use its image quota.
+    remotePatterns: [
+      ...(supabaseHost ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }] : []),
+    ],
   },
   turbopack: {
     rules: {
