@@ -28,8 +28,8 @@ export function DeleteButton({
       >
         {children}
       </button>
-      {result?.error && <span role="alert" className="text-red-500">{result.error}</span>}
-      {result?.ok && <span role="status" className="text-sm text-green-600">{result.ok}</span>}
+      {result?.error && <span role="alert" className="text-red-700">{result.error}</span>}
+      {result?.ok && <span role="status" className="text-sm text-green-800">{result.ok}</span>}
     </>
   );
 }

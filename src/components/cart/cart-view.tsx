@@ -57,7 +57,7 @@ export function CartView() {
   }, [ready, ids]);
 
   if (!ready || !details) return <p role="status">{t.loading}</p>;
-  if (failed) return <p role="alert" className="text-red-500">{t.loadFailed}</p>;
+  if (failed) return <p role="alert" className="text-red-700">{t.loadFailed}</p>;
   if (!lines.length) {
     return (
       <p>
@@ -123,7 +123,7 @@ export function CartView() {
 
   return (
     <div className="flex flex-col gap-6">
-      {error && <p role="alert" className="text-red-500">{t.cartFailed}</p>}
+      {error && <p role="alert" className="text-red-700">{t.cartFailed}</p>}
       <ul className="divide-y">
         {rows.map((r) => (
           <li key={r.variantId} aria-label={r.product?.name ?? t.unavailable} className="flex gap-3 py-4">
@@ -145,8 +145,8 @@ export function CartView() {
               ) : (
                 <span>{t.unavailable}</span>
               )}
-              {r.product && !r.available && <span className="text-sm text-red-500">{t.soldOut}</span>}
-              {r.tooMany && <span className="text-sm text-red-500">{t.onlyLeft(r.detail.stock)}</span>}
+              {r.product && !r.available && <span className="text-sm text-red-700">{t.soldOut}</span>}
+              {r.tooMany && <span className="text-sm text-red-700">{t.onlyLeft(r.detail.stock)}</span>}
               <div className="flex flex-wrap items-center gap-3">
                 {r.available && (
                   <label className="flex items-center gap-2 text-sm">
@@ -219,7 +219,7 @@ export function CartView() {
             </form>
           )}
           {message && (
-            <p role="alert" className="text-red-500">
+            <p role="alert" className="text-red-700">
               {message}
             </p>
           )}

@@ -40,9 +40,9 @@ export function ProductView({
   const soldOut = !colors.some((c) => c.variants.some((v) => v.stock > 0));
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid gap-6 md:grid-cols-2 md:gap-10">
       <div className="flex flex-col gap-3">
-        <div className="relative aspect-square overflow-hidden rounded-card border">
+        <div className="relative aspect-square overflow-hidden rounded-card border border-line bg-surface">
           {image && (
             <Image src={image} alt={`${name} ${color?.name}`} fill preload sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
           )}
@@ -56,7 +56,7 @@ export function ProductView({
                 aria-label={`${i + 1}`}
                 aria-pressed={url === image}
                 onClick={() => setImageIndex(i)}
-                className="relative size-16 shrink-0 overflow-hidden rounded border aria-pressed:border-2"
+                className="relative size-16 shrink-0 overflow-hidden rounded-card border border-line bg-surface aria-pressed:border-2 aria-pressed:border-foreground"
               >
                 <Image src={url} alt="" fill sizes="64px" className="object-cover" />
               </button>
@@ -65,13 +65,13 @@ export function ProductView({
         )}
       </div>
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6 md:sticky md:top-24 md:self-start">
         {children}
 
         {colors.length > 0 && (
           <fieldset>
-            <legend className="mb-2">
-              {t.color}: {color?.name}
+            <legend className="mb-3 text-sm font-bold uppercase tracking-wide">
+              {t.color}: <span className="font-normal normal-case">{color?.name}</span>
             </legend>
             <div className="flex flex-wrap gap-3">
               {colors.map((c) => (
@@ -85,7 +85,7 @@ export function ProductView({
                     setSize(undefined);
                     setImageIndex(0);
                   }}
-                  className="size-10 rounded-full border outline-offset-2 aria-pressed:outline-2"
+                  className="size-11 rounded-full border border-black/20 outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-foreground"
                   style={{ background: c.hex }}
                 />
               ))}
@@ -95,7 +95,12 @@ export function ProductView({
 
         {sizes.length > 0 && (
           <fieldset>
-            <legend className="mb-2">{t.size}</legend>
+            <legend className="mb-3 flex w-full items-baseline justify-between text-sm font-bold uppercase tracking-wide">
+              {t.size}
+              <Link href="/size-guide" className="text-xs font-normal normal-case underline underline-offset-4">
+                {t.sizeGuide}
+              </Link>
+            </legend>
             <div className="flex flex-wrap gap-2">
               {sizes.map((v) => (
                 <button
@@ -104,7 +109,7 @@ export function ProductView({
                   disabled={v.stock === 0}
                   aria-pressed={v.size === size}
                   onClick={() => setSize(v.size)}
-                  className="min-w-12 rounded border px-3 py-2 aria-pressed:bg-foreground aria-pressed:text-background disabled:line-through disabled:opacity-40"
+                  className="min-h-11 min-w-14 rounded-card border border-line bg-surface px-3 py-2 font-medium hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background disabled:line-through disabled:opacity-40 disabled:hover:border-line"
                 >
                   {v.size}
                 </button>
@@ -113,7 +118,7 @@ export function ProductView({
           </fieldset>
         )}
 
-        <p role="status">
+        <p role="status" className="text-sm text-muted">
           {soldOut ? t.soldOut : variant ? (variant.stock <= 3 ? t.onlyLeft(variant.stock) : t.inStock) : t.chooseSize}
         </p>
 
@@ -124,14 +129,14 @@ export function ProductView({
             await cart.setQuantity(variant!.id, inCart + 1);
             setAddedId(variant!.id);
           }}
-          className="btn-primary"
+          className="btn-primary min-h-14 text-base"
         >
           {t.addToCart}
         </button>
-        {cart.error && <p role="alert" className="text-red-500">{t.cartFailed}</p>}
+        {cart.error && <p role="alert" className="text-red-700">{t.cartFailed}</p>}
         {atMax && <p className="text-sm">{t.maxReached}</p>}
         {!cart.error && addedId && addedId === variant?.id && (
-          <p role="status" className="text-green-600">
+          <p role="status" className="text-green-800">
             {t.added}{" "}
             <Link href="/cart" className="underline">
               {t.viewCart}
@@ -139,6 +144,9 @@ export function ProductView({
           </p>
         )}
         {extra}
+        <Link href="/shipping-returns" className="border-t border-line pt-4 text-sm underline underline-offset-4">
+          {t.shippingReturns}
+        </Link>
       </div>
     </div>
   );

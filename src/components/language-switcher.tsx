@@ -17,7 +17,7 @@ export function LanguageSwitcher() {
       value={locale}
       disabled={pending}
       onChange={(e) => start(() => setLocale(e.target.value))}
-      className="rounded border bg-background px-2 py-1"
+      className="field mt-0"
     >
       {store.locales.map((l) => (
         <option key={l} value={l}>

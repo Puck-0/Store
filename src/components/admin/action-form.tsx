@@ -43,8 +43,8 @@ export function ActionForm({
         <button type="submit" disabled={pending} className="btn-primary">
           {pending ? t.a.saving : submit}
         </button>
-        {state.error && <p role="alert" className="text-red-500">{state.error}</p>}
-        {state.ok && !pending && <p role="status" className="text-green-600">{state.ok}</p>}
+        {state.error && <p role="alert" className="text-red-700">{state.error}</p>}
+        {state.ok && !pending && <p role="status" className="text-green-800">{state.ok}</p>}
       </div>
     </form>
   );

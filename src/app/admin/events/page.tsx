@@ -66,7 +66,7 @@ export default async function EventsPage() {
   return (
     <main className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">{a.eventsTitle}</h1>
-      {error && <p role="alert" className="text-red-500">{a.eventsLoadFailed}</p>}
+      {error && <p role="alert" className="text-red-700">{a.eventsLoadFailed}</p>}
 
       <ul className="flex flex-col gap-3">
         {events.map((e) => (

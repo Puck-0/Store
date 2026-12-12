@@ -16,7 +16,7 @@ export default async function OrdersPage() {
   return (
     <main className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">{a.ordersTitle}</h1>
-      {failed && <p role="alert" className="text-red-500">{a.ordersLoadFailed}</p>}
+      {failed && <p role="alert" className="text-red-700">{a.ordersLoadFailed}</p>}
       {!failed && !orders.length && <p>{a.noOrdersYet}</p>}
 
       <ul className="flex flex-col gap-3">

@@ -57,7 +57,7 @@ export default async function AdminPage() {
                 <span>
                   {v.product_colors.products.name} · {v.product_colors.name} · {v.size}
                 </span>
-                <span className={v.stock === 0 ? "text-red-500" : ""}>{v.stock === 0 ? t.soldOut : a.left(v.stock)}</span>
+                <span className={v.stock === 0 ? "text-red-700" : ""}>{v.stock === 0 ? t.soldOut : a.left(v.stock)}</span>
               </Link>
             </li>
           ))}

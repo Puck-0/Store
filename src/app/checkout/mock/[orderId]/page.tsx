@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getT } from "@/i18n/server";
 import { getProfile } from "@/lib/auth";
@@ -47,7 +48,7 @@ export default async function MockPayment({ params }: PageProps<"/checkout/mock/
   }
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4 sm:p-8">
       <h1 className="text-2xl font-bold">{t.mockTitle}</h1>
       <p>{t.mockNote}</p>
       <p className="text-xl font-bold">{money(order.total_cents)}</p>
@@ -55,9 +56,9 @@ export default async function MockPayment({ params }: PageProps<"/checkout/mock/
         <button type="submit" className="btn-primary">
           {t.payNow}
         </button>
-        <a href="/cart" className="rounded border px-4 py-2">
+        <Link href="/cart" className="btn-outline">
           {t.cancel}
-        </a>
+        </Link>
       </form>
     </main>
   );

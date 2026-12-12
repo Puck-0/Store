@@ -76,7 +76,7 @@ export default async function CouponsPage() {
   return (
     <main className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">{a.couponsTitle}</h1>
-      {error && <p role="alert" className="text-red-500">{a.couponsLoadFailed}</p>}
+      {error && <p role="alert" className="text-red-700">{a.couponsLoadFailed}</p>}
 
       <ul className="flex flex-col gap-3">
         {coupons.map((c) => (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { LocaleProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
+import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { SettingsProvider } from "@/components/settings-provider";
 import { store } from "@/config/store";
@@ -21,12 +22,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={locale} dir="ltr">
-      <body className="antialiased">
+      <body className="flex min-h-screen flex-col antialiased">
         <LocaleProvider value={locale}>
           <SettingsProvider value={settings}>
             <CartProvider key={userId ?? "guest"} userId={userId}>
               <Header />
               {children}
+              <Footer />
             </CartProvider>
           </SettingsProvider>
         </LocaleProvider>

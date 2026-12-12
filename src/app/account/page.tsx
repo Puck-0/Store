@@ -13,7 +13,7 @@ export default async function AccountPage() {
 
   if (!profile) {
     return (
-      <main className="mx-auto max-w-2xl p-4 sm:p-8">
+      <main className="mx-auto w-full max-w-2xl p-4 sm:p-8">
         <h1 className="mb-4 text-2xl font-bold">{t.myAccount}</h1>
         <GoogleSignIn next="/account" />
       </main>
@@ -23,7 +23,7 @@ export default async function AccountPage() {
   const [favorites, orders] = await Promise.all([getFavorites(profile.id), getOrders(profile.id)]);
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-8 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-4 sm:p-8">
       <section>
         <h1 className="text-2xl font-bold">{t.myAccount}</h1>
         <p>{profile.full_name}</p>

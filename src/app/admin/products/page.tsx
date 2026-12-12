@@ -27,7 +27,7 @@ export default async function ProductsPage() {
         <Link href="/admin/products/new" className="btn-primary">{a.newProduct}</Link>
       </div>
 
-      {error && <p role="alert" className="mt-4 text-red-500">{a.productsLoadFailed}</p>}
+      {error && <p role="alert" className="mt-4 text-red-700">{a.productsLoadFailed}</p>}
       {!error && !products.length && <p className="mt-4">{a.noProducts}</p>}
 
       <ul className="mt-4 divide-y">

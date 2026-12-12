@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <DemoProvider demo={demo}>
-      <div className="mx-auto max-w-3xl p-4 sm:p-8">
+      <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
         {demo && (
           <p className="mb-4 rounded border border-amber-500 p-3 text-sm">
             <strong>{a.demoTitle}</strong> {a.demoText}

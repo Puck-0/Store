@@ -25,7 +25,7 @@ export default async function CheckoutSuccess({ searchParams }: PageProps<"/chec
   const paid = order?.status === "paid" || order?.status === "shipped";
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-4 sm:p-8">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4 sm:p-8">
       {!order && <p>{t.orderNotFound}</p>}
       {order && paid && (
         <>

@@ -28,7 +28,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const colors = [...product.product_colors].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <main className="mx-auto max-w-5xl p-4 sm:p-8">
+    <main className="container-page py-8 sm:py-10">
       <ProductView
         name={product.name}
         colors={colors}
@@ -43,9 +43,9 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         }
       >
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold">{product.name}</h1>
+          <h1 className="font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-4xl">{product.name}</h1>
           <Price cents={product.price_cents} discount={product.discount_percent} />
-          <p className="mt-2 whitespace-pre-line">{describe(product, locale)}</p>
+          <p className="mt-3 whitespace-pre-line leading-relaxed text-muted">{describe(product, locale)}</p>
         </div>
       </ProductView>
     </main>
