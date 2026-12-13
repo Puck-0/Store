@@ -285,7 +285,9 @@ html:lang(ar) * {
   letter-spacing: normal;
 }
 html:lang(ar) .display:not(.brand) {
-  line-height: 1.7; /* the long tails (ي ى ج ع) must not reach the next line */
+  /* Line pitch close to the Latin headlines (Anton is 0.92). The long tails (ي ى ج ع) get their room from the
+     padding below the whole block, not from tall lines, so multi-line headings stay as tight as in English. */
+  line-height: 1.2;
   padding-bottom: 0.35em;
   font-weight: 1000; /* Cairo's heaviest weight */
   /* a thin outline makes the strokes coarser and heavier, like Anton's blunt cut */
