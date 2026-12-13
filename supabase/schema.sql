@@ -391,5 +391,5 @@ create policy "admin write" on brands for all using (is_admin()) with check (is_
 
 -- Well-known sneaker brands, without logos: upload each logo from Admin > Brands.
 insert into brands (name, sort_order) values
-  ('Nike', 1), ('Adidas', 2), ('Puma', 3), ('New Balance', 4), ('Reebok', 5), ('Asics', 6)
+  ('Nike', 1), ('Adidas', 2), ('Puma', 3), ('New Balance', 4), ('Reebok', 5)
 on conflict do nothing;

@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { FilterPanel } from "@/components/store/filter-panel";
 import { FilterSheet } from "@/components/store/filter-sheet";
 import { ProductGrid } from "@/components/store/product-grid";
 import { getT } from "@/i18n/server";
+import { BrandMark } from "@/components/store/brand-mark";
+import { hasLogo } from "@/lib/brand-logos";
 import { brandOf, getBrands } from "@/lib/brands";
 import { getCatalog } from "@/lib/catalog";
 import { type CatalogQuery, filterCatalog, listCategories, readQuery } from "@/lib/catalog-filter";
@@ -93,9 +94,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         <div className="container-page flex flex-col gap-6 pb-8 pt-10 sm:pt-14">
           <div className="flex items-end justify-between gap-4">
             <h1 className="display text-[clamp(4rem,13vw,10rem)] italic">{brand ? brand.name : t.shop}</h1>
-            {brand?.logo_url && (
-              <span className="relative hidden aspect-[3/2] w-36 shrink-0 bg-surface sm:block">
-                <Image src={brand.logo_url} alt="" fill sizes="144px" className="object-contain p-4" />
+            {brand && hasLogo(brand) && (
+              <span className="relative hidden aspect-[3/2] w-36 shrink-0 bg-surface p-5 text-ink sm:block">
+                <BrandMark brand={brand} sizes="144px" className="h-full w-full object-contain" />
               </span>
             )}
             {!failed && (

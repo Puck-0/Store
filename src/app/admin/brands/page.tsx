@@ -1,9 +1,10 @@
-import Image from "next/image";
+import { BrandMark } from "@/components/store/brand-mark";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
+import { hasLogo } from "@/lib/brand-logos";
 import { createClient } from "@/lib/supabase/server";
 import type { Brand } from "@/lib/types";
 import { deleteBrand, saveBrand, setBrandLogo } from "./actions";
@@ -27,8 +28,10 @@ export default async function BrandsPage() {
         {brands.map((b) => (
           <li key={b.id} aria-label={b.name} className="flex flex-col gap-4 rounded border p-4">
             <span className="relative block h-24 w-full overflow-hidden rounded border bg-white">
-              {b.logo_url ? (
-                <Image src={b.logo_url} alt={b.name} fill sizes="(max-width: 640px) 100vw, 350px" className="object-contain p-3" />
+              {hasLogo(b) ? (
+                <span className="absolute inset-0 p-4 text-ink">
+                  <BrandMark brand={b} sizes="(max-width: 640px) 100vw, 350px" className="h-full w-full object-contain" />
+                </span>
               ) : (
                 <span className="flex h-full items-center justify-center font-heading text-lg font-extrabold text-muted">{b.name}</span>
               )}

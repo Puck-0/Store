@@ -8,6 +8,7 @@ import { ProductGrid } from "@/components/store/product-grid";
 import { Reveal } from "@/components/ui/reveal";
 import { getT } from "@/i18n/server";
 import { getBrands } from "@/lib/brands";
+import { hasLogo } from "@/lib/brand-logos";
 import { getCatalog, getLiveEvents } from "@/lib/catalog";
 import { listCategories } from "@/lib/catalog-filter";
 import type { CatalogProduct } from "@/lib/types";
@@ -63,7 +64,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         )}
       </section>
 
-      {brands.some((b) => b.logo_url) && (
+      {brands.some(hasLogo) && (
         <section className="container-page flex flex-col gap-8 pb-16 sm:pb-24">
           <Reveal>
             <h2 className="section-title">{t.brands}</h2>
