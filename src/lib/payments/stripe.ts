@@ -15,7 +15,14 @@ async function call(path: string, params: URLSearchParams, idempotencyKey: strin
     },
     body: params,
   });
-  if (!res.ok) throw new Error(`Stripe ${path} failed: ${res.status}`);
+  if (!res.ok) {
+    // Stripe explains the refusal in the body (e.g. "Invalid currency: dza"); keep it in the server log. Never shown to visitors.
+    const detail = await res
+      .json()
+      .then((b: { error?: { message?: string; param?: string } }) => [b.error?.message, b.error?.param && `(param: ${b.error.param})`].filter(Boolean).join(" "))
+      .catch(() => "");
+    throw new Error(`Stripe ${path} failed: ${res.status}${detail ? ` - ${detail}` : ""}`);
+  }
   return (await res.json()) as Record<string, string>;
 }
 

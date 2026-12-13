@@ -9,7 +9,7 @@ export default async function CartPage() {
     <main className="container-page flex flex-col gap-6 py-8 sm:py-12">
       <h1 className="display text-6xl italic sm:text-8xl">{t.cart}</h1>
       <DemoNote />
-      <TestBanner />
+      <TestBanner showCard />
       <CartView />
     </main>
   );

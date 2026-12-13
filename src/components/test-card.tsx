@@ -65,7 +65,7 @@ export function TestCard({ labels }: { labels: Labels }) {
   }
 
   return (
-    <div className="mt-2 grid gap-4 border border-line bg-surface p-4 sm:grid-cols-2 sm:p-5">
+    <div className="grid gap-4 border border-line bg-surface p-4 sm:grid-cols-2 sm:p-5">
       {FIELDS.map(({ key, value }) => {
         const done = copied === key;
         return (

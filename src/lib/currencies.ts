@@ -11,7 +11,11 @@ const NOT_TWO_DECIMALS = new Set([
 
 export type CurrencyCheck = "ok" | "format" | "decimals";
 
+/** Real ISO 4217 codes known to the runtime ("DZD" yes, "DZA" no). Empty when the runtime cannot list them. */
+const ISO_CODES = new Set<string>(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("currency") : []);
+
 export function checkCurrency(code: string): CurrencyCheck {
   if (!/^[A-Z]{3}$/.test(code)) return "format";
+  if (ISO_CODES.size && !ISO_CODES.has(code)) return "format";
   return NOT_TWO_DECIMALS.has(code) ? "decimals" : "ok";
 }
