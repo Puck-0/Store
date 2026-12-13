@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Hero } from "@/components/home/hero";
 import { LabGallery } from "@/components/home/lab-gallery";
-import { LatestDrop } from "@/components/home/latest-drop";
 import { BrandStrip } from "@/components/store/brand-strip";
 import { ProductGrid } from "@/components/store/product-grid";
 import { Reveal } from "@/components/ui/reveal";
@@ -27,7 +26,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <main className="flex flex-col">
-      <Hero product={heroProduct} />
+      <Hero product={heroProduct} events={events} />
       <BrandStrip brands={brands} label={t.brands} />
 
       <section className="container-page flex flex-col gap-8 py-16 sm:py-24">
@@ -82,7 +81,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </section>
       )}
 
-      <LatestDrop events={events} />
     </main>
   );
 }

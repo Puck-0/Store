@@ -1,16 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getT } from "@/i18n/server";
-import type { CatalogProduct } from "@/lib/types";
+import { pick } from "@/i18n";
+import { getLocale, getT } from "@/i18n/server";
+import type { CatalogProduct, StoreEvent } from "@/lib/types";
 import { Price } from "../store/price";
+import { HeroRotator } from "./hero-rotator";
 import { HeroStage } from "./hero-stage";
 
 /**
  * Cinematic opening: macro close-up of the product that pulls back to the full shoe.
  * Built from the product's real photo (no invented 3D model); without a photo it is a typographic poster.
  */
-export async function Hero({ product }: { product: CatalogProduct | null }) {
+export async function Hero({ product, events = [] }: { product: CatalogProduct | null; events?: StoreEvent[] }) {
   const t = await getT();
+  const locale = await getLocale();
   const image = product?.product_colors.flatMap((c) => c.images)[0] ?? null;
   return (
     <section className="on-frame texture-grid relative -mt-16 flex min-h-svh flex-col overflow-hidden bg-frame text-frame-fg lg:flex-row">
@@ -38,27 +41,58 @@ export async function Hero({ product }: { product: CatalogProduct | null }) {
       <HeroStage className="relative min-h-[22rem] flex-1 lg:mt-16 lg:min-h-0">
         {/* Electric Blue edge: a copy of the plate shifted a little, seen along the diagonal side. */}
         <div aria-hidden className="hero-plate absolute inset-0 -translate-x-3 bg-blue lg:-translate-x-5" />
-        <div className="hero-plate absolute inset-0 bg-surface text-ink">
-          {image ? (
-            <Image src={image} alt={product?.name ?? ""} fill preload sizes="(max-width: 1024px) 100vw, 50vw" className="hero-macro object-cover object-[50%_62%] [transform-origin:30%_62%]" />
-          ) : (
-            <span aria-hidden className="grid size-full place-items-center font-display text-[min(40vw,22rem)] italic leading-none text-ink/10">
-              AS
-            </span>
-          )}
+        <div className="hero-plate absolute inset-0 overflow-hidden bg-surface text-ink">
+          <HeroRotator
+            slides={[
+              {
+                key: "product",
+                node: (
+                  <>
+                    {image ? (
+                      <Image src={image} alt={product?.name ?? ""} fill preload sizes="(max-width: 1024px) 100vw, 50vw" className="hero-macro object-cover object-[50%_62%] [transform-origin:30%_62%]" />
+                    ) : (
+                      <span aria-hidden className="grid size-full place-items-center font-display text-[min(40vw,22rem)] italic leading-none text-ink/10">
+                        AS
+                      </span>
+                    )}
+                    {product && (
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className="absolute bottom-4 end-4 z-10 flex items-center gap-3 bg-frame px-4 py-3 text-frame-fg shadow-xl hover:bg-ink sm:bottom-8 sm:end-8"
+                      >
+                        <span className="flex flex-col">
+                          <span className="font-heading text-xs font-extrabold uppercase tracking-wider">{product.name}</span>
+                          <Price cents={product.price_cents} discount={product.discount_percent} />
+                        </span>
+                        <span aria-hidden className="text-lime">→</span>
+                      </Link>
+                    )}
+                  </>
+                ),
+              },
+              // Live events with a poster join the rotation after the shoe.
+              ...events
+                .filter((e) => e.image_url)
+                .map((e) => ({
+                  key: e.id,
+                  node: (
+                    <>
+                      <Image src={e.image_url!} alt="" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                      <span className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 p-4 text-white sm:gap-4 sm:p-8 lg:ps-20">
+                        <span className="display max-w-[85%] text-3xl italic sm:text-5xl">{pick(locale, { en: e.title_en, fr: e.title_fr, ar: e.title_ar })}</span>
+                        {e.link && (
+                          <Link href={e.link} className="btn-primary min-h-10! px-4! text-xs! sm:min-h-12! sm:px-6! sm:text-sm!">
+                            {t.eventCta}
+                          </Link>
+                        )}
+                      </span>
+                    </>
+                  ),
+                })),
+            ]}
+          />
         </div>
-        {product && (
-          <Link
-            href={`/products/${product.slug}`}
-            className="absolute bottom-4 end-4 z-10 flex items-center gap-3 bg-frame px-4 py-3 text-frame-fg shadow-xl hover:bg-ink sm:bottom-8 sm:end-8"
-          >
-            <span className="flex flex-col">
-              <span className="font-heading text-xs font-extrabold uppercase tracking-wider">{product.name}</span>
-              <Price cents={product.price_cents} discount={product.discount_percent} />
-            </span>
-            <span aria-hidden className="text-lime">→</span>
-          </Link>
-        )}
       </HeroStage>
     </section>
   );

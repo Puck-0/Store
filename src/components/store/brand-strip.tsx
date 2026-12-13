@@ -32,7 +32,7 @@ export function BrandStrip({ brands, label }: { brands: Brand[]; label: string }
     ));
 
   return (
-    <section aria-label={label} className="brand-marquee border-b border-line bg-surface py-8 sm:py-10">
+    <section aria-label={label} className="brand-marquee mt-10 border-y border-line bg-surface py-8 sm:py-10">
       <ul className="brand-track" style={{ animationDuration: `${half.length * 5}s` }}>
         {items(false)}
         {items(true)}
