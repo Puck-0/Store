@@ -237,3 +237,24 @@ html.skip-intro .hero-copy > * {
   background: var(--frame-fg);
   color: var(--frame);
 }
+
+/* Side menu: slides in from the end edge; the page behind does not scroll while a dialog is open. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.drawer[open] {
+  animation: drawer-in 0.28s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
