@@ -5,16 +5,6 @@
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/cairo/wght.css";
 
-/* Our own Arabic headline face (see tools/arabic-font). Arabic characters only; Latin stays on Anton. */
-@font-face {
-  font-family: "ASport Arabic";
-  src: url("/fonts/asport-arabic-display.woff2") format("woff2");
-  font-weight: 100 900; /* single heavy weight: declaring the range stops the browser from faking bold */
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-
 /*
   ASport design system. Change the tokens here to restyle the whole store.
   Ink Black + Chalk are the structure, Electric Blue is the signature, Acid Lime and
@@ -72,7 +62,7 @@
   --color-danger: var(--danger);
   --color-sale: var(--sale);
   --radius-card: 0.125rem;
-  --font-display: "Anton", "ASport Arabic", "Cairo Variable", system-ui, sans-serif;
+  --font-display: "Anton", "Cairo Variable", system-ui, sans-serif;
   --font-heading: "Montserrat Variable", "Cairo Variable", system-ui, sans-serif;
   --font-tech: "Tourney Variable", "Montserrat Variable", system-ui, sans-serif;
   --font-sans: "Inter Variable", "Cairo Variable", system-ui, sans-serif;
@@ -284,18 +274,14 @@ html:lang(ar) * {
   letter-spacing: normal;
 }
 html:lang(ar) .display:not(.brand) {
-  line-height: 1.4;
-  padding-bottom: 0.1em;
+  line-height: 1.5;
+  padding-bottom: 0.15em;
   font-style: normal;
-  font-weight: 900;
-}
-html:lang(ar) h1,
-html:lang(ar) h2 {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-synthesis-weight: none;
+  font-weight: 900; /* Cairo Black: the Arabic counterpart of Anton's weight */
 }
 /* Headings, buttons, prices: Cairo ExtraBold next to Montserrat; body copy a touch heavier than Latin. */
+html:lang(ar) h1,
+html:lang(ar) h2,
 html:lang(ar) h3,
 html:lang(ar) .font-heading {
   font-weight: 800;
