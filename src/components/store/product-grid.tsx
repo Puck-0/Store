@@ -10,16 +10,24 @@ import { Price } from "./price";
 
 const FRESH_DAYS = 14;
 
-/** `shop` = 2/3/4 columns (beside the filters); `wide` = 2/4 columns for home sections. */
-export async function ProductGrid({ products, layout = "wide", priorityCount = 0 }: { products: CatalogProduct[]; layout?: "shop" | "wide"; priorityCount?: number }) {
+/**
+ * `shop` = 2/3/4 columns (beside the filters); `wide` = 2/4 columns for home sections;
+ * `scroll` = one swipeable row (snaps card by card, bleeds to the screen edge) for "you may also like".
+ */
+export async function ProductGrid({ products, layout = "wide", priorityCount = 0 }: { products: CatalogProduct[]; layout?: "shop" | "wide" | "scroll"; priorityCount?: number }) {
   const t = await getT();
   const profile = await getProfile();
   const favorites = profile ? await getFavoriteIds(profile.id) : new Set<string>();
   const now = new Date().getTime();
-  const cols = layout === "shop" ? "grid-cols-2 md:grid-cols-3 2xl:grid-cols-4" : "grid-cols-2 lg:grid-cols-4";
+  const scroll = layout === "scroll";
+  const listClass = scroll
+    ? "-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:gap-5 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10 [&::-webkit-scrollbar]:hidden"
+    : layout === "shop"
+      ? "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 2xl:grid-cols-4"
+      : "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4";
 
   return (
-    <ul className={`grid gap-x-3 gap-y-8 sm:gap-x-5 ${cols}`}>
+    <ul className={listClass}>
       {products.map((p, index) => {
         const first = p.product_colors[0];
         const image = p.product_colors.flatMap((c) => c.images)[0];
@@ -27,7 +35,7 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
         const colors = p.product_colors.slice(0, 5);
         const fresh = p.created_at ? now - new Date(p.created_at).getTime() < FRESH_DAYS * 86_400_000 : false;
         return (
-          <li key={p.id} className="group relative">
+          <li key={p.id} className={`group relative ${scroll ? "w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-[23%]" : ""}`}>
             <Link href={`/products/${p.slug}`} className="flex flex-col gap-3">
               <span className="relative block aspect-square overflow-hidden rounded-card bg-surface">
                 {image ? (
@@ -36,7 +44,7 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
                     alt=""
                     fill
                     priority={index < priorityCount}
-                    sizes="(max-width: 768px) 50vw, (max-width: 1536px) 33vw, 25vw"
+                    sizes={scroll ? "(max-width: 768px) 44vw, 25vw" : "(max-width: 768px) 50vw, (max-width: 1536px) 33vw, 25vw"}
                     className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (

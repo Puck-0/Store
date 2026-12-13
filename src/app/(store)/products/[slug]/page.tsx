@@ -108,7 +108,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       {related.length > 0 && (
         <section className="flex flex-col gap-6">
           <h2 className="section-title">{t.related}</h2>
-          <ProductGrid products={related} />
+          <ProductGrid products={related} layout="scroll" />
         </section>
       )}
     </main>
