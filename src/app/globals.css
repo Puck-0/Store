@@ -3,9 +3,7 @@
 @import "@fontsource-variable/montserrat/wght.css";
 @import "@fontsource-variable/tourney/wght.css";
 @import "@fontsource-variable/inter/wght.css";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource-variable/cairo/wght.css";
 
 /*
   ASport design system. Change the tokens here to restyle the whole store.
@@ -64,10 +62,10 @@
   --color-danger: var(--danger);
   --color-sale: var(--sale);
   --radius-card: 0.125rem;
-  --font-display: "Anton", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-heading: "Montserrat Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Anton", "Cairo Variable", system-ui, sans-serif;
+  --font-heading: "Montserrat Variable", "Cairo Variable", system-ui, sans-serif;
   --font-tech: "Tourney Variable", "Montserrat Variable", system-ui, sans-serif;
-  --font-sans: "Inter Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Cairo Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -276,10 +274,20 @@ html:lang(ar) * {
   letter-spacing: normal;
 }
 html:lang(ar) .display:not(.brand) {
-  line-height: 1.6;
-  padding-bottom: 0.2em;
+  line-height: 1.5;
+  padding-bottom: 0.15em;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 900; /* Cairo Black: the Arabic counterpart of Anton's weight */
+}
+/* Headings, buttons, prices: Cairo ExtraBold next to Montserrat; body copy a touch heavier than Latin. */
+html:lang(ar) h1,
+html:lang(ar) h2,
+html:lang(ar) h3,
+html:lang(ar) .font-heading {
+  font-weight: 800;
+}
+html:lang(ar) body {
+  font-weight: 500;
 }
 html:lang(ar) .italic:not(.brand) {
   font-style: normal;
