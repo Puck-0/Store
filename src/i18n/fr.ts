@@ -103,6 +103,8 @@ export const fr: Dict = {
   status: { pending: "En attente", paid: "Payée", shipped: "Expédiée", cancelled: "Annulée" },
   loadFailed: "Impossible de charger les produits. Actualisez la page.",
   signInFailed: "Échec de la connexion. Réessayez.",
+  accountSettings: "Paramètres du compte",
+  adminPanel: "Espace admin",
   heroKicker: "Conçu pour le mouvement",
   heroFeel: "Ressentez le mouvement",
   exploreLab: "Explorer le labo",

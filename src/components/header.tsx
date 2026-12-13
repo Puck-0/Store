@@ -3,15 +3,15 @@ import { store } from "@/config/store";
 import { getT } from "@/i18n/server";
 import { getProfile } from "@/lib/auth";
 import { getMoney, getSettings } from "@/lib/settings";
+import { AccountMenu } from "./account-menu";
 import { CartLink } from "./cart/cart-link";
-import { GoogleSignIn } from "./google-sign-in";
 import { HeaderShell } from "./header-shell";
 import { LanguageSwitcher } from "./language-switcher";
 import { MenuDrawer } from "./menu-drawer";
 import { Logo } from "./logo";
 import { SearchOverlay } from "./search-overlay";
 
-const iconBtn = "grid size-11 place-items-center rounded-card hover:text-lime";
+const iconBtn = "grid size-10 place-items-center rounded-card hover:text-lime sm:size-11";
 
 export async function Header() {
   const profile = await getProfile();
@@ -23,8 +23,6 @@ export async function Header() {
     { href: "/products", label: t.shop },
     { href: "/products?sale=1", label: t.onSale },
     { href: "/favorites", label: t.favorites },
-    { href: "/account", label: profile ? t.myOrders : t.myAccount },
-    ...(profile?.role === "admin" ? [{ href: "/admin", label: t.admin }] : store.demoMode ? [{ href: "/admin", label: t.adminDemo }] : []),
   ];
   const secondary = [
     { href: "/about", label: t.about },
@@ -68,22 +66,14 @@ export async function Header() {
             </Link>
             <CartLink />
             <LanguageSwitcher compact />
-            <span className="ms-1 hidden sm:block">
-              {profile ? (
-                <Link
-                  href="/account"
-                  aria-label={profile.full_name ?? profile.email ?? "Account"}
-                  className="grid size-10 place-items-center rounded-full border border-frame-muted/60 font-heading text-sm font-extrabold uppercase hover:border-lime hover:text-lime"
-                >
-                  {(profile.full_name ?? profile.email ?? "?").trim().charAt(0)}
-                </Link>
-              ) : (
-                <GoogleSignIn
-                  compact
-                  className="inline-flex min-h-10 items-center justify-center rounded-card border border-frame-fg px-4 font-heading text-xs font-extrabold uppercase tracking-wider hover:bg-frame-fg hover:text-frame"
-                />
-              )}
-            </span>
+            <AccountMenu
+              signedIn={Boolean(profile)}
+              initial={(profile?.full_name ?? profile?.email ?? "?").trim().charAt(0)}
+              name={profile?.full_name ?? null}
+              email={profile?.email ?? null}
+              adminLabel={profile?.role === "admin" ? t.adminPanel : store.demoMode ? t.adminDemo : null}
+              labels={{ account: t.myAccount, accountSettings: t.accountSettings, adminPanel: t.adminPanel, signOut: t.signOut }}
+            />
             <MenuDrawer
               brand={settings.name}
               primary={primary}

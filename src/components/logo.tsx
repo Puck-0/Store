@@ -9,7 +9,7 @@ export function Logo({ name, className = "" }: { name: string; className?: strin
         <polygon points="0,22 9,0 16,0 25,22 19.5,22 12.5,5.5 5.5,22" fill="currentColor" />
         <polygon points="9,0 26,0 22,6 9,6" fill="var(--blue)" />
       </svg>
-      <span className="display text-2xl italic sm:text-[1.7rem]">{name}</span>
+      <span className="display text-xl italic sm:text-[1.7rem]">{name}</span>
     </span>
   );
 }

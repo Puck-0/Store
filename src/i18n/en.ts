@@ -102,6 +102,8 @@ export const en = {
   status: { pending: "Pending", paid: "Paid", shipped: "Shipped", cancelled: "Cancelled" },
   loadFailed: "Could not load products. Please refresh.",
   signInFailed: "Sign-in failed. Please try again.",
+  accountSettings: "Account settings",
+  adminPanel: "Admin panel",
   heroKicker: "Engineered for movement",
   heroFeel: "Feel the movement",
   exploreLab: "Explore the lab",

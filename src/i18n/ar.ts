@@ -103,6 +103,8 @@ export const ar: Dict = {
   status: { pending: "قيد الانتظار", paid: "مدفوع", shipped: "تم الشحن", cancelled: "ملغي" },
   loadFailed: "تعذّر تحميل المنتجات. أعد تحميل الصفحة.",
   signInFailed: "فشل تسجيل الدخول. حاول مرة أخرى.",
+  accountSettings: "إعدادات الحساب",
+  adminPanel: "لوحة الإدارة",
   heroKicker: "مصمم للحركة",
   heroFeel: "اشعر بالحركة",
   exploreLab: "اكتشف المختبر",
