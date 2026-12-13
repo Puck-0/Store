@@ -285,8 +285,8 @@ html:lang(ar) * {
   letter-spacing: normal;
 }
 html:lang(ar) .display:not(.brand) {
-  line-height: 1.4;
-  padding-bottom: 0.1em;
+  line-height: 1.7; /* the long tails (ي ى ج ع) must not reach the next line */
+  padding-bottom: 0.35em;
   font-weight: 1000; /* Cairo's heaviest weight */
   /* a thin outline makes the strokes coarser and heavier, like Anton's blunt cut */
   -webkit-text-stroke: 0.025em currentColor;
