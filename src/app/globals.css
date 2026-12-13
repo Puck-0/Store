@@ -266,3 +266,24 @@ html:has(dialog[open]) {
 .on-frame .text-sale {
   color: var(--orange);
 }
+
+/*
+  Arabic: the display style is made for condensed Latin capitals. Arabic needs taller lines (dots and
+  tails), no slant, no letter-spacing (it breaks the joined letters) and a real bold weight.
+  The brand name keeps its Latin look.
+*/
+html:lang(ar) * {
+  letter-spacing: normal;
+}
+html:lang(ar) .display:not(.brand) {
+  line-height: 1.35;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: none;
+}
+html:lang(ar) .italic:not(.brand) {
+  font-style: normal;
+}
+html:lang(ar) .uppercase {
+  text-transform: none;
+}
