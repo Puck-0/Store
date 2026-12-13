@@ -38,7 +38,7 @@ export async function Footer() {
           <h2 className={h}>{t.footLegal}</h2>
           <Link href="/privacy" className={a}>{t.privacy}</Link>
           <Link href="/terms" className={a}>{t.terms}</Link>
-          <div className="mt-3 max-w-44 text-foreground">
+          <div className="mt-3 max-w-44">
             <LanguageSwitcher />
           </div>
         </div>
