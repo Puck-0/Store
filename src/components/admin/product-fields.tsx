@@ -1,4 +1,5 @@
 import { getT } from "@/i18n/server";
+import { getBrands } from "@/lib/brands";
 import { getSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import { SpecsEditor } from "./specs-editor";
@@ -10,7 +11,8 @@ export async function ProductFields({ product }: { product?: Product }) {
   // Categories already used, to suggest while typing (empty if the database has no category column yet).
   const db = await createClient();
   const { data: used } = await db.from("products").select("category");
-  const categories = [...new Set((used ?? []).map((r) => (r as { category?: string | null }).category).filter((c): c is string => Boolean(c)))].sort();
+  const brandNames = (await getBrands()).map((b) => b.name);
+  const categories = [...new Set([...brandNames, ...(used ?? []).map((r) => (r as { category?: string | null }).category).filter((c): c is string => Boolean(c))])].sort();
   return (
     <>
       <label>

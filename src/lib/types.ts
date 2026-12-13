@@ -74,3 +74,6 @@ export type Order = {
 };
 
 export type CatalogProduct = Product & { product_colors: ProductColor[] };
+
+/** A brand logo shown on the storefront. `name` equals the category of the products it groups. */
+export type Brand = { id: string; name: string; logo_url: string | null; sort_order: number };

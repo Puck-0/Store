@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { FilterPanel } from "@/components/store/filter-panel";
 import { FilterSheet } from "@/components/store/filter-sheet";
 import { ProductGrid } from "@/components/store/product-grid";
 import { getT } from "@/i18n/server";
+import { brandOf, getBrands } from "@/lib/brands";
 import { getCatalog } from "@/lib/catalog";
 import { type CatalogQuery, filterCatalog, listCategories, readQuery } from "@/lib/catalog-filter";
 import { getSettings } from "@/lib/settings";
@@ -36,6 +38,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const limit = Math.min(480, Math.max(PAGE, Math.round(Number(Array.isArray(params.n) ? params.n[0] : params.n) / PAGE) * PAGE || PAGE));
 
   const { products, failed } = await getCatalog();
+  const brand = brandOf(await getBrands(), query.category);
   const found = filterCatalog(products, query);
   const shown = found.slice(0, limit);
 
@@ -89,7 +92,12 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <div className="on-frame texture-grid bg-frame text-frame-fg">
         <div className="container-page flex flex-col gap-6 pb-8 pt-10 sm:pt-14">
           <div className="flex items-end justify-between gap-4">
-            <h1 className="display text-[clamp(4rem,13vw,10rem)] italic">{t.shop}</h1>
+            <h1 className="display text-[clamp(4rem,13vw,10rem)] italic">{brand ? brand.name : t.shop}</h1>
+            {brand?.logo_url && (
+              <span className="relative hidden aspect-[3/2] w-36 shrink-0 bg-surface sm:block">
+                <Image src={brand.logo_url} alt="" fill sizes="144px" className="object-contain p-4" />
+              </span>
+            )}
             {!failed && (
               <p className="tech pb-2 text-lg text-lime sm:pb-5 sm:text-2xl" aria-live="polite">
                 {String(found.length).padStart(3, "0")} <span className="sr-only">{t.itemsN(found.length)}</span>

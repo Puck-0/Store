@@ -3,9 +3,11 @@ import Link from "next/link";
 import { Hero } from "@/components/home/hero";
 import { LabGallery } from "@/components/home/lab-gallery";
 import { LatestDrop } from "@/components/home/latest-drop";
+import { BrandStrip } from "@/components/store/brand-strip";
 import { ProductGrid } from "@/components/store/product-grid";
 import { Reveal } from "@/components/ui/reveal";
 import { getT } from "@/i18n/server";
+import { getBrands } from "@/lib/brands";
 import { getCatalog, getLiveEvents } from "@/lib/catalog";
 import { listCategories } from "@/lib/catalog-filter";
 import type { CatalogProduct } from "@/lib/types";
@@ -15,7 +17,7 @@ const isNumeric = (value: string) => /^[\d.,\s/x×-]+\s?[a-zA-Z%]{0,4}$/.test(va
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const t = await getT();
-  const [{ error }, events, { products, failed }] = await Promise.all([searchParams, getLiveEvents(), getCatalog()]);
+  const [{ error }, events, { products, failed }, brands] = await Promise.all([searchParams, getLiveEvents(), getCatalog(), getBrands()]);
 
   // Featured: what the admin starred, else the newest products.
   const starred = products.filter((p) => p.is_featured);
@@ -60,6 +62,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           !failed && <p className="text-muted">{t.collectionSoon}</p>
         )}
       </section>
+
+      {brands.some((b) => b.logo_url) && (
+        <section className="container-page flex flex-col gap-8 pb-16 sm:pb-24">
+          <Reveal>
+            <h2 className="section-title">{t.brands}</h2>
+          </Reveal>
+          <Reveal>
+            <BrandStrip brands={brands} />
+          </Reveal>
+        </section>
+      )}
 
       {categories.length > 0 && (
         <section className="on-frame texture-grid bg-frame text-frame-fg">
