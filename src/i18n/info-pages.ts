@@ -2,7 +2,7 @@
 // These are placeholder policies for the demo store: replace them with the client's real ones.
 import type { Locale } from "@/config/store";
 
-export type Section = { h: string; p: string[] };
+export type Section = { h: string; p: string[]; /** Show the copyable test card (number, expiry, security code) under this section. */ testCard?: boolean };
 export type InfoPage = { title: string; intro: string; sections: Section[] };
 
 export const infoSlugs = ["about", "shipping-returns", "size-guide", "faq", "contact", "privacy", "terms"] as const;
@@ -24,6 +24,13 @@ export const sizeChartHead: Record<Locale, [string, string]> = {
   ar: ["المقاس الأوروبي", "طول القدم (سم)"],
 };
 
+/** Labels for the copyable test card on the About page. */
+export const testCardLabels: Record<Locale, { number: string; expiry: string; cvc: string; copy: string; copied: string }> = {
+  en: { number: "Card number", expiry: "Expiry date", cvc: "Security code (CVC)", copy: "Copy", copied: "Copied" },
+  fr: { number: "Numéro de carte", expiry: "Date d'expiration", cvc: "Code de sécurité (CVC)", copy: "Copier", copied: "Copié" },
+  ar: { number: "رقم البطاقة", expiry: "تاريخ الانتهاء", cvc: "رمز الأمان (CVC)", copy: "نسخ", copied: "تم النسخ" },
+};
+
 export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
   en: {
     about: {
@@ -32,7 +39,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
       sections: [
         { h: "A demo store", p: ["Products, prices, stock, discounts and orders here are sample data. No real order is processed, no money is taken and no parcel is ever sent."] },
         { h: "What you are seeing", p: ["A working online store: browsing and filters, cart, sign-in, test payments, an admin panel, and three languages. The shipping, returns and other policy pages are examples only and do not apply to anything real."] },
-        { h: "Try a test payment", p: ["To test the checkout, use the test card 4242 4242 4242 4242. For the expiry date use any future date (for example 03/2030) and for the security code any 3 digits (for example 123).", "No money is taken: it is a test card that only works in test mode."] },
+        { h: "Try a test payment", p: ["To test the checkout, use the test card below: tap Copy next to each field and paste it into the payment form. The expiry date can be any future date and the security code any 3 digits.", "No money is taken: it is a test card that only works in test mode."], testCard: true },
       ],
     },
     "shipping-returns": {
@@ -94,7 +101,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
       sections: [
         { h: "Une boutique de démonstration", p: ["Les produits, prix, stocks, remises et commandes affichés ici sont des données d'exemple. Aucune commande réelle n'est traitée, aucun argent n'est prélevé et aucun colis n'est envoyé."] },
         { h: "Ce que vous voyez", p: ["Une boutique en ligne fonctionnelle : navigation et filtres, panier, connexion, paiements de test, panneau d'administration et trois langues. Les pages de livraison, de retours et les autres politiques sont de simples exemples et ne s'appliquent à rien de réel."] },
-        { h: "Essayer un paiement de test", p: ["Pour tester le paiement, utilisez la carte de test 4242 4242 4242 4242. Pour la date d'expiration, saisissez n'importe quelle date future (par exemple 03/2030) et pour le code de sécurité n'importe quels 3 chiffres (par exemple 123).", "Aucun argent n'est prélevé : c'est une carte de test qui ne fonctionne qu'en mode test."] },
+        { h: "Essayer un paiement de test", p: ["Pour tester le paiement, utilisez la carte de test ci-dessous : appuyez sur Copier à côté de chaque champ, puis collez-le dans le formulaire de paiement. La date d'expiration peut être n'importe quelle date future et le code de sécurité n'importe quels 3 chiffres.", "Aucun argent n'est prélevé : c'est une carte de test qui ne fonctionne qu'en mode test."], testCard: true },
       ],
     },
     "shipping-returns": {
@@ -156,7 +163,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
       sections: [
         { h: "متجر تجريبي", p: ["المنتجات والأسعار والمخزون والخصومات والطلبات المعروضة هنا بيانات نموذجية. لا تتم معالجة أي طلب حقيقي، ولا يُسحب أي مبلغ، ولا يُرسل أي طرد."] },
         { h: "ما تشاهده", p: ["متجر إلكتروني يعمل بالكامل: تصفح وفلاتر، سلة، تسجيل دخول، مدفوعات تجريبية، لوحة إدارة، وثلاث لغات. صفحات الشحن والإرجاع وبقية السياسات أمثلة فقط ولا تنطبق على شيء حقيقي."] },
-        { h: "جرّب دفعاً تجريبياً", p: ["لتجربة الدفع استخدم البطاقة التجريبية 4242 4242 4242 4242. وفي تاريخ الانتهاء اكتب أي تاريخ مستقبلي (مثلاً 03/2030)، وفي رمز الأمان أي 3 أرقام (مثلاً 123).", "لا يُسحب أي مبلغ: هذه بطاقة اختبار لا تعمل إلا في الوضع التجريبي."] },
+        { h: "جرّب دفعاً تجريبياً", p: ["لتجربة الدفع استخدم البطاقة التجريبية أدناه: اضغط «نسخ» بجانب كل خانة ثم الصقها في نموذج الدفع. يمكن أن يكون تاريخ الانتهاء أي تاريخ مستقبلي، ورمز الأمان أي 3 أرقام.", "لا يُسحب أي مبلغ: هذه بطاقة اختبار لا تعمل إلا في الوضع التجريبي."], testCard: true },
       ],
     },
     "shipping-returns": {

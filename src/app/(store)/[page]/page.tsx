@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoNote } from "@/components/demo-note";
+import { TestCard } from "@/components/test-card";
 import { store } from "@/config/store";
 import { getLocale, getT } from "@/i18n/server";
-import { infoPages, infoSlugs, sizeChart, sizeChartHead, type InfoSlug } from "@/i18n/info-pages";
+import { infoPages, infoSlugs, sizeChart, sizeChartHead, testCardLabels, type InfoSlug } from "@/i18n/info-pages";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => infoSlugs.map((page) => ({ page }));
@@ -41,6 +42,7 @@ export default async function InfoPage({ params }: PageProps<"/[page]">) {
               {p}
             </p>
           ))}
+          {s.testCard && <TestCard labels={testCardLabels[locale]} />}
         </section>
       ))}
 
