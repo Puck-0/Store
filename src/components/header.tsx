@@ -11,7 +11,7 @@ import { MenuDrawer } from "./menu-drawer";
 import { Logo } from "./logo";
 import { SearchOverlay } from "./search-overlay";
 
-const iconBtn = "grid size-10 place-items-center rounded-card hover:text-lime sm:size-11";
+const iconBtn = "grid size-9 place-items-center rounded-card hover:text-lime sm:size-11";
 
 export async function Header() {
   const profile = await getProfile();
@@ -40,8 +40,8 @@ export async function Header() {
         </p>
       )}
       <HeaderShell>
-        <div className="container-page flex h-16 items-center justify-between gap-3">
-          <Link href="/" aria-label={settings.name} className="whitespace-nowrap">
+        <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-3">
+          <Link href="/" aria-label={settings.name} className="min-w-0 shrink whitespace-nowrap">
             <Logo name={settings.name} />
           </Link>
 
@@ -57,7 +57,7 @@ export async function Header() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-0.5 sm:gap-1">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <SearchOverlay />
             <Link href="/favorites" aria-label={t.favorites} className={`${iconBtn} hidden sm:grid`}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

@@ -49,7 +49,7 @@ export function AccountMenu({
         aria-expanded={open}
         aria-label={labels.account}
         onClick={() => setOpen((v) => !v)}
-        className={`grid size-10 place-items-center rounded-full border font-heading text-sm font-extrabold uppercase transition-colors hover:border-lime hover:text-lime ${open ? "border-lime text-lime" : "border-frame-muted/60"}`}
+        className={`grid size-9 place-items-center rounded-full sm:size-10 border font-heading text-sm font-extrabold uppercase transition-colors hover:border-lime hover:text-lime ${open ? "border-lime text-lime" : "border-frame-muted/60"}`}
       >
         {signedIn ? (
           initial
