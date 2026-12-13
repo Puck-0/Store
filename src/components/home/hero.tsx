@@ -73,23 +73,31 @@ export async function Hero({ product, events = [] }: { product: CatalogProduct |
               // Live events with a poster join the rotation after the shoe.
               ...events
                 .filter((e) => e.image_url)
-                .map((e) => ({
-                  key: e.id,
-                  node: (
+                .map((e) => {
+                  const title = pick(locale, { en: e.title_en, fr: e.title_fr, ar: e.title_ar });
+                  const external = Boolean(e.link && /^https?:\/\//.test(e.link));
+                  const body = (
                     <>
                       <Image src={e.image_url!} alt="" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                       <span className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 p-4 text-white sm:gap-4 sm:p-8 lg:ps-20">
-                        <span className="display max-w-[85%] text-3xl italic sm:text-5xl">{pick(locale, { en: e.title_en, fr: e.title_fr, ar: e.title_ar })}</span>
-                        {e.link && (
-                          <Link href={e.link} className="btn-primary min-h-10! px-4! text-xs! sm:min-h-12! sm:px-6! sm:text-sm!">
-                            {t.eventCta}
-                          </Link>
-                        )}
+                        <span className="display max-w-[85%] text-3xl italic sm:text-5xl">{title}</span>
+                        {e.link && <span className="btn-primary min-h-10! px-4! text-xs! sm:min-h-12! sm:px-6! sm:text-sm!">{t.eventCta}</span>}
                       </span>
                     </>
-                  ),
-                })),
+                  );
+                  return {
+                    key: e.id,
+                    // The whole poster is the link; an outside address (such as the portfolio) opens in a new tab.
+                    node: e.link ? (
+                      <Link href={e.link} aria-label={title} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="absolute inset-0 block">
+                        {body}
+                      </Link>
+                    ) : (
+                      <div className="absolute inset-0">{body}</div>
+                    ),
+                  };
+                }),
             ]}
           />
         </div>
