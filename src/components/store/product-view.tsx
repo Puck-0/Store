@@ -156,9 +156,16 @@ export function ProductView({
                     setImageIndex(0);
                     setMode("photos");
                   }}
-                  className="size-11 rounded-full border border-black/20 outline-offset-4 aria-pressed:outline-2 aria-pressed:outline-accent"
-                  style={{ background: c.hex }}
-                />
+                  className={
+                    c.images[0]
+                      ? "relative size-16 overflow-hidden rounded-card border border-line bg-surface outline-offset-2 aria-pressed:border-accent aria-pressed:outline-2 aria-pressed:outline-accent"
+                      : "size-11 rounded-full border border-black/20 outline-offset-4 aria-pressed:outline-2 aria-pressed:outline-accent"
+                  }
+                  style={c.images[0] ? undefined : { background: c.hex }}
+                >
+                  {/* the swatch is the coloured shoe itself; colours without photos keep the plain dot */}
+                  {c.images[0] && <Image src={c.images[0]} alt="" fill sizes="64px" className="object-contain p-1" />}
+                </button>
               ))}
             </div>
           </fieldset>

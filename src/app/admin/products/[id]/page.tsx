@@ -1,3 +1,4 @@
+import { ColorPicker } from "@/components/admin/color-picker";
 import Image from "next/image";
 import { getT } from "@/i18n/server";
 import { notFound } from "next/navigation";
@@ -91,16 +92,11 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           resetOnSuccess
           className="flex flex-col gap-3 rounded border border-dashed p-4"
         >
-          <div className="grid grid-cols-[1fr_auto] gap-3">
-            <label>
-              {a.newColorName}
-              <input name="name" required maxLength={40} className="field" />
-            </label>
-            <label>
-              {a.colorLabel}
-              <input name="hex" type="color" defaultValue="#111111" className="field h-10 w-16 p-1" />
-            </label>
-          </div>
+          <label>
+            {a.newColorName}
+            <input name="name" required maxLength={40} className="field" />
+          </label>
+          <ColorPicker label={a.colorLabel} />
         </ActionForm>
       </section>
 

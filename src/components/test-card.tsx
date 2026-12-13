@@ -65,13 +65,13 @@ export function TestCard({ labels }: { labels: Labels }) {
   }
 
   return (
-    <div className="grid gap-4 border border-line bg-surface p-4 sm:grid-cols-2 sm:p-5">
+    <div className="grid gap-4 border border-line border-t-4 border-t-accent bg-surface p-4 sm:grid-cols-2 sm:p-5">
       {FIELDS.map(({ key, value }) => {
         const done = copied === key;
         return (
           <div key={key} className={key === "number" ? "sm:col-span-2" : ""}>
             <p className="font-heading text-xs font-extrabold uppercase tracking-wider text-muted">{labels[key]}</p>
-            <div className="mt-1.5 flex items-stretch rounded-card border-2 border-foreground bg-background">
+            <div className="mt-1.5 flex items-stretch overflow-hidden rounded-card border border-line bg-background">
               {/* the value is always left-to-right, also in Arabic */}
               <span dir="ltr" className="tech flex min-h-12 min-w-0 flex-1 select-all items-center whitespace-nowrap px-3 text-base tracking-wider sm:px-4 sm:text-xl sm:tracking-widest">
                 {value}
@@ -80,8 +80,8 @@ export function TestCard({ labels }: { labels: Labels }) {
                 type="button"
                 onClick={() => copy(key, value)}
                 aria-label={`${labels.copy}: ${labels[key]}`}
-                className={`flex min-w-24 shrink-0 items-center justify-center gap-2 px-3 font-heading sm:min-w-28 sm:px-4 text-xs font-extrabold uppercase tracking-wider transition-colors ${
-                  done ? "bg-success text-white" : "bg-foreground text-background hover:bg-accent hover:text-accent-ink"
+                className={`flex min-w-24 shrink-0 items-center justify-center gap-2 px-3 font-heading sm:min-w-28 sm:px-4 text-xs font-extrabold uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink ${
+                  done ? "bg-lime text-ink" : "bg-accent text-accent-ink hover:bg-accent-hover"
                 }`}
               >
                 <CopyIcon done={done} />
