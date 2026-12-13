@@ -258,3 +258,11 @@ html.skip-intro .hero-copy > * {
 html:has(dialog[open]) {
   overflow: hidden;
 }
+
+/* Secondary and sale text that sits on a dark section needs the lighter colors. */
+.on-frame .text-muted {
+  color: var(--frame-muted);
+}
+.on-frame .text-sale {
+  color: var(--orange);
+}

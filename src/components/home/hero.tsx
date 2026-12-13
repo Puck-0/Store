@@ -34,16 +34,18 @@ export async function Hero({ product }: { product: CatalogProduct | null }) {
         </div>
       </div>
 
-      <HeroStage className="relative min-h-[22rem] flex-1 lg:min-h-0">
+      {/* On large screens the plate starts below the header bar so the header icons stay on the dark background. */}
+      <HeroStage className="relative min-h-[22rem] flex-1 lg:mt-16 lg:min-h-0">
+        {/* Electric Blue edge: a copy of the plate shifted a little, seen along the diagonal side. */}
+        <div aria-hidden className="hero-plate absolute inset-0 -translate-x-3 bg-blue lg:-translate-x-5" />
         <div className="hero-plate absolute inset-0 bg-surface text-ink">
           {image ? (
-            <Image src={image} alt={product?.name ?? ""} fill preload sizes="(max-width: 1024px) 100vw, 50vw" className="hero-macro object-contain p-8 sm:p-14 [transform-origin:30%_62%]" />
+            <Image src={image} alt={product?.name ?? ""} fill preload sizes="(max-width: 1024px) 100vw, 50vw" className="hero-macro object-cover object-[50%_62%] [transform-origin:30%_62%]" />
           ) : (
             <span aria-hidden className="grid size-full place-items-center font-display text-[min(40vw,22rem)] italic leading-none text-ink/10">
               AS
             </span>
           )}
-          <span aria-hidden className="absolute -end-10 bottom-0 h-1/3 w-1/3 skew-x-[-14deg] bg-blue/90 mix-blend-multiply" />
         </div>
         {product && (
           <Link
