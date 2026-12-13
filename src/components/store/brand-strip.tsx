@@ -3,25 +3,40 @@ import { hasLogo } from "@/lib/brand-logos";
 import type { Brand } from "@/lib/types";
 import { BrandMark } from "./brand-mark";
 
-/** Logo tiles, one per brand; each opens the shop filtered to that brand. Brands without a logo are left out. */
-export function BrandStrip({ brands }: { brands: Brand[] }) {
+/**
+ * The brands, which are also the shop's categories: a band of logos drifting to the right.
+ * Hovering pauses it and enlarges the logo in the accent colour; clicking opens that brand's products.
+ * Brands without a logo are left out. Pure CSS (see .brand-track in globals.css).
+ */
+export function BrandStrip({ brands, label }: { brands: Brand[]; label: string }) {
   const shown = brands.filter(hasLogo);
   if (!shown.length) return null;
+
+  // Enough copies per half that the band always covers a wide screen; the second half is the seamless loop.
+  const half = Array.from({ length: Math.ceil(10 / shown.length) * shown.length }, (_, i) => shown[i % shown.length]);
+
+  const items = (hidden: boolean) =>
+    half.map((b, i) => (
+      <li key={`${b.id}-${i}`} aria-hidden={hidden || undefined} className="shrink-0">
+        <Link
+          href={`/products?category=${encodeURIComponent(b.name)}`}
+          aria-label={b.name}
+          tabIndex={hidden ? -1 : undefined}
+          className="relative mx-4 flex h-16 w-32 items-center justify-center text-ink transition duration-200 hover:z-10 hover:scale-125 hover:text-accent focus-visible:z-10 focus-visible:scale-125 focus-visible:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:mx-6 sm:h-20 sm:w-44"
+        >
+          <span className="relative block h-full w-full">
+            <BrandMark brand={b} sizes="176px" className="h-full w-full object-contain" />
+          </span>
+        </Link>
+      </li>
+    ));
+
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {shown.map((b) => (
-        <li key={b.id}>
-          <Link
-            href={`/products?category=${encodeURIComponent(b.name)}`}
-            aria-label={b.name}
-            className="relative flex aspect-[3/2] items-center justify-center border border-line bg-surface p-6 text-ink transition-colors hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <span className="relative block h-full w-full">
-              <BrandMark brand={b} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw" className="h-full w-full object-contain" />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <section aria-label={label} className="brand-marquee border-b border-line bg-surface py-8 sm:py-10">
+      <ul className="brand-track" style={{ animationDuration: `${half.length * 5}s` }}>
+        {items(false)}
+        {items(true)}
+      </ul>
+    </section>
   );
 }

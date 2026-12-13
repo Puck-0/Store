@@ -308,3 +308,29 @@ html:lang(ar) .font-heading {
 html:lang(ar) body {
   font-weight: 500;
 }
+
+/* Brand logos band under the hero: drifts to the right, pauses while hovered or focused. */
+.brand-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.brand-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: brand-marquee linear infinite;
+}
+.brand-marquee:hover .brand-track,
+.brand-marquee:focus-within .brand-track,
+.brand-marquee:active .brand-track {
+  animation-play-state: paused;
+}
+@keyframes brand-marquee {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee { overflow-x: auto; }
+  .brand-track { animation: none; }
+}
