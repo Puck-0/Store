@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DemoNote } from "@/components/demo-note";
 import { store } from "@/config/store";
 import { getLocale, getT } from "@/i18n/server";
 import { infoPages, infoSlugs, sizeChart, sizeChartHead, type InfoSlug } from "@/i18n/info-pages";
@@ -29,6 +30,8 @@ export default async function InfoPage({ params }: PageProps<"/[page]">) {
         <h1 className="display text-5xl italic sm:text-7xl">{page.title}</h1>
         <p className="text-lg text-muted">{page.intro}</p>
       </header>
+
+      <DemoNote />
 
       {page.sections.map((s) => (
         <section key={s.h} className="flex flex-col gap-2 border-t border-line pt-5">
@@ -64,9 +67,14 @@ export default async function InfoPage({ params }: PageProps<"/[page]">) {
       )}
 
       {slug === "contact" && (
-        <a href={`mailto:${store.contactEmail}`} className="btn-primary w-fit normal-case">
-          {store.contactEmail}
-        </a>
+        <div className="flex flex-wrap gap-3">
+          <a href={`mailto:${store.contactEmail}`} className="btn-primary normal-case">
+            {store.contactEmail}
+          </a>
+          <a href={store.portfolioUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">
+            {t.viewPortfolio} <span aria-hidden>↗</span>
+          </a>
+        </div>
       )}
       {slug === "shipping-returns" && (
         <Link href="/size-guide" className="underline">

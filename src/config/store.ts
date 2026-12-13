@@ -7,7 +7,8 @@ export const store = {
   defaultLocale: "en" as const,
   shippingCents: 1000,
   freeShippingFromCents: 15000,
-  contactEmail: "hello@example.com", // shown on the Contact page
+  contactEmail: "soliabdo96@gmail.com", // shown on the Contact page
+  portfolioUrl: "https://puck-0.github.io/AS/", // designer portfolio, shown on the Contact page of the demo
   shippingCountries: ["US", "CA", "GB", "FR", "DE", "ES", "IT", "NL", "BE", "CH", "AU"], // where we ship
   sizes: ["40", "41", "42", "43", "44", "45"],
   demoMode: true, // demo admin and test payments

@@ -28,17 +28,17 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
   en: {
     about: {
       title: "About us",
-      intro: "We sell sneakers we would wear ourselves: comfortable, well made and fairly priced.",
+      intro: "This is a demo store built to showcase a web design and development project. Nothing on this site is actually sold or shipped.",
       sections: [
-        { h: "What we do", p: ["We pick a small range of sneakers every season and describe each pair honestly, with real sizes, colors and stock."] },
-        { h: "A demo store", p: ["This website is a demonstration. Products, prices and orders here are examples and nothing is actually shipped."] },
+        { h: "A demo store", p: ["Products, prices, stock, discounts and orders here are sample data. No real order is processed, no money is taken and no parcel is ever sent."] },
+        { h: "What you are seeing", p: ["A working online store: browsing and filters, cart, sign-in, test payments, an admin panel, and three languages. The shipping, returns and other policy pages are examples only and do not apply to anything real."] },
       ],
     },
     "shipping-returns": {
       title: "Shipping & returns",
       intro: "Simple rules, so you know what to expect before you order.",
       sections: [
-        { h: "Shipping", p: ["We ship to the countries listed at checkout. Delivery usually takes 3 to 7 working days after your order is confirmed.", "Shipping is a flat fee, and it is free above the amount shown at the top of the site."] },
+        { h: "Shipping", p: ["We ship to the countries listed at checkout. Delivery usually takes 3 to 7 working days after your order is confirmed.", "Shipping is a flat fee, and it is free above a minimum order amount."] },
         { h: "Returns", p: ["You can return unworn pairs in their original box within 30 days of delivery.", "Contact us with your order number and we will send you the return instructions. Refunds go back to the original payment method."] },
       ],
     },
@@ -61,8 +61,11 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
     },
     contact: {
       title: "Contact",
-      intro: "Questions about an order or a product? We reply within two working days.",
-      sections: [{ h: "Email", p: ["Write to us at the address below and mention your order number if you have one."] }],
+      intro: "This is a demo store, so there are no real orders and no customer service for purchases. The website itself is real work: if you want a similar one for your business, get in touch.",
+      sections: [
+        { h: "Need a website like this?", p: ["I am a web designer. This store is a design and development showcase, and I can build a similar website for you: your brand, your products, your languages.", "Write to me at the address below, or see more of my work in my portfolio."] },
+        { h: "About this store", p: ["Everything here is demo content: the shoes, prices and policies are examples to show what the site can do. No real shoes are sold."] },
+      ],
     },
     privacy: {
       title: "Privacy",
@@ -86,17 +89,17 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
   fr: {
     about: {
       title: "À propos",
-      intro: "Nous vendons des baskets que nous porterions nous-mêmes : confortables, bien faites et à prix juste.",
+      intro: "Ceci est une boutique de démonstration, créée pour présenter un projet de conception et de développement web. Rien n'est réellement vendu ni expédié sur ce site.",
       sections: [
-        { h: "Ce que nous faisons", p: ["Chaque saison, nous choisissons une petite gamme de baskets et décrivons chaque paire honnêtement, avec les vraies tailles, couleurs et stocks."] },
-        { h: "Une boutique de démonstration", p: ["Ce site est une démonstration. Les produits, prix et commandes sont des exemples et rien n'est réellement expédié."] },
+        { h: "Une boutique de démonstration", p: ["Les produits, prix, stocks, remises et commandes affichés ici sont des données d'exemple. Aucune commande réelle n'est traitée, aucun argent n'est prélevé et aucun colis n'est envoyé."] },
+        { h: "Ce que vous voyez", p: ["Une boutique en ligne fonctionnelle : navigation et filtres, panier, connexion, paiements de test, panneau d'administration et trois langues. Les pages de livraison, de retours et les autres politiques sont de simples exemples et ne s'appliquent à rien de réel."] },
       ],
     },
     "shipping-returns": {
       title: "Livraison et retours",
       intro: "Des règles simples, pour savoir à quoi s'attendre avant de commander.",
       sections: [
-        { h: "Livraison", p: ["Nous livrons dans les pays proposés au paiement. La livraison prend généralement de 3 à 7 jours ouvrés après confirmation de la commande.", "Les frais de port sont fixes, et gratuits au-delà du montant affiché en haut du site."] },
+        { h: "Livraison", p: ["Nous livrons dans les pays proposés au paiement. La livraison prend généralement de 3 à 7 jours ouvrés après confirmation de la commande.", "Les frais de port sont fixes, et gratuits au-delà d'un montant minimum de commande."] },
         { h: "Retours", p: ["Vous pouvez retourner les paires non portées, dans leur boîte d'origine, sous 30 jours après la livraison.", "Écrivez-nous avec votre numéro de commande et nous vous enverrons les instructions. Le remboursement se fait sur le moyen de paiement d'origine."] },
       ],
     },
@@ -119,8 +122,11 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
     },
     contact: {
       title: "Contact",
-      intro: "Une question sur une commande ou un produit ? Nous répondons sous deux jours ouvrés.",
-      sections: [{ h: "E-mail", p: ["Écrivez-nous à l'adresse ci-dessous en indiquant votre numéro de commande si vous en avez un."] }],
+      intro: "Ceci est une boutique de démonstration : il n'y a ni vraies commandes ni service client pour des achats. Le site, lui, est un vrai travail : si vous en voulez un semblable pour votre activité, contactez-moi.",
+      sections: [
+        { h: "Besoin d'un site comme celui-ci ?", p: ["Je suis concepteur de sites web. Cette boutique est une vitrine de design et de développement, et je peux créer un site semblable pour vous : votre marque, vos produits, vos langues.", "Écrivez-moi à l'adresse ci-dessous, ou découvrez d'autres réalisations dans mon portfolio."] },
+        { h: "À propos de cette boutique", p: ["Tout ce que vous voyez ici est du contenu de démonstration : les chaussures, les prix et les politiques sont des exemples pour montrer ce que le site sait faire. Aucune vraie chaussure n'est vendue."] },
+      ],
     },
     privacy: {
       title: "Confidentialité",
@@ -144,17 +150,17 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
   ar: {
     about: {
       title: "من نحن",
-      intro: "نبيع أحذية رياضية كنا سنرتديها بأنفسنا: مريحة ومتقنة الصنع وبسعر عادل.",
+      intro: "هذا متجر تجريبي أُنشئ لعرض مشروع تصميم وتطوير مواقع. لا يُباع ولا يُشحن أي شيء على هذا الموقع فعلاً.",
       sections: [
-        { h: "ماذا نفعل", p: ["نختار كل موسم مجموعة صغيرة من الأحذية ونصف كل زوج بصدق، مع المقاسات والألوان والمخزون الحقيقي."] },
-        { h: "متجر تجريبي", p: ["هذا الموقع عرض تجريبي. المنتجات والأسعار والطلبات هنا أمثلة ولا يُشحن أي شيء فعلياً."] },
+        { h: "متجر تجريبي", p: ["المنتجات والأسعار والمخزون والخصومات والطلبات المعروضة هنا بيانات نموذجية. لا تتم معالجة أي طلب حقيقي، ولا يُسحب أي مبلغ، ولا يُرسل أي طرد."] },
+        { h: "ما تشاهده", p: ["متجر إلكتروني يعمل بالكامل: تصفح وفلاتر، سلة، تسجيل دخول، مدفوعات تجريبية، لوحة إدارة، وثلاث لغات. صفحات الشحن والإرجاع وبقية السياسات أمثلة فقط ولا تنطبق على شيء حقيقي."] },
       ],
     },
     "shipping-returns": {
       title: "الشحن والإرجاع",
       intro: "قواعد بسيطة لتعرف ما تتوقعه قبل الطلب.",
       sections: [
-        { h: "الشحن", p: ["نشحن إلى الدول المعروضة عند الدفع. يستغرق التوصيل عادة من 3 إلى 7 أيام عمل بعد تأكيد الطلب.", "رسوم الشحن ثابتة، وهي مجانية فوق المبلغ المعروض في أعلى الموقع."] },
+        { h: "الشحن", p: ["نشحن إلى الدول المعروضة عند الدفع. يستغرق التوصيل عادة من 3 إلى 7 أيام عمل بعد تأكيد الطلب.", "رسوم الشحن ثابتة، وهي مجانية فوق حدّ أدنى لقيمة الطلب."] },
         { h: "الإرجاع", p: ["يمكنك إرجاع الأحذية غير المستعملة في علبتها الأصلية خلال 30 يوماً من التسليم.", "راسلنا برقم طلبك وسنرسل لك تعليمات الإرجاع. يعود المبلغ إلى وسيلة الدفع الأصلية."] },
       ],
     },
@@ -177,8 +183,11 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
     },
     contact: {
       title: "تواصل معنا",
-      intro: "لديك سؤال عن طلب أو منتج؟ نرد خلال يومي عمل.",
-      sections: [{ h: "البريد الإلكتروني", p: ["راسلنا على العنوان أدناه واذكر رقم طلبك إن وُجد."] }],
+      intro: "هذا متجر تجريبي، فلا توجد طلبات حقيقية ولا خدمة عملاء للمشتريات. أما الموقع نفسه فهو عمل حقيقي: إن أردت موقعاً مشابهاً لنشاطك فتواصل معي.",
+      sections: [
+        { h: "تريد موقعاً مثل هذا؟", p: ["أنا مصمم مواقع. هذا المتجر واجهة لعرض التصميم والتطوير، ويمكنني بناء موقع مشابه لك: بعلامتك ومنتجاتك ولغاتك.", "راسلني على العنوان أدناه، أو شاهد المزيد من أعمالي في معرض أعمالي."] },
+        { h: "عن هذا المتجر", p: ["كل ما هنا محتوى تجريبي: الأحذية والأسعار والسياسات أمثلة لإظهار ما يستطيعه الموقع. لا تُباع هنا أي أحذية حقيقية."] },
+      ],
     },
     privacy: {
       title: "الخصوصية",

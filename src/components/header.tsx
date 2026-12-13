@@ -34,9 +34,9 @@ export async function Header() {
 
   return (
     <>
-      {settings.freeShippingFromCents > 0 && (
+      {(store.demoMode || settings.freeShippingFromCents > 0) && (
         <p className="on-frame bg-frame px-4 py-2 text-center font-heading text-[0.65rem] font-extrabold uppercase tracking-[0.08em] text-frame-fg sm:text-xs sm:tracking-[0.18em]">
-          <span className="text-lime">▸</span> {t.announce(money(settings.freeShippingFromCents))}
+          <span className="text-lime">▸</span> {store.demoMode ? t.demoAnnounce : t.announce(money(settings.freeShippingFromCents))}
         </p>
       )}
       <HeaderShell>

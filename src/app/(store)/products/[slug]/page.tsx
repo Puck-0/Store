@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/store/favorite-button";
 import { Price } from "@/components/store/price";
+import { DemoNote } from "@/components/demo-note";
 import { ProductGrid } from "@/components/store/product-grid";
 import { ProductView } from "@/components/store/product-view";
 import type { Locale } from "@/config/store";
@@ -69,6 +70,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           <h1 className="display text-5xl italic sm:text-6xl">{product.name}</h1>
           {price}
         </div>
+        <DemoNote />
       </ProductView>
 
       <section aria-label={t.details} className="max-w-3xl">
