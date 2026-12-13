@@ -276,14 +276,11 @@ html:lang(ar) * {
   letter-spacing: normal;
 }
 html:lang(ar) .display:not(.brand) {
-  line-height: 1.35;
+  line-height: 1.6;
+  padding-bottom: 0.2em;
   font-style: normal;
   font-weight: 700;
-  text-transform: none;
 }
 html:lang(ar) .italic:not(.brand) {
   font-style: normal;
-}
-html:lang(ar) .uppercase {
-  text-transform: none;
 }
