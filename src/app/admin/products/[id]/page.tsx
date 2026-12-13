@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { ModelUpload } from "@/components/admin/model-upload";
 import { ProductFields } from "@/components/admin/product-fields";
 import { SizeStock } from "@/components/admin/size-stock";
 import { requireAdminPage } from "@/lib/admin-access";
 import { getSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import type { Product, ProductColor } from "@/lib/types";
-import { addColor, addImages, deleteColor, deleteProduct, removeImage, saveStock, updateProduct } from "../actions";
+import { addColor, addImages, deleteColor, deleteProduct, removeImage, saveStock, setColorModel, updateProduct } from "../actions";
 
 export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   await requireAdminPage();
@@ -21,7 +22,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
   const db = await createClient();
   const { data } = await db
     .from("products")
-    .select("*, product_colors(id, name, hex, images, variants(id, size, stock))")
+    .select("*, product_colors(*, variants(id, size, stock))")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
@@ -60,7 +61,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                 {color.images.map((url) => (
                   <li key={url} className="flex flex-col items-center gap-1">
                     <span className="relative block size-24 overflow-hidden rounded border">
-                      <Image src={url} alt={`${product.name} ${color.name}`} fill sizes="96px" className="object-cover" />
+                      <Image src={url} alt={`${product.name} ${color.name}`} fill sizes="96px" className="object-contain" />
                     </span>
                     <DeleteButton action={removeImage.bind(null, color.id, url)} confirmText={a.removeImageConfirm}>
                       {a.remove}
@@ -74,6 +75,8 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                 label={a.addImages}
                 multiple
               />
+
+              <ModelUpload folder={`${product.id}/${color.id}`} current={color.model_url ?? null} save={setColorModel.bind(null, color.id)} />
 
               <ActionForm action={saveStock.bind(null, color.id)} submit={a.saveStock} className="flex flex-col gap-3">
                 <SizeStock sizes={sizes} stock={stock} />

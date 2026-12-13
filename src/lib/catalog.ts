@@ -2,7 +2,7 @@
 import { createClient } from "./supabase/server";
 import type { CatalogProduct, StoreEvent } from "./types";
 
-const FIELDS = "*, product_colors(id, name, hex, images, variants(id, size, stock))";
+const FIELDS = "*, product_colors(*, variants(id, size, stock))";
 
 export async function getCatalog() {
   const db = await createClient();

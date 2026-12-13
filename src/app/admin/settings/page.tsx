@@ -2,6 +2,7 @@ import { ActionForm } from "@/components/admin/action-form";
 import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
 import { COMMON_CURRENCIES } from "@/lib/currencies";
+import { getPaymentMode } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { saveSettings } from "./actions";
 
@@ -11,11 +12,17 @@ export default async function SettingsPage() {
   await requireAdminPage();
   const { a } = await getT();
   const s = await getSettings();
+  const mode = getPaymentMode();
+  const modeText = { test: a.payTest, mock: a.payMock, live: a.payLive, off: a.payOff }[mode];
   const common = (COMMON_CURRENCIES as readonly string[]).includes(s.currency);
 
   return (
     <main className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{a.settingsTitle}</h1>
+      <h1 className="text-3xl font-extrabold">{a.settingsTitle}</h1>
+      <section aria-label={a.paymentsCard} className={`flex flex-wrap items-center gap-3 border-s-4 bg-surface p-4 ${mode === "live" ? "border-success" : "border-orange"}`}>
+        <h2 className="font-heading text-sm font-extrabold uppercase tracking-[0.15em]">{a.paymentsCard}</h2>
+        <p className="text-sm">{modeText}</p>
+      </section>
       <ActionForm action={saveSettings} submit={a.save} className="flex flex-col gap-4">
         <label>
           {a.fStoreName}

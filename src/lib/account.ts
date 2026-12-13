@@ -8,11 +8,18 @@ export async function isFavorite(userId: string, productId: string) {
   return Boolean(data?.length);
 }
 
+/** Ids of the user's favorite products (for the hearts on cards). */
+export async function getFavoriteIds(userId: string) {
+  const db = await createClient();
+  const { data } = await db.from("favorites").select("product_id").eq("user_id", userId);
+  return new Set((data ?? []).map((r) => r.product_id as string));
+}
+
 export async function getFavorites(userId: string) {
   const db = await createClient();
   const { data } = await db
     .from("favorites")
-    .select("products(*, product_colors(id, name, hex, images, variants(id, size, stock)))")
+    .select("products(*, product_colors(*, variants(id, size, stock)))")
     .eq("user_id", userId);
   return ((data ?? []) as unknown as { products: CatalogProduct }[])
     .map((row) => row.products)

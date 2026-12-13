@@ -5,9 +5,13 @@ import { getProfile } from "@/lib/auth";
 import { getMoney, getSettings } from "@/lib/settings";
 import { CartLink } from "./cart/cart-link";
 import { GoogleSignIn } from "./google-sign-in";
+import { HeaderShell } from "./header-shell";
 import { LanguageSwitcher } from "./language-switcher";
+import { Logo } from "./logo";
+import { SearchOverlay } from "./search-overlay";
 
-const link = "rounded px-2 py-2 hover:bg-background";
+const menuLink = "rounded px-2 py-2 hover:bg-foreground/5";
+const iconBtn = "grid size-11 place-items-center rounded-card hover:text-lime";
 
 export async function Header() {
   const profile = await getProfile();
@@ -18,68 +22,79 @@ export async function Header() {
   return (
     <>
       {settings.freeShippingFromCents > 0 && (
-        <p className="bg-accent px-4 py-2 text-center text-xs font-semibold text-accent-ink">
-          {t.announce(money(settings.freeShippingFromCents))}
+        <p className="on-frame bg-frame px-4 py-2 text-center font-heading text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-frame-fg sm:text-xs">
+          <span className="text-lime">▸</span> {t.announce(money(settings.freeShippingFromCents))}
         </p>
       )}
-      <header className="on-frame sticky top-0 z-40 bg-frame text-frame-fg">
+      <HeaderShell>
         <div className="container-page flex h-16 items-center justify-between gap-3">
-          <Link href="/" className="whitespace-nowrap font-display text-xl font-bold uppercase tracking-tight sm:text-2xl">
-            {settings.name}
-            <span className="text-accent">.</span>
+          <Link href="/" aria-label={settings.name} className="whitespace-nowrap">
+            <Logo name={settings.name} />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-medium uppercase tracking-wide md:flex">
-            <Link href="/products" className="hover:text-accent">
+          <nav aria-label="Main" className="hidden items-center gap-8 font-heading text-sm font-extrabold uppercase tracking-wider md:flex">
+            <Link href="/products" className="hover:text-lime">
               {t.shop}
             </Link>
-            <Link href="/products?sale=1" className="hover:text-accent">
+            <Link href="/products?sale=1" className="hover:text-lime">
               {t.saleNav}
+            </Link>
+            <Link href="/about" className="hover:text-lime">
+              {t.about}
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <SearchOverlay />
+            <Link href="/favorites" aria-label={t.favorites} className={iconBtn}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+              </svg>
+            </Link>
             <CartLink />
             {profile ? (
               <Link
                 href="/account"
                 aria-label={profile.full_name ?? profile.email ?? "Account"}
-                className="grid size-11 place-items-center rounded-full border border-frame-muted/60 text-sm font-bold uppercase hover:border-accent hover:text-accent"
+                className="grid size-10 place-items-center rounded-full border border-frame-muted/60 font-heading text-sm font-extrabold uppercase hover:border-lime hover:text-lime"
               >
                 {(profile.full_name ?? profile.email ?? "?").trim().charAt(0)}
               </Link>
             ) : (
-              <GoogleSignIn compact className="inline-flex min-h-11 items-center justify-center rounded-card border border-frame-fg px-3 text-sm font-bold uppercase tracking-wide hover:bg-accent hover:text-accent-ink sm:px-4" />
+              <GoogleSignIn
+                compact
+                className="inline-flex min-h-10 items-center justify-center rounded-card border border-frame-fg px-3 font-heading text-xs font-extrabold uppercase tracking-wider hover:bg-frame-fg hover:text-frame sm:px-4"
+              />
             )}
 
             <details className="group relative">
-              <summary
-                aria-label={t.menu}
-                className="grid size-11 cursor-pointer list-none place-items-center rounded-card hover:text-accent [&::-webkit-details-marker]:hidden"
-              >
+              <summary aria-label={t.menu} className="grid size-11 cursor-pointer list-none place-items-center rounded-card hover:text-lime [&::-webkit-details-marker]:hidden">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
               </summary>
-              <div className="absolute end-0 top-full mt-2 flex w-64 flex-col gap-1 rounded-card border border-line bg-surface p-3 text-foreground shadow-lg">
-                <Link href="/products" className={link}>
+              <div className="absolute end-0 top-full mt-2 flex w-64 flex-col gap-1 rounded-card border border-line bg-surface p-3 text-foreground shadow-xl">
+                <Link href="/products" className={menuLink}>
                   {t.products}
                 </Link>
-                <Link href="/products?sale=1" className={link}>
+                <Link href="/products?sale=1" className={menuLink}>
                   {t.onSale}
                 </Link>
+                <Link href="/favorites" className={menuLink}>
+                  {t.favorites}
+                </Link>
                 {profile && (
-                  <Link href="/account" className={link}>
+                  <Link href="/account" className={menuLink}>
                     {t.myOrders}
                   </Link>
                 )}
                 {profile?.role === "admin" && (
-                  <Link href="/admin" className={link}>
+                  <Link href="/admin" className={menuLink}>
                     {t.admin}
                   </Link>
                 )}
                 {profile?.role !== "admin" && store.demoMode && (
-                  <Link href="/admin" className={link}>
+                  <Link href="/admin" className={menuLink}>
                     {t.adminDemo}
                   </Link>
                 )}
@@ -96,7 +111,7 @@ export async function Header() {
             </details>
           </div>
         </div>
-      </header>
+      </HeaderShell>
     </>
   );
 }

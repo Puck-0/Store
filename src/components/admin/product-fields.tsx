@@ -1,10 +1,16 @@
 import { getT } from "@/i18n/server";
 import { getSettings } from "@/lib/settings";
+import { createClient } from "@/lib/supabase/server";
+import { SpecsEditor } from "./specs-editor";
 import type { Product } from "@/lib/types";
 
 export async function ProductFields({ product }: { product?: Product }) {
   const { a } = await getT();
   const { currency } = await getSettings();
+  // Categories already used, to suggest while typing (empty if the database has no category column yet).
+  const db = await createClient();
+  const { data: used } = await db.from("products").select("category");
+  const categories = [...new Set((used ?? []).map((r) => (r as { category?: string | null }).category).filter((c): c is string => Boolean(c)))].sort();
   return (
     <>
       <label>
@@ -35,6 +41,15 @@ export async function ProductFields({ product }: { product?: Product }) {
         </label>
       </div>
       <label>
+        {a.fCategory}
+        <input name="category" list="product-categories" maxLength={40} defaultValue={product?.category ?? ""} className="field" />
+        <datalist id="product-categories">
+          {categories.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </label>
+      <label>
         {a.fDescEn}
         <textarea name="description_en" required rows={3} defaultValue={product?.description_en} className="field" />
       </label>
@@ -46,9 +61,14 @@ export async function ProductFields({ product }: { product?: Product }) {
         {a.fDescAr}
         <textarea name="description_ar" rows={3} dir="auto" defaultValue={product?.description_ar ?? ""} className="field" />
       </label>
+      <SpecsEditor initial={product?.specs ?? []} />
       <label className="flex items-center gap-2">
         <input name="is_published" type="checkbox" defaultChecked={product?.is_published} />
         {a.fPublished}
+      </label>
+      <label className="flex items-center gap-2">
+        <input name="is_featured" type="checkbox" defaultChecked={product?.is_featured} />
+        {a.fFeatured}
       </label>
     </>
   );

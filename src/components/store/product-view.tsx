@@ -1,34 +1,48 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM } from "@/lib/cart";
 import type { ProductColor } from "@/lib/types";
 
-const bySize = (a: { size: string }, b: { size: string }) => a.size.localeCompare(b.size, "en", { numeric: true });
+// three.js is only fetched when a shopper opens the 3D tab.
+const ModelViewer = dynamic(() => import("./model-viewer"), { ssr: false });
 
-/** Color, image and size selection. `children` is the title and price. */
+const bySize = (a: { size: string }, b: { size: string }) => a.size.localeCompare(b.size, "en", { numeric: true });
+const label = "font-heading text-xs font-extrabold uppercase tracking-[0.18em]";
+
+/** Gallery (photos by default, optional 3D), color and size selection and the purchase controls. */
 export function ProductView({
   name,
   colors,
   children,
   extra,
+  priceBar,
+  shipNote,
 }: {
   name: string;
   colors: ProductColor[];
+  /** Title, price and so on. */
   children: React.ReactNode;
+  /** The favorite button, shown next to Add to cart. */
   extra?: React.ReactNode;
+  /** Price shown in the sticky mobile bar. */
+  priceBar: React.ReactNode;
+  shipNote?: string;
 }) {
   const t = useT();
-  const [colorId, setColorId] = useState(
-    () => (colors.find((c) => c.variants.some((v) => v.stock > 0)) ?? colors[0])?.id,
-  );
+  const [colorId, setColorId] = useState(() => (colors.find((c) => c.variants.some((v) => v.stock > 0)) ?? colors[0])?.id);
   const [size, setSize] = useState<string>();
   const [imageIndex, setImageIndex] = useState(0);
+  const [mode, setMode] = useState<"photos" | "3d">("photos");
+  const [needSize, setNeedSize] = useState(false);
   const [addedId, setAddedId] = useState<string>();
+  const zoom = useRef<HTMLDialogElement>(null);
+  const sizeGroup = useRef<HTMLFieldSetElement>(null);
   const cart = useCart();
 
   const color = colors.find((c) => c.id === colorId);
@@ -38,40 +52,96 @@ export function ProductView({
   const inCart = cart.lines.find((l) => l.variantId === variant?.id)?.quantity ?? 0;
   const atMax = Boolean(variant) && inCart >= Math.min(variant!.stock, MAX_PER_ITEM);
   const soldOut = !colors.some((c) => c.variants.some((v) => v.stock > 0));
+  const model = color?.model_url ?? null;
+  const show3d = mode === "3d" && Boolean(model);
+
+  async function add() {
+    if (!variant) {
+      setNeedSize(true);
+      sizeGroup.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    await cart.setQuantity(variant.id, inCart + 1);
+    setAddedId(variant.id);
+  }
+
+  const addLabel = soldOut ? t.soldOut : variant ? t.addToCart : t.selectSize;
+  const addButton = (extraClass = "") => (
+    <button type="button" disabled={soldOut || !cart.ready || atMax} onClick={add} className={`btn-primary min-h-14 text-base ${extraClass}`}>
+      {addLabel}
+    </button>
+  );
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 md:gap-10">
-      <div className="flex flex-col gap-3">
-        <div className="relative aspect-square overflow-hidden rounded-card border border-line bg-surface">
-          {image && (
-            <Image src={image} alt={`${name} ${color?.name}`} fill preload sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+    <div className="grid gap-8 pb-24 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12 md:pb-0">
+      <div className="flex flex-col gap-3 md:flex-row-reverse md:items-start">
+        <div className="relative aspect-square w-full overflow-hidden bg-surface md:flex-1">
+          {show3d && model ? (
+            <ModelViewer key={model} url={model} label={`${name} ${t.preview3d}`} />
+          ) : image ? (
+            <>
+              <Image src={image} alt={`${name} ${color?.name}`} fill preload sizes="(max-width: 768px) 100vw, 58vw" className="object-contain p-6 sm:p-10" />
+              <button type="button" aria-label={t.zoom} onClick={() => zoom.current?.showModal()} className="absolute inset-0 cursor-zoom-in" />
+            </>
+          ) : (
+            <span className="grid size-full place-items-center font-display text-[10rem] italic text-ink/10" aria-label={t.noPhoto}>
+              AS
+            </span>
           )}
         </div>
-        {color && color.images.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto">
+
+        {color && (color.images.length > 1 || model) && (
+          <ul className="flex gap-2 overflow-x-auto md:w-20 md:flex-col md:overflow-visible">
             {color.images.map((url, i) => (
-              <button
-                key={url}
-                type="button"
-                aria-label={`${i + 1}`}
-                aria-pressed={url === image}
-                onClick={() => setImageIndex(i)}
-                className="relative size-16 shrink-0 overflow-hidden rounded-card border border-line bg-surface aria-pressed:border-2 aria-pressed:border-foreground"
-              >
-                <Image src={url} alt="" fill sizes="64px" className="object-cover" />
-              </button>
+              <li key={url} className="shrink-0">
+                <button
+                  type="button"
+                  aria-label={`${t.photos} ${i + 1}`}
+                  aria-pressed={!show3d && url === image}
+                  onClick={() => {
+                    setMode("photos");
+                    setImageIndex(i);
+                  }}
+                  className="relative block size-16 overflow-hidden bg-surface outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-accent md:size-20"
+                >
+                  <Image src={url} alt="" fill sizes="80px" className="object-contain p-1" />
+                </button>
+              </li>
             ))}
-          </div>
+            {model && (
+              <li className="shrink-0">
+                <button
+                  type="button"
+                  aria-pressed={show3d}
+                  onClick={() => setMode("3d")}
+                  className="tech grid size-16 place-items-center bg-ink text-lg text-chalk outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-accent md:size-20"
+                >
+                  {t.threeD}
+                </button>
+              </li>
+            )}
+          </ul>
         )}
+
+        <dialog ref={zoom} onClick={() => zoom.current?.close()} className="m-0 size-full max-h-none max-w-none bg-black/90 p-0 backdrop:bg-black/90">
+          {image && (
+            <div className="relative size-full">
+              <Image src={image} alt={`${name} ${color?.name}`} fill sizes="100vw" className="object-contain p-4" />
+            </div>
+          )}
+          <button type="button" aria-label={t.close} className="absolute end-3 top-3 grid size-12 place-items-center bg-surface text-3xl">
+            ×
+          </button>
+        </dialog>
       </div>
 
-      <div className="flex flex-col gap-6 md:sticky md:top-24 md:self-start">
+      <div className="flex flex-col gap-7 md:sticky md:top-24 md:self-start">
         {children}
 
         {colors.length > 0 && (
           <fieldset>
-            <legend className="mb-3 text-sm font-bold uppercase tracking-wide">
-              {t.color}: <span className="font-normal normal-case">{color?.name}</span>
+            <legend className={`${label} mb-3`}>
+              {t.color}: <span className="font-sans text-sm font-normal normal-case tracking-normal">{color?.name}</span>
             </legend>
             <div className="flex flex-wrap gap-3">
               {colors.map((c) => (
@@ -84,8 +154,9 @@ export function ProductView({
                     setColorId(c.id);
                     setSize(undefined);
                     setImageIndex(0);
+                    setMode("photos");
                   }}
-                  className="size-11 rounded-full border border-black/20 outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-foreground"
+                  className="size-11 rounded-full border border-black/20 outline-offset-4 aria-pressed:outline-2 aria-pressed:outline-accent"
                   style={{ background: c.hex }}
                 />
               ))}
@@ -94,10 +165,10 @@ export function ProductView({
         )}
 
         {sizes.length > 0 && (
-          <fieldset>
-            <legend className="mb-3 flex w-full items-baseline justify-between text-sm font-bold uppercase tracking-wide">
+          <fieldset ref={sizeGroup} aria-describedby={needSize ? "size-error" : undefined}>
+            <legend className={`${label} mb-3 flex w-full items-baseline justify-between`}>
               {t.size}
-              <Link href="/size-guide" className="text-xs font-normal normal-case underline underline-offset-4">
+              <Link href="/size-guide" className="font-sans text-xs font-normal normal-case tracking-normal underline underline-offset-4">
                 {t.sizeGuide}
               </Link>
             </legend>
@@ -108,45 +179,55 @@ export function ProductView({
                   type="button"
                   disabled={v.stock === 0}
                   aria-pressed={v.size === size}
-                  onClick={() => setSize(v.size)}
-                  className="min-h-11 min-w-14 rounded-card border border-line bg-surface px-3 py-2 font-medium hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background disabled:line-through disabled:opacity-40 disabled:hover:border-line"
+                  onClick={() => {
+                    setSize(v.size);
+                    setNeedSize(false);
+                  }}
+                  className="tech min-h-12 min-w-14 border border-line bg-surface px-3 py-2 text-base hover:border-foreground aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-chalk disabled:line-through disabled:opacity-40 disabled:hover:border-line"
                 >
                   {v.size}
                 </button>
               ))}
             </div>
+            {needSize && !variant && (
+              <p id="size-error" role="alert" className="mt-3 font-semibold text-sale">
+                {t.chooseSize}
+              </p>
+            )}
           </fieldset>
         )}
 
-        <p role="status" className="text-sm text-muted">
-          {soldOut ? t.soldOut : variant ? (variant.stock <= 3 ? t.onlyLeft(variant.stock) : t.inStock) : t.chooseSize}
+        <p role="status" className={`text-sm font-semibold ${variant && variant.stock <= 3 ? "text-sale" : "text-muted"}`}>
+          {soldOut ? t.soldOut : variant ? (variant.stock <= 3 ? t.onlyLeft(variant.stock) : t.inStock) : "\u00a0"}
         </p>
 
-        <button
-          type="button"
-          disabled={!variant || !cart.ready || atMax}
-          onClick={async () => {
-            await cart.setQuantity(variant!.id, inCart + 1);
-            setAddedId(variant!.id);
-          }}
-          className="btn-primary min-h-14 text-base"
-        >
-          {t.addToCart}
-        </button>
-        {cart.error && <p role="alert" className="text-red-700">{t.cartFailed}</p>}
+        <div className="flex gap-3">
+          {addButton("flex-1")}
+          {extra}
+        </div>
+        {cart.error && (
+          <p role="alert" className="text-danger">
+            {t.cartFailed}
+          </p>
+        )}
         {atMax && <p className="text-sm">{t.maxReached}</p>}
         {!cart.error && addedId && addedId === variant?.id && (
-          <p role="status" className="text-green-800">
-            {t.added}{" "}
-            <Link href="/cart" className="underline">
-              {t.viewCart}
+          <p role="status" className="font-semibold text-success">
+            ✓ {t.added}{" "}
+            <Link href="/cart" className="underline underline-offset-4">
+              {t.viewBag}
             </Link>
           </p>
         )}
-        {extra}
-        <Link href="/shipping-returns" className="border-t border-line pt-4 text-sm underline underline-offset-4">
+        {shipNote && <p className="border-t border-line pt-4 text-sm font-semibold">{shipNote}</p>}
+        <Link href="/shipping-returns" className="text-sm underline underline-offset-4">
           {t.shippingReturns}
         </Link>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-surface px-4 py-3 md:hidden">
+        <div className="min-w-0 shrink-0">{priceBar}</div>
+        {addButton("flex-1 min-h-12!")}
       </div>
     </div>
   );

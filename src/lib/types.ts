@@ -5,8 +5,11 @@ export type ProductColor = {
   name: string;
   hex: string;
   images: string[];
+  model_url?: string | null;
   variants: Variant[];
 };
+
+export type Spec = { label: string; value: string };
 
 export type Product = {
   id: string;
@@ -18,6 +21,11 @@ export type Product = {
   price_cents: number;
   discount_percent: number;
   is_published: boolean;
+  created_at?: string;
+  // Added by supabase/phase8.sql; older databases simply return none of these.
+  category?: string | null;
+  is_featured?: boolean;
+  specs?: Spec[] | null;
 };
 
 export type Coupon = {

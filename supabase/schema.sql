@@ -23,6 +23,9 @@ create table products (
   price_cents int not null check (price_cents > 0),
   discount_percent int not null default 0 check (discount_percent between 0 and 90),
   is_published boolean not null default false,
+  category text check (category is null or char_length(category) between 1 and 40),
+  is_featured boolean not null default false,
+  specs jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
 
@@ -32,6 +35,7 @@ create table product_colors (
   name text not null,
   hex text not null check (hex ~ '^#[0-9a-fA-F]{6}$'),
   images text[] not null default '{}',
+  model_url text,
   unique (product_id, name)
 );
 

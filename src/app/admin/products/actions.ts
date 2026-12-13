@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getT } from "@/i18n/server";
 import { adminDb, demoResult } from "@/lib/admin-access";
-import { parseWhole, readProduct, slugify } from "@/lib/product-input";
+import { isMissingColumn, parseWhole, readProduct, slugify, withoutNewFields } from "@/lib/product-input";
 import { removeFiles } from "@/lib/remove-files";
 import { storagePath } from "@/lib/storage";
 import type { FormState } from "@/components/admin/action-form";
@@ -19,8 +19,9 @@ export async function createProduct(_: FormState, form: FormData): Promise<FormS
   if (input.error !== undefined) return { error: (await getT()).a.errors[input.error] };
 
   const slug = slugify(input.data.name) || `product-${crypto.randomUUID().slice(0, 8)}`;
-  const { data, error } = await db.from("products").insert({ ...input.data, slug }).select("id").single();
-  if (error) return error.code === "23505" ? { error: (await getT()).a.errors.nameExists } : failed();
+  let { data, error } = await db.from("products").insert({ ...input.data, slug }).select("id").single();
+  if (error && isMissingColumn(error)) ({ data, error } = await db.from("products").insert({ ...withoutNewFields(input.data), slug }).select("id").single());
+  if (error || !data) return error?.code === "23505" ? { error: (await getT()).a.errors.nameExists } : failed();
 
   refresh();
   redirect(`/admin/products/${data.id}`);
@@ -32,8 +33,9 @@ export async function updateProduct(id: string, _: FormState, form: FormData): P
   const input = readProduct(form);
   if (input.error !== undefined) return { error: (await getT()).a.errors[input.error] };
 
-  const { data, error } = await db.from("products").update(input.data).eq("id", id).select("id");
-  if (error || !data.length) return failed();
+  let { data, error } = await db.from("products").update(input.data).eq("id", id).select("id");
+  if (error && isMissingColumn(error)) ({ data, error } = await db.from("products").update(withoutNewFields(input.data)).eq("id", id).select("id"));
+  if (error || !data?.length) return failed();
   refresh();
   return { ok: (await getT()).a.msgSaved };
 }
@@ -138,4 +140,20 @@ export async function saveStock(colorId: string, _: FormState, form: FormData): 
   }
   refresh();
   return { ok: a.msgStockSaved };
+}
+
+
+/** Sets (or clears, with null) the .glb 3D model of one color. The old file is deleted from storage. */
+export async function setColorModel(colorId: string, url: string | null): Promise<FormState> {
+  const db = await adminDb();
+  if (!db) return demoResult();
+  if (url !== null && storagePath(url) === null) return failed();
+
+  const { data: color } = await db.from("product_colors").select("model_url").eq("id", colorId).single();
+  if (!color) return failed();
+  const { error } = await db.from("product_colors").update({ model_url: url }).eq("id", colorId);
+  if (error) return failed();
+  if (color.model_url && color.model_url !== url) await removeFiles(db, [color.model_url as string]);
+  refresh();
+  return { ok: url ? (await getT()).a.modelHas : (await getT()).a.msgModelRemoved };
 }

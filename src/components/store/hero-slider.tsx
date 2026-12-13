@@ -29,7 +29,7 @@ export function HeroSlider({ slides, cta }: { slides: Slide[]; cta: string }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-card bg-frame"
+      className="on-frame relative overflow-hidden bg-frame"
       onMouseEnter={() => (paused.current = true)}
       onMouseLeave={() => (paused.current = false)}
       onFocus={() => (paused.current = true)}
@@ -44,9 +44,9 @@ export function HeroSlider({ slides, cta }: { slides: Slide[]; cta: string }) {
         {slides.map((s, n) => (
           <li key={s.id} className="relative aspect-[2/1] w-full shrink-0 snap-center">
             {s.image && <Image src={s.image} alt="" fill preload={n === 0} sizes="(max-width: 1152px) 100vw, 1152px" className="object-cover" />}
-            <span className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent" />
+            <span className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
             <span className="absolute inset-y-0 start-0 flex max-w-[78%] flex-col items-start justify-end gap-2 p-4 sm:max-w-[60%] sm:gap-4 sm:p-10">
-              <span className="font-display text-xl font-bold uppercase leading-tight tracking-tight text-white sm:text-5xl">{s.title}</span>
+              <span className="display text-3xl italic text-white sm:text-6xl">{s.title}</span>
               {s.href && (
                 <Link href={s.href} className="btn-primary min-h-9! px-3! text-xs! sm:min-h-11! sm:px-5! sm:text-sm!">
                   {cta}
@@ -60,7 +60,7 @@ export function HeroSlider({ slides, cta }: { slides: Slide[]; cta: string }) {
         <div className="absolute inset-x-0 bottom-1 flex justify-center">
           {slides.map((s, n) => (
             <button key={s.id} type="button" aria-label={`${n + 1}`} aria-current={n === index} onClick={() => goTo(n)} className="group grid size-6 place-items-center">
-              <span className="block h-1.5 w-1.5 rounded-full bg-white/50 transition-all group-aria-[current=true]:w-5 group-aria-[current=true]:bg-accent" />
+              <span className="block h-1.5 w-1.5 rounded-full bg-white/50 transition-all group-aria-[current=true]:w-5 group-aria-[current=true]:bg-lime" />
             </button>
           ))}
         </div>

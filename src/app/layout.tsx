@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { LocaleProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
 import { SettingsProvider } from "@/components/settings-provider";
 import { store } from "@/config/store";
 import { getProfile } from "@/lib/auth";
@@ -21,14 +19,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = await getSettings();
 
   return (
-    <html lang={locale} dir="ltr">
-      <body className="flex min-h-screen flex-col antialiased">
+    <html lang={locale} dir="ltr" suppressHydrationWarning>
+      <head>
+        {/* Marks that JS runs (enables reveal animations) and skips the hero intro after the first view of a session. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{if(sessionStorage.getItem('as-intro'))document.documentElement.classList.add('skip-intro')}catch(e){}" }} />
+      </head>
+      <body className="flex min-h-screen flex-col font-sans antialiased">
         <LocaleProvider value={locale}>
           <SettingsProvider value={settings}>
             <CartProvider key={userId ?? "guest"} userId={userId}>
-              <Header />
               {children}
-              <Footer />
             </CartProvider>
           </SettingsProvider>
         </LocaleProvider>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { applyCoupon, startCheckout } from "@/app/cart/actions";
+import { applyCoupon, startCheckout } from "@/app/(store)/cart/actions";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM, shippingFor } from "@/lib/cart";
@@ -56,16 +56,28 @@ export function CartView() {
     };
   }, [ready, ids]);
 
-  if (!ready || !details) return <p role="status">{t.loading}</p>;
-  if (failed) return <p role="alert" className="text-red-700">{t.loadFailed}</p>;
+  if (!ready || !details) {
+    return (
+      <div role="status" aria-busy="true" className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <span className="sr-only">{t.loading}</span>
+        <div className="flex flex-col gap-4">
+          {[0, 1].map((i) => (
+            <div key={i} className="skeleton h-32" />
+          ))}
+        </div>
+        <div className="skeleton h-72" />
+      </div>
+    );
+  }
+  if (failed) return <p role="alert" className="text-danger">{t.loadFailed}</p>;
   if (!lines.length) {
     return (
-      <p>
-        {t.cartEmpty}{" "}
-        <Link href="/products" className="underline">
-          {t.products}
+      <div className="flex flex-col items-start gap-5 py-10">
+        <p className="display text-4xl sm:text-6xl">{t.cartEmpty}</p>
+        <Link href="/products" className="btn-primary">
+          {t.shopNow}
         </Link>
-      </p>
+      </div>
     );
   }
 
@@ -121,116 +133,141 @@ export function CartView() {
     setBusy(false);
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      {error && <p role="alert" className="text-red-700">{t.cartFailed}</p>}
-      <ul className="divide-y">
-        {rows.map((r) => (
-          <li key={r.variantId} aria-label={r.product?.name ?? t.unavailable} className="flex gap-3 py-4">
-            <span className="relative block size-20 shrink-0 overflow-hidden rounded-card border">
-              {r.detail?.product_colors.images[0] && (
-                <Image src={r.detail.product_colors.images[0]} alt="" fill sizes="80px" className="object-cover" />
-              )}
-            </span>
-            <div className="flex flex-1 flex-col gap-1">
-              {r.product ? (
-                <>
-                  <Link href={`/products/${r.product.slug}`} className="font-medium">
-                    {r.product.name}
-                  </Link>
-                  <span className="text-sm opacity-70">
-                    {r.detail.product_colors.name} · {t.size} {r.detail.size}
-                  </span>
-                </>
-              ) : (
-                <span>{t.unavailable}</span>
-              )}
-              {r.product && !r.available && <span className="text-sm text-red-700">{t.soldOut}</span>}
-              {r.tooMany && <span className="text-sm text-red-700">{t.onlyLeft(r.detail.stock)}</span>}
-              <div className="flex flex-wrap items-center gap-3">
-                {r.available && (
-                  <label className="flex items-center gap-2 text-sm">
-                    {t.quantity}
-                    <select
-                      value={Math.min(r.quantity, r.detail.stock, MAX_PER_ITEM)}
-                      onChange={(e) => setQuantity(r.variantId, Number(e.target.value))}
-                      className="rounded border bg-background px-2 py-1"
-                    >
-                      {Array.from({ length: Math.min(r.detail.stock, MAX_PER_ITEM) }, (_, i) => (
-                        <option key={i + 1}>{i + 1}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                <button type="button" onClick={() => setQuantity(r.variantId, 0)} className="text-sm underline">
-                  {t.remove}
-                </button>
-              </div>
-            </div>
-            {r.available && <span className="font-bold">{money(r.price * Math.min(r.quantity, r.detail.stock))}</span>}
-          </li>
-        ))}
-      </ul>
+  const total = subtotal - discount + shipping;
+  const freeFrom = settings.freeShippingFromCents;
+  const toFree = freeFrom - (subtotal - discount);
+  const checkoutButton = (
+    <button type="button" disabled={!canCheckout || busy} onClick={pay} className="btn-primary min-h-14 w-full text-base">
+      {busy ? t.redirecting : t.checkout}
+    </button>
+  );
 
-      <dl className="flex flex-col gap-1 border-t pt-4">
-        <div className="flex justify-between">
-          <dt>{t.subtotal}</dt>
-          <dd>{money(subtotal)}</dd>
-        </div>
-        {coupon && (
-          <div className="flex justify-between">
-            <dt>
-              {t.discount} ({coupon.code}){" "}
-              <button type="button" onClick={() => setCoupon(null)} className="text-sm underline">
-                {t.remove}
-              </button>
-            </dt>
-            <dd>-{money(discount)}</dd>
+  return (
+    <div className="grid gap-10 pb-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14 lg:pb-0">
+      <div className="flex flex-col gap-4">
+        {error && <p role="alert" className="text-danger">{t.cartFailed}</p>}
+        <ul className="divide-y divide-foreground border-y border-foreground">
+          {rows.map((r) => {
+            const max = r.detail ? Math.min(r.detail.stock, MAX_PER_ITEM) : 0;
+            const quantity = r.available ? Math.min(r.quantity, max) : 0;
+            return (
+              <li key={r.variantId} aria-label={r.product?.name ?? t.unavailable} className={`flex gap-4 py-5 ${r.product && !r.available ? "opacity-60" : ""}`}>
+                <span className="relative block size-24 shrink-0 overflow-hidden bg-surface sm:size-32">
+                  {r.detail?.product_colors.images[0] && <Image src={r.detail.product_colors.images[0]} alt="" fill sizes="128px" className="object-contain p-2" />}
+                </span>
+                <div className="flex flex-1 flex-col gap-1.5">
+                  {r.product ? (
+                    <>
+                      <Link href={`/products/${r.product.slug}`} className="font-heading text-sm font-extrabold uppercase tracking-wide hover:text-accent">
+                        {r.product.name}
+                      </Link>
+                      <span className="text-sm text-muted">
+                        {r.detail.product_colors.name} · {t.size} <span className="tech">{r.detail.size}</span>
+                      </span>
+                    </>
+                  ) : (
+                    <span>{t.unavailable}</span>
+                  )}
+                  {r.product && !r.available && <span className="font-semibold text-danger">{t.soldOut}</span>}
+                  {r.tooMany && <span className="font-semibold text-sale">⚠ {t.onlyLeft(r.detail.stock)}</span>}
+                  <div className="mt-auto flex flex-wrap items-center gap-4">
+                    {r.available && (
+                      <div className="inline-flex items-center border border-foreground" role="group" aria-label={t.quantity}>
+                        <button type="button" aria-label="−" disabled={quantity <= 1} onClick={() => setQuantity(r.variantId, quantity - 1)} className="grid size-11 place-items-center text-xl hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground">
+                          −
+                        </button>
+                        <span className="tech w-8 text-center" aria-live="polite">{quantity}</span>
+                        <button type="button" aria-label="+" disabled={quantity >= max} onClick={() => setQuantity(r.variantId, quantity + 1)} className="grid size-11 place-items-center text-xl hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground">
+                          +
+                        </button>
+                      </div>
+                    )}
+                    <button type="button" onClick={() => setQuantity(r.variantId, 0)} className="text-sm underline underline-offset-4 hover:text-danger">
+                      {t.remove}
+                    </button>
+                  </div>
+                </div>
+                {r.available && <span className="font-heading font-extrabold tabular-nums">{money(r.price * quantity)}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <aside aria-label={t.orderSummary} className="flex flex-col gap-5 self-start bg-surface p-5 sm:p-7 lg:sticky lg:top-24">
+        <h2 className="font-heading text-sm font-extrabold uppercase tracking-[0.18em]">{t.orderSummary}</h2>
+
+        {freeFrom > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-semibold">{toFree > 0 ? t.freeShipAdd(money(toFree)) : t.freeShipUnlocked}</p>
+            <div className="h-1.5 bg-foreground/15" aria-hidden>
+              <div className="h-full bg-accent transition-all" style={{ width: `${Math.min(100, Math.max(0, ((subtotal - discount) / freeFrom) * 100))}%` }} />
+            </div>
           </div>
         )}
-        <div className="flex justify-between">
-          <dt>{t.shipping}</dt>
-          <dd>{shipping ? money(shipping) : t.free}</dd>
-        </div>
-        <div className="flex justify-between text-lg font-bold">
-          <dt>{t.total}</dt>
-          <dd>{money(subtotal - discount + shipping)}</dd>
-        </div>
-      </dl>
 
-      {userId ? (
-        <>
-          {!coupon && (
-            <form onSubmit={submitCoupon} className="flex flex-wrap items-center gap-2">
-              <label className="sr-only" htmlFor="coupon">
-                {t.couponLabel}
-              </label>
-              <input
-                id="coupon"
-                value={couponInput}
-                onChange={(e) => setCouponInput(e.target.value)}
-                placeholder={t.couponLabel}
-                maxLength={40}
-                className="field"
-              />
-              <button type="submit" disabled={busy || !couponInput.trim()} className="rounded border px-4 py-2">
-                {t.apply}
-              </button>
-            </form>
+        <dl className="flex flex-col gap-2">
+          <div className="flex justify-between">
+            <dt>{t.subtotal}</dt>
+            <dd className="tabular-nums">{money(subtotal)}</dd>
+          </div>
+          {coupon && (
+            <div className="flex justify-between text-success">
+              <dt>
+                {t.discount} ({coupon.code}){" "}
+                <button type="button" onClick={() => setCoupon(null)} className="text-sm underline">
+                  {t.remove}
+                </button>
+              </dt>
+              <dd className="tabular-nums">-{money(discount)}</dd>
+            </div>
           )}
-          {message && (
-            <p role="alert" className="text-red-700">
-              {message}
-            </p>
-          )}
-          <button type="button" disabled={!canCheckout || busy} onClick={pay} className="btn-primary">
-            {busy ? t.redirecting : t.checkout}
-          </button>
-        </>
-      ) : (
-        <div className="flex flex-col items-start gap-2">
-          <p>{t.signInToCheckout}</p>
-          <GoogleSignIn next="/cart" />
+          <div className="flex justify-between">
+            <dt>{t.shipping}</dt>
+            <dd className="tabular-nums">{shipping ? money(shipping) : t.free}</dd>
+          </div>
+          <div className="mt-2 flex justify-between border-t border-foreground pt-3 font-heading text-xl font-extrabold">
+            <dt>{t.total}</dt>
+            <dd className="tabular-nums">{money(total)}</dd>
+          </div>
+        </dl>
+
+        {userId ? (
+          <>
+            {!coupon && (
+              <details className="group">
+                <summary className="cursor-pointer list-none text-sm font-semibold underline underline-offset-4 [&::-webkit-details-marker]:hidden">{t.haveCode}</summary>
+                <form onSubmit={submitCoupon} className="mt-3 flex gap-2">
+                  <label className="sr-only" htmlFor="coupon">
+                    {t.couponLabel}
+                  </label>
+                  <input id="coupon" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder={t.couponLabel} maxLength={40} className="field mt-0" />
+                  <button type="submit" disabled={busy || !couponInput.trim()} className="btn-outline min-h-11! px-4!">
+                    {t.apply}
+                  </button>
+                </form>
+              </details>
+            )}
+            {message && (
+              <p role="alert" className="text-danger">
+                {message}
+              </p>
+            )}
+            <div className="hidden lg:block">{checkoutButton}</div>
+          </>
+        ) : (
+          <div className="flex flex-col items-start gap-3">
+            <p>{t.signInToCheckout}</p>
+            <GoogleSignIn next="/cart" className="btn-primary w-full" />
+          </div>
+        )}
+        <p className="text-xs text-muted">{t.securePay}</p>
+      </aside>
+
+      {userId && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-surface px-4 py-3 lg:hidden">
+          <span className="font-heading text-lg font-extrabold tabular-nums">{money(total)}</span>
+          <div className="flex-1">{checkoutButton}</div>
         </div>
       )}
     </div>
