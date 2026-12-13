@@ -32,6 +32,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
       sections: [
         { h: "A demo store", p: ["Products, prices, stock, discounts and orders here are sample data. No real order is processed, no money is taken and no parcel is ever sent."] },
         { h: "What you are seeing", p: ["A working online store: browsing and filters, cart, sign-in, test payments, an admin panel, and three languages. The shipping, returns and other policy pages are examples only and do not apply to anything real."] },
+        { h: "Try a test payment", p: ["To test the checkout, use the test card 4242 4242 4242 4242. For the expiry date use any future date (for example 03/2030) and for the security code any 3 digits (for example 123).", "No money is taken: it is a test card that only works in test mode."] },
       ],
     },
     "shipping-returns": {
@@ -93,6 +94,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
       sections: [
         { h: "Une boutique de démonstration", p: ["Les produits, prix, stocks, remises et commandes affichés ici sont des données d'exemple. Aucune commande réelle n'est traitée, aucun argent n'est prélevé et aucun colis n'est envoyé."] },
         { h: "Ce que vous voyez", p: ["Une boutique en ligne fonctionnelle : navigation et filtres, panier, connexion, paiements de test, panneau d'administration et trois langues. Les pages de livraison, de retours et les autres politiques sont de simples exemples et ne s'appliquent à rien de réel."] },
+        { h: "Essayer un paiement de test", p: ["Pour tester le paiement, utilisez la carte de test 4242 4242 4242 4242. Pour la date d'expiration, saisissez n'importe quelle date future (par exemple 03/2030) et pour le code de sécurité n'importe quels 3 chiffres (par exemple 123).", "Aucun argent n'est prélevé : c'est une carte de test qui ne fonctionne qu'en mode test."] },
       ],
     },
     "shipping-returns": {
@@ -154,6 +156,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
       sections: [
         { h: "متجر تجريبي", p: ["المنتجات والأسعار والمخزون والخصومات والطلبات المعروضة هنا بيانات نموذجية. لا تتم معالجة أي طلب حقيقي، ولا يُسحب أي مبلغ، ولا يُرسل أي طرد."] },
         { h: "ما تشاهده", p: ["متجر إلكتروني يعمل بالكامل: تصفح وفلاتر، سلة، تسجيل دخول، مدفوعات تجريبية، لوحة إدارة، وثلاث لغات. صفحات الشحن والإرجاع وبقية السياسات أمثلة فقط ولا تنطبق على شيء حقيقي."] },
+        { h: "جرّب دفعاً تجريبياً", p: ["لتجربة الدفع استخدم البطاقة التجريبية 4242 4242 4242 4242. وفي تاريخ الانتهاء اكتب أي تاريخ مستقبلي (مثلاً 03/2030)، وفي رمز الأمان أي 3 أرقام (مثلاً 123).", "لا يُسحب أي مبلغ: هذه بطاقة اختبار لا تعمل إلا في الوضع التجريبي."] },
       ],
     },
     "shipping-returns": {
