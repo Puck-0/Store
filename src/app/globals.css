@@ -70,28 +70,28 @@
   --font-sans: "Inter Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-heading);
-  font-weight: 800;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.on-frame :focus-visible {
-  outline-color: var(--lime);
-}
-
 @layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .on-frame :focus-visible {
+    outline-color: var(--lime);
+  }
+
   /* body is a flex column (footer sticks to the bottom): keep wide content from stretching the page */
   body > * {
     min-width: 0;

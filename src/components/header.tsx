@@ -22,7 +22,7 @@ export async function Header() {
   return (
     <>
       {settings.freeShippingFromCents > 0 && (
-        <p className="on-frame bg-frame px-4 py-2 text-center font-heading text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-frame-fg sm:text-xs">
+        <p className="on-frame bg-frame px-4 py-2 text-center font-heading text-[0.65rem] font-extrabold uppercase tracking-[0.08em] text-frame-fg sm:text-xs sm:tracking-[0.18em]">
           <span className="text-lime">▸</span> {t.announce(money(settings.freeShippingFromCents))}
         </p>
       )}
