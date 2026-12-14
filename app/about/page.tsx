@@ -1,0 +1,8 @@
+"use client";
+import {T} from "@/lib/i18n";import {Reveal} from "@/components/Reveal";import {ZEdge,Frieze} from "@/components/Zellij";
+const tech=["React","TypeScript","Next.js","Tailwind CSS","Vite","Capacitor","Supabase","PostgreSQL"];
+export default function About(){return <div className="mx-auto max-w-[1280px] px-5 pb-32 pt-20 md:px-10"><p className="eyebrow mb-8"><T k="about"/></p>
+<h1 className="display text-[clamp(52px,13vw,210px)]">AbdElSalame<br/><i className="text-ti md:ps-[12%]">Selimane</i></h1>
+<div className="relative isolate mt-24 grid gap-14 lg:grid-cols-[5fr_7fr]"><ZEdge side="end"/><svg width="120" height="120" viewBox="0 0 32 32" fill="none" stroke="#B9C3CF" strokeWidth=".6" aria-hidden><path d="M3 29 14 3l4 9M8 20h8"/><path d="M29 8c-3-4-12-3-12 3 0 7 12 3 12 10 0 6-9 7-13 2"/></svg><div><p className="lead"><T k="abp"/></p><p className="display mt-12 text-[clamp(26px,3vw,42px)] text-warm/90"><T k="ap"/></p></div></div>
+<div className="mt-24 grid gap-8 md:grid-cols-3">{[1,2,3].map(i=><Reveal key={i} d={i*.08}><div className="border-t border-ti/15 pt-6"><span className="idx">0{i}</span><h2 className="display mt-4 text-4xl"><T k={"p"+i}/></h2><p className="mt-3 text-muted"><T k={"pd"+i}/></p></div></Reveal>)}</div>
+<div className="mt-24"><Frieze full/></div><div className="mt-12 grid gap-8 lg:grid-cols-[4fr_8fr]"><h2 className="display text-4xl"><T k="skh"/></h2><ul className="flex flex-wrap gap-2">{tech.map(x=><li key={x} className="border border-ti/15 px-4 py-2 font-mono text-xs text-muted transition duration-300 hover:border-ti/50 hover:text-ti">{x}</li>)}</ul></div></div>}
