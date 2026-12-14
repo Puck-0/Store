@@ -47,7 +47,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const brands = await getBrands();
   const brand = brandOf(brands, query.category);
   const found = filterCatalog(products, query);
-  const withLogo = Boolean(brand && hasLogo(brand));
+  // No brand picked: All / On sale / In stock only get their own big mark in the header too.
+  const chipKey = brand ? null : query.sale ? "sale" : query.instock ? "stock" : !query.q ? "all" : null;
+  const chipIcon = chipKey ? CHIP_ICONS[chipKey] : null;
+  const withLogo = Boolean(brand && hasLogo(brand)) || Boolean(chipIcon);
   const shown = found.slice(0, limit);
 
   const categories = listCategories(products);
@@ -106,6 +109,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 gap-y-5 md:gap-y-6">
             {withLogo && brand && (
               <BrandHeroLogo brand={brand} key={brand.name} className="pointer-events-none col-span-2 col-start-1 row-start-1 me-4 justify-self-end md:col-span-1 md:col-start-2 md:me-0" />
+            )}
+            {chipIcon && chipKey && (
+              <BrandHeroLogo brand={{ name: chipKey }} svg={chipIcon} idKey={`chip-${chipKey}`} key={chipKey} className="pointer-events-none col-span-2 col-start-1 row-start-1 me-4 justify-self-end md:col-span-1 md:col-start-2 md:me-0" />
             )}
             <h1 className={`display relative z-10 col-start-1 min-w-0 text-[clamp(4rem,13vw,10rem)] italic ${withLogo ? "row-start-2 md:row-span-2 md:row-start-1 md:self-center" : ""}`}>{brand ? brand.name : t.shop}</h1>
             {!failed && (

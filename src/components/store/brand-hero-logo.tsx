@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { brandKey, logoFor } from "@/lib/brand-logos";
+import { type BrandLogo, brandKey, logoFor } from "@/lib/brand-logos";
 import type { Brand } from "@/lib/types";
 
 /**
@@ -8,8 +8,8 @@ import type { Brand } from "@/lib/types";
  * offset behind it for depth, a slow lime light sweep across it and a gentle float. Pure CSS (.bhl in globals.css).
  * Built-in SVG logos are redrawn in white; an uploaded picture is turned white with a filter.
  */
-export function BrandHeroLogo({ brand, className = "" }: { brand: Brand; className?: string }) {
-  const svg = logoFor(brand.name);
+export function BrandHeroLogo({ brand, svg: own, idKey, className = "" }: { brand: Pick<Brand, "name"> & { logo_url?: string | null }; svg?: BrandLogo; idKey?: string; className?: string }) {
+  const svg = own ?? logoFor(brand.name);
   if (!svg && !brand.logo_url) return null;
 
   if (!svg) {
@@ -21,11 +21,12 @@ export function BrandHeroLogo({ brand, className = "" }: { brand: Brand; classNa
   }
 
   const [x, y, w, h] = svg.viewBox.split(/\s+/).map(Number);
-  const id = `bhl-${brandKey(brand.name)}`;
+  const id = `bhl-${idKey ?? brandKey(brand.name)}`;
   const rule = svg.evenodd ? "evenodd" : "nonzero";
   // Wide, flat logos (the Nike swoosh) get more width so they carry the same visual weight as the tall ones.
   const ratio = w / h;
-  const scale = ratio > 2.4 ? 1.3 : ratio > 1.9 ? 1.1 : 1;
+  // Square marks (the shop chip icons) would be as tall as they are wide, so they get less width.
+  const scale = ratio > 2.4 ? 1.3 : ratio > 1.9 ? 1.1 : ratio < 1.3 ? 0.62 : 1;
 
   return (
     <div aria-hidden className={`bhl ${className}`} style={{ aspectRatio: `${w} / ${h}`, "--s": scale } as CSSProperties}>
