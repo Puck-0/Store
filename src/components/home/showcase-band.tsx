@@ -31,9 +31,14 @@ export async function ShowcaseBand() {
           <h2 className="font-heading text-xl font-extrabold uppercase tracking-wide sm:text-2xl">{t.showcaseTitle}</h2>
           <p className="font-medium leading-relaxed">{t.showcaseText}</p>
         </div>
-        <Link href="/about" className="btn-outline shrink-0 border-ink hover:bg-ink hover:text-lime">
-          {t.about}
-        </Link>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <a href={store.portfolioUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-card bg-ink px-6 py-2 font-heading text-sm font-extrabold uppercase tracking-wider text-chalk transition-colors hover:bg-blue">
+            {t.viewPortfolio} <span aria-hidden>↗</span>
+          </a>
+          <Link href="/about" className="btn-outline border-ink hover:bg-ink hover:text-lime">
+            {t.about}
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { store } from "@/config/store";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
+import { aboutCopy } from "@/i18n/info-pages";
+import { whatsappUrl } from "./contact-links";
 import { getSettings } from "@/lib/settings";
 import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
 
 export async function Footer() {
   const t = await getT();
+  const locale = await getLocale();
   const settings = await getSettings();
   const col = "flex flex-col gap-2";
   const a = "text-frame-muted hover:text-lime";
@@ -43,7 +46,23 @@ export async function Footer() {
           </div>
         </div>
       </div>
-      <p className="border-t border-white/10 py-4 text-center text-xs text-frame-muted">{t.rights(settings.name, new Date().getFullYear())}</p>
+      <div className="border-t border-white/10 py-4 text-center text-xs text-frame-muted">
+        <p>{t.rights(settings.name, new Date().getFullYear())}</p>
+        {store.demoMode && (
+          <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span>{aboutCopy[locale].builtBy.title}</span>
+            <a href={store.portfolioUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-lime hover:underline">
+              {t.viewPortfolio} ↗
+            </a>
+            <a href={whatsappUrl(locale)} target="_blank" rel="noopener noreferrer" className="hover:text-lime">
+              WhatsApp
+            </a>
+            <a href={`mailto:${store.contactEmail}`} className="hover:text-lime">
+              {store.contactEmail}
+            </a>
+          </p>
+        )}
+      </div>
     </footer>
   );
 }

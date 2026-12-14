@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AboutPage } from "@/components/about/about-page";
+import { ContactLinks } from "@/components/contact-links";
 import { DemoNote } from "@/components/demo-note";
 import { TestCard } from "@/components/test-card";
 import { store } from "@/config/store";
@@ -24,6 +26,8 @@ export default async function InfoPage({ params }: PageProps<"/[page]">) {
   const locale = await getLocale();
   const t = await getT();
   const page = infoPages[locale][slug];
+
+  if (slug === "about") return <AboutPage page={page} locale={locale} />;
 
   return (
     <main className="container-page flex max-w-3xl flex-col gap-8 py-10 sm:py-14">
@@ -68,16 +72,7 @@ export default async function InfoPage({ params }: PageProps<"/[page]">) {
         </table>
       )}
 
-      {slug === "contact" && (
-        <div className="flex flex-wrap gap-3">
-          <a href={`mailto:${store.contactEmail}`} className="btn-primary normal-case">
-            {store.contactEmail}
-          </a>
-          <a href={store.portfolioUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">
-            {t.viewPortfolio} <span aria-hidden>↗</span>
-          </a>
-        </div>
-      )}
+      {slug === "contact" && <ContactLinks locale={locale} />}
       {slug === "shipping-returns" && (
         <Link href="/size-guide" className="underline">
           {t.sizeGuide}

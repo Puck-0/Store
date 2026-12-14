@@ -24,6 +24,64 @@ export const sizeChartHead: Record<Locale, [string, string]> = {
   ar: ["المقاس الأوروبي", "طول القدم (سم)"],
 };
 
+/** Extra copy for the designed About page (stats, feature cards, call to action). */
+export type AboutCopy = {
+  eyebrow: string;
+  stats: { products: string; brands: string; languages: string; orders: string };
+  featuresTitle: string;
+  features: { h: string; p: string }[];
+  builtBy: { eyebrow: string; title: string; text: string };
+  contact: { title: string; text: string; waMessage: string };
+};
+
+export const aboutCopy: Record<Locale, AboutCopy> = {
+  en: {
+    eyebrow: "The project",
+    stats: { products: "Sample products", brands: "Brands", languages: "Languages", orders: "Real orders" },
+    featuresTitle: "What's inside",
+    features: [
+      { h: "Browse and filter", p: "Search, filter by brand, size and colour, and sort the results." },
+      { h: "Cart and checkout", p: "Live totals, a coupon field and free-shipping progress, then checkout." },
+      { h: "Sign in", p: "Sign in with Google to keep favourites and follow your orders." },
+      { h: "Test payments", p: "Pay with a test card. Nothing is ever charged." },
+      { h: "Admin panel", p: "Products, stock, orders, coupons and events, managed from one dashboard." },
+      { h: "Three languages", p: "English, French and Arabic, switchable from the header." },
+    ],
+    builtBy: { eyebrow: "Behind the store", title: "Built by Abdo", text: "This shop is one sample from my portfolio. Browse more web design and development projects there." },
+    contact: { title: "Want a store like this?", text: "Tell me about your project and I will reply as soon as I can.", waMessage: "Hi! I saw your store demo and I'd like to talk about a project." },
+  },
+  fr: {
+    eyebrow: "Le projet",
+    stats: { products: "Produits d'exemple", brands: "Marques", languages: "Langues", orders: "Commandes réelles" },
+    featuresTitle: "Ce qu'il y a dedans",
+    features: [
+      { h: "Parcourir et filtrer", p: "Recherche, filtres par marque, taille et couleur, et tri des résultats." },
+      { h: "Panier et paiement", p: "Totaux en direct, champ de code promo et progression de la livraison gratuite, puis paiement." },
+      { h: "Connexion", p: "Connectez-vous avec Google pour garder vos favoris et suivre vos commandes." },
+      { h: "Paiements de test", p: "Payez avec une carte de test. Rien n'est jamais prélevé." },
+      { h: "Panneau d'administration", p: "Produits, stock, commandes, codes promo et événements, gérés depuis un seul tableau de bord." },
+      { h: "Trois langues", p: "Anglais, français et arabe, au choix depuis l'en-tête." },
+    ],
+    builtBy: { eyebrow: "Derrière la boutique", title: "Conçu par Abdo", text: "Cette boutique est un exemple de mon portfolio. Découvrez-y d'autres projets de design et de développement web." },
+    contact: { title: "Envie d'une boutique comme celle-ci ?", text: "Parlez-moi de votre projet, je réponds dès que possible.", waMessage: "Bonjour ! J'ai vu votre boutique de démonstration et j'aimerais parler d'un projet." },
+  },
+  ar: {
+    eyebrow: "عن المشروع",
+    stats: { products: "منتجات تجريبية", brands: "ماركات", languages: "لغات", orders: "طلبات حقيقية" },
+    featuresTitle: "ماذا في الداخل",
+    features: [
+      { h: "تصفح وفلترة", p: "بحث وفلترة حسب الماركة والمقاس واللون، وترتيب النتائج." },
+      { h: "السلة والدفع", p: "مجاميع فورية وخانة كوبون وتقدّم الشحن المجاني، ثم إتمام الطلب." },
+      { h: "تسجيل الدخول", p: "سجّل الدخول بحساب Google لتحفظ المفضلة وتتابع طلباتك." },
+      { h: "مدفوعات تجريبية", p: "ادفع ببطاقة تجريبية. لا يُسحب أي مبلغ أبداً." },
+      { h: "لوحة الإدارة", p: "المنتجات والمخزون والطلبات والكوبونات والفعاليات، كلها من لوحة واحدة." },
+      { h: "ثلاث لغات", p: "الإنجليزية والفرنسية والعربية، بالتبديل من الترويسة." },
+    ],
+    builtBy: { eyebrow: "خلف المتجر", title: "من تصميم وتطوير عبدو", text: "هذا المتجر نموذج واحد من معرض أعمالي. تصفّح هناك المزيد من مشاريع تصميم وتطوير المواقع." },
+    contact: { title: "تريد متجراً مثل هذا؟", text: "أخبرني عن مشروعك وسأرد عليك في أقرب وقت.", waMessage: "مرحباً! شاهدت المتجر التجريبي وأريد أن أتحدث عن مشروع." },
+  },
+};
+
 /** Labels for the copyable test card on the About page. */
 export const testCardLabels: Record<Locale, { number: string; expiry: string; cvc: string; copy: string; copied: string }> = {
   en: { number: "Card number", expiry: "Expiry date", cvc: "Security code (CVC)", copy: "Copy", copied: "Copied" },
