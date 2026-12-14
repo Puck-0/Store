@@ -43,6 +43,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const brands = await getBrands();
   const brand = brandOf(brands, query.category);
   const found = filterCatalog(products, query);
+  const withLogo = Boolean(brand && hasLogo(brand));
   const shown = found.slice(0, limit);
 
   const categories = listCategories(products);
@@ -97,18 +98,17 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     <main>
       <div className="on-frame texture-grid bg-frame text-frame-fg">
         <div className="container-page flex flex-col gap-6 pb-8 pt-10 sm:pt-14">
-          <div className="relative flex items-end justify-between gap-4 md:items-center">
-            <h1 className="display relative z-10 min-w-0 text-[clamp(4rem,13vw,10rem)] italic">{brand ? brand.name : t.shop}</h1>
-            <div className="flex shrink-0 flex-col items-end gap-6 self-end md:self-center">
-              {brand && hasLogo(brand) && (
-                <BrandHeroLogo brand={brand} key={brand.name} className="pointer-events-none absolute -top-2 right-0 w-[58vw] opacity-[0.16] md:static md:w-auto md:opacity-100" />
-              )}
-              {!failed && (
-                <p className="tech pb-2 text-lg text-lime sm:pb-0 sm:text-2xl" aria-live="polite">
-                  {String(found.length).padStart(3, "0")} <span className="sr-only">{t.itemsN(found.length)}</span>
-                </p>
-              )}
-            </div>
+          {/* Phone: logo on its own row, right-aligned, above the title and count. Desktop: title on the left, logo with the count under it on the right. */}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 gap-y-5 md:gap-y-6">
+            {withLogo && brand && (
+              <BrandHeroLogo brand={brand} key={brand.name} className="pointer-events-none col-span-2 col-start-1 row-start-1 me-4 justify-self-end md:col-span-1 md:col-start-2 md:me-0" />
+            )}
+            <h1 className={`display relative z-10 col-start-1 min-w-0 text-[clamp(4rem,13vw,10rem)] italic ${withLogo ? "row-start-2 md:row-span-2 md:row-start-1 md:self-center" : ""}`}>{brand ? brand.name : t.shop}</h1>
+            {!failed && (
+              <p className={`tech col-start-2 justify-self-end pb-2 text-lg text-lime sm:pb-0 sm:text-2xl ${withLogo ? "row-start-2" : ""}`} aria-live="polite">
+                {String(found.length).padStart(3, "0")} <span className="sr-only">{t.itemsN(found.length)}</span>
+              </p>
+            )}
           </div>
           <ul className="-mx-4 -my-2 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
             {quick.map((q) => (
