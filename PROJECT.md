@@ -145,3 +145,9 @@ Next.js (App Router) + TypeScript + Tailwind + Supabase (قاعدة البيان
 - `supabase/phase10.sql` يضبط أسماء الألوان ويربط الصور بالمنتجات (يُشغَّل مرة واحدة في SQL Editor، وآمن لو شُغِّل مرتين). يحذف لون White من Air Force 1 لأن له صورة سوداء فقط.
 - ينقص: صور Reebok (منتجان) والمنتجات الثلاثة الأولى من `seed.sql`. في آخر `phase10.sql` سطر اختياري يخفيها.
 - تنبيه: هذا الملف أحدث من وصف التصميم في 6-أ أعلاه (Space Grotesk والأخضر الليموني). المعتمد فعلياً هو `REDESIGN.md` (Anton، أزرق كهربائي).
+
+
+## ملاحظة (2026-12-14): صور Reebok والتخفيضات
+- أُضيفت 4 صور Reebok في `public/products/` (Club C 85 أسود وChalk، Classic Leather أسود وأبيض).
+- `supabase/phase11.sql` يربط الصور ويعيد تسمية لون Club C الثاني إلى Chalk ويضع تخفيضات تجريبية (يُشغَّل مرة واحدة).
+- بلا صور بعد: Aero Run وCourt Classic وTrail Peak (سطر إخفائها اختياري في آخر `phase11.sql`).
