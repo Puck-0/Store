@@ -3,8 +3,11 @@ import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { getFavoriteIds } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
+import { logoData } from "@/lib/brand-logos";
+import { brandOf, getBrands } from "@/lib/brands";
 import { inStock } from "@/lib/catalog-filter";
 import type { CatalogProduct } from "@/lib/types";
+import { BrandCorner } from "./brand-corner";
 import { FavoriteButton } from "./favorite-button";
 import { Price } from "./price";
 
@@ -17,6 +20,7 @@ const FRESH_DAYS = 14;
 export async function ProductGrid({ products, layout = "wide", priorityCount = 0 }: { products: CatalogProduct[]; layout?: "shop" | "wide" | "scroll" | "duo"; priorityCount?: number }) {
   const t = await getT();
   const profile = await getProfile();
+  const brands = await getBrands();
   const favorites = profile ? await getFavoriteIds(profile.id) : new Set<string>();
   const now = new Date().getTime();
   const scroll = layout === "scroll";
@@ -36,6 +40,8 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
         const hover = first?.images[1];
         const colors = p.product_colors.slice(0, 5);
         const left = p.product_colors.flatMap((c) => c.variants).reduce((sum, v) => sum + Math.max(0, v.stock), 0);
+        const brand = brandOf(brands, p.category);
+        const logo = brand ? logoData(brand) : null;
         const fresh = p.created_at ? now - new Date(p.created_at).getTime() < FRESH_DAYS * 86_400_000 : false;
         return (
           <li key={p.id} className={`group relative ${scroll ? "w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-[23%]" : ""}`}>
@@ -82,6 +88,7 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
                   {inStock(p) && left > 0 && left <= 3 && <span className="border border-ink bg-surface px-2 py-1 text-ink">{t.lastPieces(left)}</span>}
                   {!inStock(p) && <span className="bg-ink px-2 py-1 text-chalk">{t.soldOut}</span>}
                 </span>
+                {brand && <BrandCorner name={brand.name} logo={logo} />}
               </span>
               <span className="flex flex-col gap-1.5">
                 <span className="font-heading text-sm font-extrabold uppercase leading-snug tracking-wide">{p.name}</span>

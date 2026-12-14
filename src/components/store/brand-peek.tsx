@@ -118,7 +118,7 @@ function usePeek(brand: Brand) {
   return { ref, handlers, card, on: shown ? ("on" as const) : undefined };
 }
 
-function Glyph({ brand }: { brand: Brand }) {
+export function Glyph({ brand }: { brand: Brand }) {
   const l = brand.logo;
   if (l?.kind === "svg") {
     return (
