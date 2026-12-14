@@ -309,7 +309,7 @@ html:lang(ar) body {
   font-weight: 500;
 }
 
-/* Brand logos band under the hero: drifts to the right, pauses while hovered or focused. */
+/* Brand logos band under the hero: drifts to the right, pauses while a logo is hovered or focused. */
 .brand-marquee {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
@@ -321,9 +321,10 @@ html:lang(ar) body {
   align-items: center;
   animation: brand-marquee linear infinite;
 }
-.brand-marquee:hover .brand-track,
-.brand-marquee:focus-within .brand-track,
-.brand-marquee:active .brand-track {
+/* Pause only while a logo itself is hovered, focused or touched, not when the white area around it is. */
+.brand-track:has(a:hover),
+.brand-track:has(a:focus-visible),
+.brand-track:has(a:active) {
   animation-play-state: paused;
 }
 @keyframes brand-marquee {

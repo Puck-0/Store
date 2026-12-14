@@ -5,7 +5,7 @@ import { BrandMark } from "./brand-mark";
 
 /**
  * The brands, which are also the shop's categories: a band of logos drifting to the right.
- * Hovering pauses it and enlarges the logo in the accent colour; clicking opens that brand's products.
+ * Hovering a logo (not the empty space around it) pauses it and enlarges the logo in the accent colour; clicking opens that brand's products.
  * Brands without a logo are left out. Pure CSS (see .brand-track in globals.css).
  */
 export function BrandStrip({ brands, label }: { brands: Brand[]; label: string }) {
