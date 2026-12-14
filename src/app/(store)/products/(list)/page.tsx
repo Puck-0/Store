@@ -3,8 +3,9 @@ import { FilterPanel } from "@/components/store/filter-panel";
 import { FilterSheet } from "@/components/store/filter-sheet";
 import { ProductGrid } from "@/components/store/product-grid";
 import { getT } from "@/i18n/server";
-import { BrandMark } from "@/components/store/brand-mark";
-import { hasLogo } from "@/lib/brand-logos";
+import { BrandHeroLogo } from "@/components/store/brand-hero-logo";
+import { BrandPeekLink } from "@/components/store/brand-peek";
+import { hasLogo, logoData } from "@/lib/brand-logos";
 import { brandOf, getBrands } from "@/lib/brands";
 import { getCatalog } from "@/lib/catalog";
 import { type CatalogQuery, filterCatalog, listCategories, readQuery } from "@/lib/catalog-filter";
@@ -39,7 +40,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const limit = Math.min(480, Math.max(PAGE, Math.round(Number(Array.isArray(params.n) ? params.n[0] : params.n) / PAGE) * PAGE || PAGE));
 
   const { products, failed } = await getCatalog();
-  const brand = brandOf(await getBrands(), query.category);
+  const brands = await getBrands();
+  const brand = brandOf(brands, query.category);
   const found = filterCatalog(products, query);
   const shown = found.slice(0, limit);
 
@@ -74,12 +76,15 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     .filter((h) => h.count > 0)
     .slice(0, 3);
 
-  const panel = <FilterPanel query={query} sizes={sizes} colors={colors} categories={categories.map((c) => c.name)} />;
+  const panel = <FilterPanel query={query} sizes={sizes} colors={colors} categories={categories.map((c) => c.name)} brands={brands} />;
   const quick = [
-    { label: t.quickAll, to: href({ ...query, category: "", sale: false, instock: false, q: "" }), on: !query.category && !query.sale && !query.instock && !query.q },
-    { label: t.onSale, to: "/products?sale=1", on: query.sale && !query.category },
-    { label: t.inStockOnly, to: "/products?instock=1", on: query.instock && !query.category },
-    ...categories.map((c) => ({ label: c.name, to: `/products?category=${encodeURIComponent(c.name)}`, on: query.category === c.name })),
+    { label: t.quickAll, to: href({ ...query, category: "", sale: false, instock: false, q: "" }), on: !query.category && !query.sale && !query.instock && !query.q, peek: null },
+    { label: t.onSale, to: "/products?sale=1", on: query.sale && !query.category, peek: null },
+    { label: t.inStockOnly, to: "/products?instock=1", on: query.instock && !query.category, peek: null },
+    ...categories.map((c) => {
+      const b = brandOf(brands, c.name);
+      return { label: c.name, to: `/products?category=${encodeURIComponent(c.name)}`, on: query.category === c.name, peek: b ? { name: b.name, logo: logoData(b) } : null };
+    }),
   ];
 
   const sorts = [
@@ -92,25 +97,34 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     <main>
       <div className="on-frame texture-grid bg-frame text-frame-fg">
         <div className="container-page flex flex-col gap-6 pb-8 pt-10 sm:pt-14">
-          <div className="flex items-end justify-between gap-4">
-            <h1 className="display text-[clamp(4rem,13vw,10rem)] italic">{brand ? brand.name : t.shop}</h1>
-            {brand && hasLogo(brand) && (
-              <span className="relative hidden aspect-[3/2] w-36 shrink-0 bg-surface p-5 text-ink sm:block">
-                <BrandMark brand={brand} sizes="144px" className="h-full w-full object-contain" />
-              </span>
-            )}
-            {!failed && (
-              <p className="tech pb-2 text-lg text-lime sm:pb-5 sm:text-2xl" aria-live="polite">
-                {String(found.length).padStart(3, "0")} <span className="sr-only">{t.itemsN(found.length)}</span>
-              </p>
-            )}
+          <div className="relative flex items-end justify-between gap-4 md:items-center">
+            <h1 className="display relative z-10 min-w-0 text-[clamp(4rem,13vw,10rem)] italic">{brand ? brand.name : t.shop}</h1>
+            <div className="flex shrink-0 flex-col items-end gap-6 self-end md:self-center">
+              {brand && hasLogo(brand) && (
+                <BrandHeroLogo brand={brand} key={brand.name} className="pointer-events-none absolute -top-2 right-0 w-[58vw] opacity-[0.16] md:static md:w-auto md:opacity-100" />
+              )}
+              {!failed && (
+                <p className="tech pb-2 text-lg text-lime sm:pb-0 sm:text-2xl" aria-live="polite">
+                  {String(found.length).padStart(3, "0")} <span className="sr-only">{t.itemsN(found.length)}</span>
+                </p>
+              )}
+            </div>
           </div>
-          <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul className="-mx-4 -my-2 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
             {quick.map((q) => (
               <li key={q.label} className="shrink-0">
-                <Link href={q.to} aria-current={q.on} className="chip border-frame-muted/50 bg-transparent hover:border-frame-fg aria-[current=true]:border-frame-fg aria-[current=true]:bg-frame-fg aria-[current=true]:text-frame">
-                  {q.label}
-                </Link>
+                {(() => {
+                  const cls = "chip border-frame-muted/50 bg-transparent hover:border-frame-fg aria-[current=true]:border-frame-fg aria-[current=true]:bg-frame-fg aria-[current=true]:text-frame";
+                  return q.peek ? (
+                    <BrandPeekLink brand={q.peek} href={q.to} aria-current={q.on} className={cls}>
+                      {q.label}
+                    </BrandPeekLink>
+                  ) : (
+                    <Link href={q.to} aria-current={q.on} className={cls}>
+                      {q.label}
+                    </Link>
+                  );
+                })()}
               </li>
             ))}
           </ul>

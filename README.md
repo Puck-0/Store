@@ -1,6 +1,13 @@
-# AbdElSalame Selimane — Phase 1
-Local: npm install && npm run dev (http://localhost:3000). Node 18.18+.
-Deploy (GitHub Pages): push to `main`, then Settings > Pages > Source: "GitHub Actions". The workflow builds the static HTML into `out/` and publishes it.
-Licenses: Next.js, React, Tailwind, motion = MIT. Fonts = SIL OFL.
+# Sneaker Store (demo)
 
-Contact details, form key and testimonials switch: edit `lib/config.ts`. With a custom domain, set `SITE_URL` (and an empty `BASE_PATH`) in the workflow.
+Next.js + TypeScript + Tailwind + Supabase.
+
+## Setup
+1. Create a Supabase project.
+2. In the SQL Editor run `supabase/schema.sql`, then `supabase/seed.sql`.
+3. Copy `.env.example` to `.env.local` and fill the project URL and publishable key.
+4. `npm install` then `npm run dev`.
+
+After your first Google sign-in, run `supabase/make-admin.sql` with your email.
+
+Project status, decisions and next steps: see `PROJECT.md`.

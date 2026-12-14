@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { getT } from "@/i18n/server";
+import { logoData } from "@/lib/brand-logos";
 import type { CatalogQuery } from "@/lib/catalog-filter";
+import type { Brand } from "@/lib/types";
+import { BrandPeekChip } from "./brand-peek";
 
-type Props = { query: CatalogQuery; sizes: string[]; colors: { name: string; hex: string }[]; categories: string[] };
+type Props = { query: CatalogQuery; sizes: string[]; colors: { name: string; hex: string }[]; categories: string[]; brands?: Brand[] };
 
 const chip =
   "chip peer-checked:border-ink peer-checked:bg-ink peer-checked:text-chalk peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent cursor-pointer";
 const legend = "mb-3 font-heading text-xs font-extrabold uppercase tracking-[0.18em]";
 
 /** The filter form: plain GET fields, so the result lives in the URL and works without JavaScript. */
-export async function FilterPanel({ query, sizes, colors, categories }: Props) {
+export async function FilterPanel({ query, sizes, colors, categories, brands = [] }: Props) {
   const t = await getT();
   return (
     <form action="/products" className="flex flex-col gap-7">
@@ -23,12 +26,21 @@ export async function FilterPanel({ query, sizes, colors, categories }: Props) {
         <fieldset>
           <legend className={legend}>{t.categoryLabel}</legend>
           <div className="flex flex-wrap gap-2">
-            {["", ...categories].map((c) => (
-              <label key={c}>
-                <input type="radio" name="category" value={c} defaultChecked={query.category === c} className="peer sr-only" />
-                <span className={chip}>{c || t.quickAll}</span>
-              </label>
-            ))}
+            {["", ...categories].map((c) => {
+              const brand = c ? brands.find((b) => b.name.toLowerCase() === c.toLowerCase()) : undefined;
+              return (
+                <label key={c}>
+                  <input type="radio" name="category" value={c} defaultChecked={query.category === c} className="peer sr-only" />
+                  {brand ? (
+                    <BrandPeekChip brand={{ name: brand.name, logo: logoData(brand) }} className={chip}>
+                      {c}
+                    </BrandPeekChip>
+                  ) : (
+                    <span className={chip}>{c || t.quickAll}</span>
+                  )}
+                </label>
+              );
+            })}
           </div>
         </fieldset>
       )}

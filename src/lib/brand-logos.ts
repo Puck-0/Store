@@ -41,3 +41,11 @@ export const brandKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/
 export const logoFor = (name: string) => BRAND_LOGOS[brandKey(name)] ?? null;
 /** True when the brand has either a built-in SVG or an uploaded picture. */
 export const hasLogo = (b: Brand) => Boolean(b.logo_url || logoFor(b.name));
+
+/** A brand's logo reduced to plain data, so it can cross from a server page into a client component. */
+export type LogoData = { kind: "svg"; viewBox: string; evenodd: boolean; paths: string[] } | { kind: "img"; url: string } | null;
+export function logoData(brand: Brand): LogoData {
+  const svg = logoFor(brand.name);
+  if (svg) return { kind: "svg", ...svg };
+  return brand.logo_url ? { kind: "img", url: brand.logo_url } : null;
+}
