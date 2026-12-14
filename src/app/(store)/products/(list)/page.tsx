@@ -5,6 +5,7 @@ import { ProductGrid } from "@/components/store/product-grid";
 import { getLocale, getT } from "@/i18n/server";
 import { EmptyState } from "@/components/store/empty-state";
 import { BrandHeroLogo } from "@/components/store/brand-hero-logo";
+import { CHIP_ICONS } from "@/lib/chip-icons";
 import { BrandPeekLink } from "@/components/store/brand-peek";
 import { hasLogo, logoData } from "@/lib/brand-logos";
 import { brandInfo } from "@/lib/brand-info";
@@ -82,9 +83,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
 
   const panel = <FilterPanel query={query} sizes={sizes} colors={colors} categories={categories.map((c) => c.name)} brands={brands} />;
   const quick = [
-    { label: t.quickAll, to: href({ ...query, category: "", sale: false, instock: false, q: "" }), on: !query.category && !query.sale && !query.instock && !query.q, peek: null },
-    { label: t.onSale, to: "/products?sale=1", on: query.sale && !query.category, peek: null },
-    { label: t.inStockOnly, to: "/products?instock=1", on: query.instock && !query.category, peek: null },
+    { label: t.quickAll, to: href({ ...query, category: "", sale: false, instock: false, q: "" }), on: !query.category && !query.sale && !query.instock && !query.q, peek: { name: t.quickAll, logo: CHIP_ICONS.all } },
+    { label: t.onSale, to: "/products?sale=1", on: query.sale && !query.category, peek: { name: t.onSale, logo: CHIP_ICONS.sale } },
+    { label: t.inStockOnly, to: "/products?instock=1", on: query.instock && !query.category, peek: { name: t.inStockOnly, logo: CHIP_ICONS.stock } },
     ...categories.map((c) => {
       const b = brandOf(brands, c.name);
       return { label: c.name, to: `/products?category=${encodeURIComponent(c.name)}`, on: query.category === c.name, peek: b ? { name: b.name, logo: logoData(b) } : null };
