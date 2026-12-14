@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { getFavoriteIds } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
+import { brandInfo } from "@/lib/brand-info";
 import { logoData } from "@/lib/brand-logos";
 import { brandOf, getBrands } from "@/lib/brands";
 import { inStock } from "@/lib/catalog-filter";
@@ -88,7 +89,7 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
                   {inStock(p) && left > 0 && left <= 3 && <span className="border border-ink bg-surface px-2 py-1 text-ink">{t.lastPieces(left)}</span>}
                   {!inStock(p) && <span className="bg-ink px-2 py-1 text-chalk">{t.soldOut}</span>}
                 </span>
-                {brand && <BrandCorner name={brand.name} logo={logo} />}
+                {brand && <BrandCorner name={brand.name} logo={logo} accent={brandInfo(brand.name)?.accent} />}
               </span>
               <span className="flex flex-col gap-1.5">
                 <span className="font-heading text-sm font-extrabold uppercase leading-snug tracking-wide">{p.name}</span>

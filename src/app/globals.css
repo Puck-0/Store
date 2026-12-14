@@ -592,68 +592,71 @@ html:lang(ar) body {
   }
 }
 
-/* Brand corner on product photos: a small lime tag that pops in bottom-right on hover / finger hold. */
+/* Brand mark on product photos: just the logo, no box. It slides in fast from the right with a coloured echo that
+   snaps into place and a stroke that draws under it. Shows on hover / finger hold. */
 .pb-card {
   position: absolute;
-  inset-inline-end: 0.5rem;
-  bottom: 0.5rem;
+  inset-inline-end: 0.85rem;
+  bottom: 1rem;
   z-index: 5;
-  display: grid;
-  height: 2.5rem;
-  min-width: 3.6rem;
-  place-items: center;
-  overflow: hidden;
-  padding-inline: 0.6rem;
-  background: var(--lime);
   color: var(--ink);
-  border-radius: 0.2rem;
-  box-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(16 17 20 / 0.9);
   opacity: 0;
   pointer-events: none;
-  transform: translateY(8px) scale(0.6);
-  transform-origin: 100% 100%;
-  transition: opacity 0.15s ease-in, transform 0.15s ease-in;
+  transition: opacity 0.1s ease-in;
 }
 .pb-logo {
   position: relative;
-  height: 1.25rem;
-  width: 2.4rem;
+  display: block;
+  height: 1.9rem;
+  width: 4.2rem;
+  filter: drop-shadow(2px 2px 0 var(--pb-accent, var(--blue)));
 }
-.pb-ring {
+.pb-logo::after {
+  content: "";
   position: absolute;
-  inset: 0;
-  border: 2px solid var(--ink);
-  opacity: 0;
+  inset-inline: 0;
+  bottom: -0.45rem;
+  height: 3px;
+  background: var(--pb-accent, var(--blue));
+  transform: scaleX(0) skewX(-30deg);
+  transform-origin: 100% 50%;
+}
+.pb-card .bp-word {
+  font-size: 1.35rem;
+}
+@keyframes pb-in {
+  from { opacity: 0; transform: translateX(22px) skewX(-16deg); filter: drop-shadow(9px 0 0 var(--pb-accent, var(--blue))); }
+  to { opacity: 1; transform: none; filter: drop-shadow(2px 2px 0 var(--pb-accent, var(--blue))); }
+}
+@keyframes pb-line {
+  to { transform: scaleX(1) skewX(-30deg); }
 }
 .pb-card[data-on] {
   opacity: 1;
-  transform: none;
-  animation: bp-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .pb-card[data-on] .pb-logo {
-  animation: bp-logo 0.5s cubic-bezier(0.7, 0, 0.2, 1) 0.12s both;
+  animation: pb-in 0.24s cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
-.pb-card[data-on] .pb-ring {
-  animation: bp-ring 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) 0.05s both;
+.pb-card[data-on] .pb-logo::after {
+  animation: pb-line 0.22s cubic-bezier(0.2, 0.9, 0.2, 1) 0.06s both;
 }
 @media (hover: hover) {
   .group:hover .pb-card {
     opacity: 1;
-    transform: none;
-    animation: bp-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
   .group:hover .pb-card .pb-logo {
-    animation: bp-logo 0.5s cubic-bezier(0.7, 0, 0.2, 1) 0.12s both;
+    animation: pb-in 0.24s cubic-bezier(0.2, 0.9, 0.2, 1) both;
   }
-  .group:hover .pb-card .pb-ring {
-    animation: bp-ring 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) 0.05s both;
+  .group:hover .pb-card .pb-logo::after {
+    animation: pb-line 0.22s cubic-bezier(0.2, 0.9, 0.2, 1) 0.06s both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pb-card,
   .pb-card .pb-logo,
-  .pb-card .pb-ring {
+  .pb-card .pb-logo::after {
     animation: none !important;
-    transition: opacity 0.15s;
+  }
+  .pb-logo::after {
+    transform: scaleX(1) skewX(-30deg);
   }
 }

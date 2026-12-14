@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { LogoData } from "@/lib/brand-logos";
 import { Glyph } from "./brand-peek";
 
 /**
- * A small lime brand tag in the bottom corner of a product photo. It pops in while the mouse rests on the card,
+ * The brand logo on its own in the bottom corner of a product photo, drawn in the brand accent. It slides in while the mouse rests on the card,
  * or while a finger is held on it (a tap still opens the product). The card itself is the `li` that contains this tag.
  */
-export function BrandCorner({ name, logo }: { name: string; logo: LogoData }) {
+export function BrandCorner({ name, logo, accent }: { name: string; logo: LogoData; accent?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [touchOn, setTouchOn] = useState(false);
 
@@ -44,8 +44,7 @@ export function BrandCorner({ name, logo }: { name: string; logo: LogoData }) {
   }, []);
 
   return (
-    <span ref={ref} aria-hidden data-on={touchOn || undefined} className="pb-card">
-      <span className="pb-ring" />
+    <span ref={ref} aria-hidden data-on={touchOn || undefined} className="pb-card" style={accent ? ({ "--pb-accent": accent } as CSSProperties) : undefined}>
       <span className="pb-logo">
         <Glyph brand={{ name, logo }} />
       </span>
