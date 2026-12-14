@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SignInPanel } from "@/components/sign-in-panel";
+import { EmptyState } from "@/components/store/empty-state";
 import { ProductGrid } from "@/components/store/product-grid";
 import { getT } from "@/i18n/server";
 import { getFavorites } from "@/lib/account";
@@ -24,12 +25,14 @@ export default async function FavoritesPage() {
       {favorites.length ? (
         <ProductGrid products={favorites} />
       ) : (
-        <div className="flex flex-col items-start gap-5 py-6">
-          <p className="display text-4xl sm:text-5xl">{t.noFavorites}</p>
+        <EmptyState title={t.noFavorites} text={t.emptyFavSub} glyph="♡">
           <Link href="/products" className="btn-primary">
             {t.shopNow}
           </Link>
-        </div>
+          <Link href="/products?sale=1" className="btn-light">
+            {t.onSale}
+          </Link>
+        </EmptyState>
       )}
     </main>
   );

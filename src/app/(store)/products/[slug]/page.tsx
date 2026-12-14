@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/store/favorite-button";
 import { Price } from "@/components/store/price";
 import { DemoNote } from "@/components/demo-note";
+import { BrandMark } from "@/components/store/brand-mark";
 import { ProductGrid } from "@/components/store/product-grid";
 import { ProductView } from "@/components/store/product-view";
 import type { Locale } from "@/config/store";
@@ -11,6 +12,8 @@ import { pick } from "@/i18n";
 import { getLocale, getT } from "@/i18n/server";
 import { isFavorite } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
+import { hasLogo } from "@/lib/brand-logos";
+import { brandOf, getBrands } from "@/lib/brands";
 import { getCatalog, getProduct } from "@/lib/catalog";
 import { getMoney, getSettings } from "@/lib/settings";
 
@@ -35,6 +38,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const profile = await getProfile();
   const favorite = profile ? await isFavorite(profile.id, product.id) : false;
   const colors = [...product.product_colors].sort((a, b) => a.name.localeCompare(b.name));
+  const brand = brandOf(await getBrands(), product.category);
   const specs = (product.specs ?? []).filter((s) => s.label && s.value);
 
   // Related: same category first, then the newest others.
@@ -66,7 +70,14 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         extra={<FavoriteButton key={product.id} productId={product.id} slug={product.slug} userId={profile?.id ?? null} initial={favorite} />}
       >
         <div className="flex flex-col gap-3">
-          {product.category && <p className="eyebrow text-accent">{product.category}</p>}
+          {product.category &&
+            (brand && hasLogo(brand) ? (
+              <Link href={`/products?category=${encodeURIComponent(product.category)}`} aria-label={product.category} className="relative block h-7 w-28 text-ink transition-colors hover:text-accent">
+                <BrandMark brand={brand} sizes="112px" className="h-full w-full object-contain object-left" />
+              </Link>
+            ) : (
+              <p className="eyebrow text-accent">{product.category}</p>
+            ))}
           <h1 className="display text-5xl italic sm:text-6xl">{product.name}</h1>
           {price}
         </div>

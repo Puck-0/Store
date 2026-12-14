@@ -12,9 +12,9 @@ const FRESH_DAYS = 14;
 
 /**
  * `shop` = 2/3/4 columns (beside the filters); `wide` = 2/4 columns for home sections;
- * `scroll` = one swipeable row (snaps card by card, bleeds to the screen edge) for "you may also like".
+ * `duo` = always 2 columns (4 products make a 2x2 block); `scroll` = one swipeable row (snaps card by card, bleeds to the screen edge) for "you may also like".
  */
-export async function ProductGrid({ products, layout = "wide", priorityCount = 0 }: { products: CatalogProduct[]; layout?: "shop" | "wide" | "scroll"; priorityCount?: number }) {
+export async function ProductGrid({ products, layout = "wide", priorityCount = 0 }: { products: CatalogProduct[]; layout?: "shop" | "wide" | "scroll" | "duo"; priorityCount?: number }) {
   const t = await getT();
   const profile = await getProfile();
   const favorites = profile ? await getFavoriteIds(profile.id) : new Set<string>();
@@ -22,7 +22,9 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
   const scroll = layout === "scroll";
   const listClass = scroll
     ? "-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:gap-5 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10 [&::-webkit-scrollbar]:hidden"
-    : layout === "shop"
+    : layout === "duo"
+      ? "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6"
+      : layout === "shop"
       ? "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 2xl:grid-cols-4"
       : "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4";
 
@@ -33,6 +35,7 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
         const image = p.product_colors.flatMap((c) => c.images)[0];
         const hover = first?.images[1];
         const colors = p.product_colors.slice(0, 5);
+        const left = p.product_colors.flatMap((c) => c.variants).reduce((sum, v) => sum + Math.max(0, v.stock), 0);
         const fresh = p.created_at ? now - new Date(p.created_at).getTime() < FRESH_DAYS * 86_400_000 : false;
         return (
           <li key={p.id} className={`group relative ${scroll ? "w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-[23%]" : ""}`}>
@@ -62,6 +65,7 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
                 <span className="absolute start-2 top-2 flex flex-col items-start gap-1 font-heading text-[0.7rem] font-extrabold uppercase tracking-wider">
                   {p.discount_percent > 0 && <span className="tech bg-orange px-2 py-1 text-ink">-{p.discount_percent}%</span>}
                   {fresh && inStock(p) && <span className="bg-lime px-2 py-1 text-ink">{t.newBadge}</span>}
+                  {inStock(p) && left > 0 && left <= 3 && <span className="border border-ink bg-surface px-2 py-1 text-ink">{t.lastPieces(left)}</span>}
                   {!inStock(p) && <span className="bg-ink px-2 py-1 text-chalk">{t.soldOut}</span>}
                 </span>
               </span>

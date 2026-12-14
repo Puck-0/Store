@@ -1,7 +1,9 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { pick } from "@/i18n";
 import { getLocale, getT } from "@/i18n/server";
+import { brandInfo } from "@/lib/brand-info";
 import type { CatalogProduct, StoreEvent } from "@/lib/types";
 import { Price } from "../store/price";
 import { HeroRotator } from "./hero-rotator";
@@ -15,13 +17,15 @@ export async function Hero({ product, events = [] }: { product: CatalogProduct |
   const t = await getT();
   const locale = await getLocale();
   const image = product?.product_colors.flatMap((c) => c.images)[0] ?? null;
+  // The accent (last headline word, plate edge, slide dots) follows the shoe's brand; Electric Blue by default.
+  const accent = brandInfo(product?.category)?.accent ?? "var(--blue)";
   return (
-    <section className="on-frame texture-grid relative -mt-16 flex min-h-svh flex-col overflow-hidden bg-frame text-frame-fg lg:flex-row">
+    <section style={{ "--hero-accent": accent } as CSSProperties} className="on-frame texture-grid relative -mt-16 flex min-h-svh flex-col overflow-hidden bg-frame text-frame-fg lg:flex-row">
       <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center gap-6 px-4 pb-10 pt-28 sm:px-10 lg:max-w-[52%] lg:pb-0 lg:ps-[max(2.5rem,calc((100vw-90rem)/2+2.5rem))] lg:pt-20">
         <p className="eyebrow text-lime">{t.heroFeel}</p>
         <h1 className="display text-[clamp(3rem,13vw,9.5rem)] italic [html:lang(ar)_&]:text-[clamp(2.75rem,10.5vw,7.5rem)] [html:lang(ar)_&]:pb-0!">
           {t.heroKicker.split(" ").map((word, i, all) => (
-            <span key={i} className={`block ${i === all.length - 1 ? "text-blue" : ""}`}>
+            <span key={i} className={`block ${i === all.length - 1 ? "text-(--hero-accent)" : ""}`}>
               {word}
             </span>
           ))}
@@ -40,7 +44,7 @@ export async function Hero({ product, events = [] }: { product: CatalogProduct |
       {/* On large screens the plate starts below the header bar so the header icons stay on the dark background. */}
       <HeroStage className="relative min-h-[22rem] flex-1 lg:mt-16 lg:min-h-0">
         {/* Electric Blue edge: a copy of the plate shifted a little, seen along the diagonal side. */}
-        <div aria-hidden className="hero-plate absolute inset-0 -translate-x-3 bg-blue lg:-translate-x-5" />
+        <div aria-hidden className="hero-plate absolute inset-0 -translate-x-3 bg-(--hero-accent) lg:-translate-x-5" />
         <div className="hero-plate absolute inset-0 overflow-hidden bg-surface text-ink">
           <HeroRotator
             slides={[

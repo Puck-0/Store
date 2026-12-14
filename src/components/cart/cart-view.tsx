@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { applyCoupon, startCheckout } from "@/app/(store)/cart/actions";
 import { GoogleSignIn } from "@/components/google-sign-in";
+import { EmptyState } from "@/components/store/empty-state";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM, shippingFor } from "@/lib/cart";
 import { useMoney, useSettings } from "@/components/settings-provider";
@@ -72,12 +73,14 @@ export function CartView() {
   if (failed) return <p role="alert" className="text-danger">{t.loadFailed}</p>;
   if (!lines.length) {
     return (
-      <div className="flex flex-col items-start gap-5 py-10">
-        <p className="display text-4xl sm:text-6xl">{t.cartEmpty}</p>
+      <EmptyState title={t.cartEmpty} text={t.emptyCartSub} glyph="0">
         <Link href="/products" className="btn-primary">
           {t.shopNow}
         </Link>
-      </div>
+        <Link href="/products?sale=1" className="btn-light">
+          {t.onSale}
+        </Link>
+      </EmptyState>
     );
   }
 

@@ -2,10 +2,12 @@ import Link from "next/link";
 import { FilterPanel } from "@/components/store/filter-panel";
 import { FilterSheet } from "@/components/store/filter-sheet";
 import { ProductGrid } from "@/components/store/product-grid";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
+import { EmptyState } from "@/components/store/empty-state";
 import { BrandHeroLogo } from "@/components/store/brand-hero-logo";
 import { BrandPeekLink } from "@/components/store/brand-peek";
 import { hasLogo, logoData } from "@/lib/brand-logos";
+import { brandInfo } from "@/lib/brand-info";
 import { brandOf, getBrands } from "@/lib/brands";
 import { getCatalog } from "@/lib/catalog";
 import { type CatalogQuery, filterCatalog, listCategories, readQuery } from "@/lib/catalog-filter";
@@ -34,6 +36,7 @@ function href(query: CatalogQuery, patch: Partial<Record<keyof CatalogQuery | "n
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
   const t = await getT();
+  const locale = await getLocale();
   const settings = await getSettings();
   const params = await searchParams;
   const query = readQuery(params);
@@ -110,6 +113,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               </p>
             )}
           </div>
+          {brand && brandInfo(brand.name) && (
+            <p className="flex max-w-2xl flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="tech text-sm uppercase text-lime">
+                {t.brandSince(brandInfo(brand.name)!.year)} · {brandInfo(brand.name)!.country[locale]}
+              </span>
+              <span className="text-frame-muted">{brandInfo(brand.name)!.tagline[locale]}</span>
+            </p>
+          )}
           <ul className="-mx-4 -my-2 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
             {quick.map((q) => (
               <li key={q.label} className="shrink-0">
@@ -178,24 +189,22 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           ) : products.length === 0 ? (
             <p className="py-16 font-heading text-xl font-extrabold uppercase">{t.collectionSoon}</p>
           ) : found.length === 0 ? (
-            <div className="flex flex-col items-start gap-5 py-12">
-              <p className="display text-6xl">{t.noMatch}</p>
-              <p className="text-muted">{t.noResults}</p>
+            <EmptyState title={t.noMatch} text={`${t.noResults} ${t.emptySearchSub}`} glyph="?">
               {hints.length > 0 && (
-                <ul className="flex flex-col gap-2">
+                <ul className="flex w-full flex-col gap-2">
                   {hints.map((h) => (
                     <li key={h.label}>
-                      <Link href={h.remove} className="underline underline-offset-4 hover:text-accent">
+                      <Link href={h.remove} className="underline underline-offset-4 hover:text-lime">
                         {t.withoutFilter(h.label, h.count)}
                       </Link>
                     </li>
                   ))}
                 </ul>
               )}
-              <Link href="/products" className="btn-outline">
+              <Link href="/products" className="btn-light">
                 {t.clearAll}
               </Link>
-            </div>
+            </EmptyState>
           ) : (
             <>
               <ProductGrid products={shown} layout="shop" priorityCount={4} />

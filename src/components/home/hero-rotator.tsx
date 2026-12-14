@@ -43,7 +43,7 @@ export function HeroRotator({ slides }: { slides: { key: string; node: ReactNode
         <div className="absolute end-3 top-3 z-20 flex sm:end-6 sm:top-6">
           {slides.map((s, n) => (
             <button key={s.key} type="button" aria-label={`${n + 1} / ${count}`} aria-current={n === index} onClick={() => setIndex(n)} className="group grid size-7 place-items-center">
-              <span className="block h-1.5 w-1.5 rounded-full bg-ink/40 transition-all group-aria-[current=true]:w-6 group-aria-[current=true]:bg-blue" />
+              <span className="block h-1.5 w-1.5 rounded-full bg-ink/40 transition-all group-aria-[current=true]:w-6 group-aria-[current=true]:bg-(--hero-accent,var(--blue))" />
             </button>
           ))}
         </div>

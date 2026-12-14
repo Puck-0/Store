@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { type PointerEvent, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM } from "@/lib/cart";
@@ -44,6 +44,8 @@ export function ProductView({
   const zoom = useRef<HTMLDialogElement>(null);
   const sizeGroup = useRef<HTMLFieldSetElement>(null);
   const cart = useCart();
+  const swipeX = useRef<number | null>(null);
+  const swiped = useRef(false);
 
   const color = colors.find((c) => c.id === colorId);
   const image = color?.images[imageIndex] ?? color?.images[0];
@@ -54,6 +56,30 @@ export function ProductView({
   const soldOut = !colors.some((c) => c.variants.some((v) => v.stock > 0));
   const model = color?.model_url ?? null;
   const show3d = mode === "3d" && Boolean(model);
+
+  const photoCount = color?.images.length ?? 0;
+  const go = (delta: number) => {
+    if (photoCount < 2) return;
+    setMode("photos");
+    setImageIndex((i) => (i + delta + photoCount) % photoCount);
+  };
+  // Desktop: the photo magnifies under the mouse. Phones: swipe sideways to change photo.
+  const track = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const box = e.currentTarget.parentElement;
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    box.style.setProperty("--zo", `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
+  };
+  const swipeEnd = (e: PointerEvent<HTMLElement>) => {
+    if (swipeX.current === null) return;
+    const dx = e.clientX - swipeX.current;
+    swipeX.current = null;
+    if (e.pointerType === "touch" && Math.abs(dx) > 40) {
+      swiped.current = true;
+      go(dx < 0 ? 1 : -1);
+    }
+  };
 
   async function add() {
     if (!variant) {
@@ -75,13 +101,49 @@ export function ProductView({
   return (
     <div className="grid gap-8 pb-24 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12 md:pb-0">
       <div className="flex flex-col gap-3 md:flex-row-reverse md:items-start">
-        <div className="relative aspect-square w-full overflow-hidden bg-surface md:flex-1">
+        <div className="group/zoom relative aspect-square w-full overflow-hidden bg-surface md:flex-1">
           {show3d && model ? (
             <ModelViewer key={model} url={model} label={`${name} ${t.preview3d}`} />
           ) : image ? (
             <>
-              <Image src={image} alt={`${name} ${color?.name}`} fill preload sizes="(max-width: 768px) 100vw, 58vw" className="object-contain p-6 sm:p-10" />
-              <button type="button" aria-label={t.zoom} onClick={() => zoom.current?.showModal()} className="absolute inset-0 cursor-zoom-in" />
+              <Image src={image} alt={`${name} ${color?.name}`} fill preload sizes="(max-width: 768px) 100vw, 58vw" className="object-contain p-6 transition-transform duration-300 ease-out [transform-origin:var(--zo,50%_50%)] sm:p-10 md:group-hover/zoom:scale-[1.8]" />
+              <button
+                type="button"
+                aria-label={t.zoom}
+                onPointerMove={track}
+                onPointerDown={(e) => {
+                  swipeX.current = e.clientX;
+                  swiped.current = false;
+                }}
+                onPointerUp={swipeEnd}
+                onPointerCancel={() => (swipeX.current = null)}
+                onClick={() => {
+                  if (swiped.current) {
+                    swiped.current = false;
+                    return;
+                  }
+                  zoom.current?.showModal();
+                }}
+                className="absolute inset-0 cursor-zoom-in touch-pan-y"
+              />
+              {photoCount > 1 && (
+                <>
+                  <span className="tech pointer-events-none absolute bottom-3 start-3 bg-ink px-2 py-1 text-xs text-chalk">
+                    {imageIndex + 1} / {photoCount}
+                  </span>
+                  {[-1, 1].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      aria-label={d < 0 ? t.prevPhoto : t.nextPhoto}
+                      onClick={() => go(d)}
+                      className={`absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 place-items-center border border-ink bg-surface text-lg opacity-0 transition-opacity hover:bg-ink hover:text-chalk focus-visible:opacity-100 group-hover/zoom:opacity-100 md:grid ${d < 0 ? "start-3" : "end-3"}`}
+                    >
+                      <span aria-hidden className="rtl:rotate-180">{d < 0 ? "←" : "→"}</span>
+                    </button>
+                  ))}
+                </>
+              )}
             </>
           ) : (
             <span className="grid size-full place-items-center font-display text-[10rem] italic text-ink/10" aria-label={t.noPhoto}>
