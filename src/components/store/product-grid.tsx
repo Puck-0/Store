@@ -63,8 +63,22 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
                   />
                 )}
                 <span className="absolute start-2 top-2 flex flex-col items-start gap-1 font-heading text-[0.7rem] font-extrabold uppercase tracking-wider">
-                  {p.discount_percent > 0 && <span className="tech bg-orange px-2 py-1 text-ink">-{p.discount_percent}%</span>}
-                  {fresh && inStock(p) && <span className="bg-lime px-2 py-1 text-ink">{t.newBadge}</span>}
+                  {p.discount_percent > 0 && (
+                    <span className="badge-wrap">
+                      <span className="badge-sale flex items-start bg-orange py-1 ps-2.5 pe-4 font-display text-xl italic leading-none tracking-wide text-ink" dir="ltr">
+                        -{p.discount_percent}
+                        <span className="ms-0.5 text-[0.6em] leading-[1.5]">%</span>
+                      </span>
+                    </span>
+                  )}
+                  {fresh && inStock(p) && (
+                    <span className="badge-wrap">
+                      <span className="badge-new flex items-center gap-1.5 bg-ink py-1.5 ps-2.5 pe-4 font-heading text-[0.7rem] font-black italic tracking-[0.14em] text-lime">
+                        <span aria-hidden className="badge-dot size-1.5 rounded-full bg-lime" />
+                        {t.newBadge}
+                      </span>
+                    </span>
+                  )}
                   {inStock(p) && left > 0 && left <= 3 && <span className="border border-ink bg-surface px-2 py-1 text-ink">{t.lastPieces(left)}</span>}
                   {!inStock(p) && <span className="bg-ink px-2 py-1 text-chalk">{t.soldOut}</span>}
                 </span>

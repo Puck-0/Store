@@ -553,3 +553,41 @@ html:lang(ar) body {
 
 /* keep the keyboard-focus ring of a chip visible above the lifted card shadow */
 .peek-chip:focus-visible { outline-offset: 3px; }
+
+/* Product badges (-% and NEW): slanted cut tags with a hard shadow. The sale tag glints now and then, NEW has a live dot. */
+.badge-wrap {
+  filter: drop-shadow(2px 2px 0 var(--ink));
+}
+.badge-sale,
+.badge-new {
+  --cut: 10px;
+  position: relative;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+}
+.badge-sale::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.65) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: badge-glint 4.2s ease-in-out infinite;
+}
+.badge-dot {
+  animation: badge-ping 1.8s ease-out infinite;
+}
+@keyframes badge-glint {
+  0%,
+  60% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+@keyframes badge-ping {
+  0% { box-shadow: 0 0 0 0 rgb(197 217 75 / 0.8); }
+  100% { box-shadow: 0 0 0 6px rgb(197 217 75 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-sale::after,
+  .badge-dot {
+    animation: none;
+  }
+}
