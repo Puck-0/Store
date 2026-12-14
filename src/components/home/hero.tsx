@@ -13,10 +13,10 @@ import { HeroStage } from "./hero-stage";
  * Cinematic opening: macro close-up of the product that pulls back to the full shoe.
  * Built from the product's real photo (no invented 3D model); without a photo it is a typographic poster.
  */
-export async function Hero({ product, events = [] }: { product: CatalogProduct | null; events?: StoreEvent[] }) {
+export async function Hero({ products = [], events = [] }: { products?: CatalogProduct[]; events?: StoreEvent[] }) {
   const t = await getT();
   const locale = await getLocale();
-  const image = product?.product_colors.flatMap((c) => c.images)[0] ?? null;
+  const product = products[0] ?? null;
   // The accent (last headline word, plate edge, slide dots) follows the shoe's brand; Electric Blue by default.
   const accent = brandInfo(product?.category)?.accent ?? "var(--blue)";
   return (
@@ -48,33 +48,44 @@ export async function Hero({ product, events = [] }: { product: CatalogProduct |
         <div className="hero-plate absolute inset-0 overflow-hidden bg-surface text-ink">
           <HeroRotator
             slides={[
-              {
-                key: "product",
-                node: (
-                  <>
-                    {image ? (
-                      <Image src={image} alt={product?.name ?? ""} fill preload sizes="(max-width: 1024px) 100vw, 50vw" className="hero-macro object-cover object-[50%_62%] [transform-origin:30%_62%]" />
-                    ) : (
-                      <span aria-hidden className="grid size-full place-items-center font-display text-[min(40vw,22rem)] italic leading-none text-ink/10">
-                        AS
-                      </span>
-                    )}
-                    {product && (
-                      <Link
-                        href={`/products/${product.slug}`}
-                        className="absolute bottom-4 end-4 z-10 flex items-center gap-3 bg-frame px-4 py-3 text-frame-fg shadow-xl hover:bg-ink sm:bottom-8 sm:end-8"
-                      >
-                        <span className="flex flex-col">
-                          <span className="font-heading text-xs font-extrabold uppercase tracking-wider">{product.name}</span>
-                          <Price cents={product.price_cents} discount={product.discount_percent} />
+              // Every shoe in `products` is a slide; the first one is also the brand accent and gets the intro zoom.
+              ...(products.length ? products : [null]).map((p, i) => {
+                const image = p?.product_colors.flatMap((c) => c.images)[0] ?? null;
+                return {
+                  key: p ? `product-${p.id}` : "product",
+                  node: (
+                    <>
+                      {image ? (
+                        <Image
+                          src={image}
+                          alt={p?.name ?? ""}
+                          fill
+                          preload={i === 0}
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                          className={`${i === 0 ? "hero-macro " : ""}object-cover object-[50%_62%] [transform-origin:30%_62%]`}
+                        />
+                      ) : (
+                        <span aria-hidden className="grid size-full place-items-center font-display text-[min(40vw,22rem)] italic leading-none text-ink/10">
+                          AS
                         </span>
-                        <span aria-hidden className="text-lime">→</span>
-                      </Link>
-                    )}
-                  </>
-                ),
-              },
-              // Live events with a poster join the rotation after the shoe.
+                      )}
+                      {p && (
+                        <Link
+                          href={`/products/${p.slug}`}
+                          className="absolute bottom-4 end-4 z-10 flex items-center gap-3 bg-frame px-4 py-3 text-frame-fg shadow-xl hover:bg-ink sm:bottom-8 sm:end-8"
+                        >
+                          <span className="flex flex-col">
+                            <span className="font-heading text-xs font-extrabold uppercase tracking-wider">{p.name}</span>
+                            <Price cents={p.price_cents} discount={p.discount_percent} />
+                          </span>
+                          <span aria-hidden className="text-lime">→</span>
+                        </Link>
+                      )}
+                    </>
+                  ),
+                };
+              }),
+              // Live events with a poster join the rotation after the shoes.
               ...events
                 .filter((e) => e.image_url)
                 .map((e) => {

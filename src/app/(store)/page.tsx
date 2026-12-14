@@ -26,7 +26,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   // Featured: what the admin starred, else the newest products.
   const starred = products.filter((p) => p.is_featured);
   const featured = (starred.length ? starred : products).slice(0, 4);
-  const heroProduct = featured.find((p) => imagesOf(p).length) ?? products.find((p) => imagesOf(p).length) ?? null;
+  // Hero rotation: up to 4 shoes with photos, featured ones first.
+  const heroProducts = [...featured, ...products.filter((p) => !featured.includes(p))].filter((p) => imagesOf(p).length).slice(0, 4);
 
   // New arrivals: the newest in-stock pairs that are not already in the featured row.
   const featuredIds = new Set(featured.map((p) => p.id));
@@ -43,7 +44,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <main className="flex flex-col">
-      <Hero product={heroProduct} events={events} />
+      <Hero products={heroProducts} events={events} />
       <BrandStrip brands={brands} label={t.brands} />
 
       <section className="container-page flex flex-col gap-8 py-16 sm:py-24">
