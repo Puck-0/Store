@@ -167,3 +167,24 @@ main:has(.lotus-wrap)>.zl-top svg{
 .ab-in a{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 .9rem;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:2px;font-size:.82rem;color:#F0EEE9;transition:background .3s,border-color .3s}
 .ab-in a:hover,.ab-in a:focus-visible{background:color-mix(in srgb,var(--c) 16%,transparent);border-color:var(--c)}
 @keyframes abin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* Abilities as a strip, with a corner arrow for the full grid */
+.ab-wrap{margin-inline:calc(50% - 50vw);padding-block:14px;cursor:grab}
+.ab-set{display:flex;align-items:stretch;gap:.8rem;padding-inline-end:.8rem}
+.ab-s{width:128px;flex:none}
+.ab-s.sel,.ab-s.sel:hover{transform:scale(1.07);z-index:1;border-color:color-mix(in srgb,var(--c) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 15%,#1B1E24),color-mix(in srgb,var(--c) 4%,#111318))}
+.ab-s.sel .ab-ico{transform:scale(1.18);background:color-mix(in srgb,var(--c) 26%,#090A0C);border-color:var(--c)}
+.ab-s.sel .ab-name{color:#F0EEE9}
+.ab-panel{margin-top:1.2rem;animation:abin .45s cubic-bezier(.2,.7,.2,1) both}
+.ab-head{position:relative;display:flex;align-items:center;gap:1rem;padding:1.1rem 3.2rem 1.1rem 1.25rem}
+.ab-panel .ab-ico{width:56px;height:56px;background:color-mix(in srgb,var(--c) 26%,#090A0C);border-color:var(--c)}
+.ab-panel .ab-name{color:#F0EEE9}
+.ab-close{position:absolute;top:.8rem;inset-inline-end:.9rem;width:36px;height:36px;font-size:1.4rem;line-height:1;color:var(--c);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ab-more{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:0 1rem;border:1px solid #292D34;border-radius:2px;font-size:.82rem;color:#F0EEE9;transition:background .3s,border-color .3s}
+.ab-more:hover,.ab-more:focus-visible{border-color:#B9C3CF;background:rgba(185,195,207,.08)}
+.ab-more svg{color:#B9C3CF;transition:transform .4s cubic-bezier(.2,.7,.2,1)}.ab-more svg.rot{transform:rotate(90deg)}
+
+/* Ability chips on the projects page: one endless strip */
+.chip-wrap{margin-inline:calc(50% - 50vw);padding-block:4px}
+.chip-set{display:flex;gap:.6rem;padding-inline-end:.6rem}
+.chip-set .cap-chip{flex:none;white-space:nowrap}

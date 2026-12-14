@@ -306,3 +306,10 @@ capx_export:"زر واحد ينزّل بياناتك ملف Excel أو يطبع�
 capx_sync:"ادخل بحسابك من الهاتف ثم من الحاسوب فتجد عملك نفسه في الجهازين. ما تغيّره في أحدهما يظهر في الآخر.",
 capx_import:"بدل كتابة البيانات بيدك، ضع ملفا فيقرؤه التطبيق ويملأ كل شيء عنك. ساعات من النسخ تصير ثواني.",
 capx_undo:"حذفت شيئا بالخطأ؟ استرجعه. ويمكنك أيضا الاحتفاظ بنسخة احتياطية من بياناتك فلا تكلفك لمسة خاطئة عملك."});
+
+// Phone and computer: the ASport store is built for every screen, not only phones.
+Object.assign(X.en,{cap_devices:"Phone and computer",capd_devices:"Looks right and works well on every screen size.",capx_devices:"The same site adapts to the screen in your hand. On a phone it is built for thumbs, with big buttons and a menu that slides in. On a computer it uses the wide screen for larger photos and more to see at a glance. Nothing is cut off on either.",asport_store_devices:"Looks and works the same on phones and computers, with the layout adapting to each screen."});
+Object.assign(X.fr,{cap_devices:"Téléphone et ordinateur",capd_devices:"S’affiche bien et fonctionne bien sur tous les écrans.",capx_devices:"Le même site s’adapte à l’écran que vous tenez. Sur téléphone, il est pensé pour les pouces, avec de grands boutons et un menu qui glisse. Sur ordinateur, il profite du grand écran pour des photos plus grandes et plus d’éléments d’un coup d’œil. Rien n’est coupé dans les deux cas.",asport_store_devices:"S’affiche et fonctionne aussi bien sur téléphone que sur ordinateur, la mise en page s’adaptant à chaque écran."});
+Object.assign(X.ar,{cap_devices:"الهاتف والحاسوب",capd_devices:"يظهر بشكل سليم ويعمل جيدا على كل أحجام الشاشات.",capx_devices:"الموقع نفسه يتكيّف مع الشاشة التي بين يديك. على الهاتف يُبنى للإبهام بأزرار كبيرة وقائمة تنزلق، وعلى الحاسوب يستفيد من الشاشة العريضة بصور أكبر ومحتوى أكثر في النظرة الواحدة. ولا شيء يُقطع في الحالتين.",asport_store_devices:"يظهر ويعمل بالجودة نفسها على الهاتف والحاسوب، وتتكيّف الواجهة مع كل شاشة."});
+
+Object.assign(X.en,{abshow:"Show all",abless:"Show less"});Object.assign(X.fr,{abshow:"Tout afficher",abless:"Réduire"});Object.assign(X.ar,{abshow:"عرض الكل",abless:"عرض أقل"});

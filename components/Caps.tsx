@@ -4,11 +4,12 @@ import type {ReactNode,CSSProperties} from "react";
 // One rich colour per ability. Cards and chips light up in it on touch or hover; everything else stays in the site's titanium look.
 export const COL:Record<string,string>={
  login:"#3B82F6",pay:"#22C55E",cart:"#EC4899",coupons:"#F97316",search:"#EAB308",admin:"#8B5CF6",
- orders:"#14B8A6",lang:"#06B6D4",phone:"#84CC16",offline:"#F43F5E",read:"#D4A017",notes:"#FACC15",
+ orders:"#14B8A6",lang:"#06B6D4",phone:"#84CC16",devices:"#38BDF8",offline:"#F43F5E",read:"#D4A017",notes:"#FACC15",
  theme:"#6366F1",reports:"#D946EF",export:"#10B981",sync:"#0EA5E9",import:"#A855F7",undo:"#FB923C"};
 export const CAP_ORDER=Object.keys(COL);
 const I:Record<string,ReactNode>={
  login:<><circle cx="10" cy="8" r="3.4"/><path d="M3.5 20c0-3.8 3-6.2 6.5-6.2s6.5 2.4 6.5 6.2"/><path d="m15.8 5.6 1.9 1.9 3.6-3.8"/></>,
+ devices:<><rect x="3" y="5" width="14" height="10" rx="1.4"/><path d="M1.5 18.5h14"/><rect x="17.5" y="9" width="5" height="9.5" rx="1.2"/></>,
  pay:<><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18M7 15h4"/></>,
  cart:<><path d="M3 4h2.2l2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L19 8H6"/><circle cx="9.5" cy="19.3" r="1.3"/><circle cx="16.5" cy="19.3" r="1.3"/></>,
  coupons:<><path d="M3 8.5V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a2.5 2.5 0 0 0 0 5V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a2.5 2.5 0 0 0 0-5Z"/><path d="m14.8 8.2-5.6 5.6"/><circle cx="9.6" cy="8.8" r=".8"/><circle cx="14.4" cy="13.2" r=".8"/></>,
