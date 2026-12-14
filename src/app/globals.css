@@ -352,7 +352,7 @@ html:lang(ar) body {
 }
 .bhl-main {
   color: #fff;
-  filter: drop-shadow(0 14px 38px rgb(0 0 0 / 0.45));
+  filter: drop-shadow(0 10px 30px rgb(0 0 0 / 0.5)) drop-shadow(0 0 28px rgb(197 217 75 / 0.08));
   animation: bhl-wipe 1s cubic-bezier(0.7, 0, 0.2, 1) 0.1s both;
 }
 /* an uploaded picture: black or coloured artwork becomes white, its white backdrop disappears */
@@ -362,7 +362,7 @@ html:lang(ar) body {
 }
 .bhl-echo {
   color: var(--lime);
-  opacity: 0.85;
+  opacity: 0.6;
   transform: translate(0.9rem, 0.75rem);
   animation: bhl-echo 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) 0.35s both;
 }
@@ -377,7 +377,7 @@ html:lang(ar) body {
 }
 @keyframes bhl-echo {
   from { opacity: 0; transform: translate(-1rem, 0); }
-  to { opacity: 0.85; transform: translate(0.9rem, 0.75rem); }
+  to { opacity: 0.6; transform: translate(0.9rem, 0.75rem); }
 }
 @keyframes bhl-sheen {
   0% { transform: translateX(-130%) skewX(-18deg); }
@@ -395,7 +395,6 @@ html:lang(ar) body {
   user-select: none;
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.25s, background-color 0.2s, color 0.2s;
 }
-.peek-chip:hover,
 .peek-chip[data-peek="on"] {
   transform: translateY(-3px);
   border-color: var(--lime);
@@ -416,7 +415,7 @@ html:lang(ar) body {
 .bp-body {
   position: relative;
   display: flex;
-  height: 7.25rem;
+  height: 6.75rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -467,7 +466,7 @@ html:lang(ar) body {
 .bp-name {
   position: relative;
   font-family: var(--font-tech);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
   white-space: nowrap;
@@ -520,7 +519,7 @@ html:lang(ar) body {
 }
 @keyframes bp-name {
   from { opacity: 0; letter-spacing: 0.5em; }
-  to { opacity: 0.8; letter-spacing: 0.18em; }
+  to { opacity: 0.9; letter-spacing: 0.16em; }
 }
 @keyframes bp-shine {
   to { transform: translateX(420%) skewX(-18deg); }
@@ -551,3 +550,6 @@ html:lang(ar) body {
   .peek-chip { transition: none; }
 }
 .bp-body:has(.bp-word) .bp-name { display: none; }
+
+/* keep the keyboard-focus ring of a chip visible above the lifted card shadow */
+.peek-chip:focus-visible { outline-offset: 3px; }

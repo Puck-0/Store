@@ -23,6 +23,7 @@ function usePeek(brand: Brand) {
   const timer = useRef<number | undefined>(undefined);
   const wipe = useRef<number | undefined>(undefined);
   const touched = useRef(false);
+  const intent = useRef<number | undefined>(undefined);
 
   const open = useCallback(() => {
     const el = ref.current;
@@ -61,16 +62,21 @@ function usePeek(brand: Brand) {
     () => () => {
       window.clearTimeout(timer.current);
       window.clearTimeout(wipe.current);
+      window.clearTimeout(intent.current);
     },
     [],
   );
 
   const handlers = {
     onPointerEnter: (e: PointerEvent) => {
-      if (e.pointerType !== "touch") open();
+      if (e.pointerType === "touch") return;
+      window.clearTimeout(intent.current);
+      intent.current = window.setTimeout(open, 90); // hover intent: skip cards while the mouse is just passing
     },
     onPointerLeave: (e: PointerEvent) => {
-      if (e.pointerType !== "touch") close();
+      if (e.pointerType === "touch") return;
+      window.clearTimeout(intent.current);
+      close();
     },
     onPointerDown: (e: PointerEvent) => {
       touched.current = e.pointerType === "touch";
