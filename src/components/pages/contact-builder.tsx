@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ContactCopy } from "@/i18n/page-copy";
+import { ChatIcon, MailIcon, SiteIcon } from "@/components/contact-icons";
 
 type Props = { copy: ContactCopy["b"]; email: string; whatsapp: string; whatsappDisplay: string; portfolio: string; name: string; bars: number[] };
 
@@ -23,9 +24,9 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
   const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
   return (
-    <div className="relative lg:-rotate-1">
+    <div className="relative mt-10 sm:mt-14 lg:-rotate-1">
       {/* Stamp */}
-      <span aria-hidden className="display absolute -top-5 end-3 z-10 rotate-6 border-4 border-orange bg-surface px-3 py-1 text-xl text-orange sm:end-8 sm:text-3xl">
+      <span aria-hidden className="display absolute bottom-full end-3 z-10 mb-1 rotate-3 border-4 border-orange bg-surface px-3 py-1 text-xl text-orange sm:end-8 sm:text-3xl">
         {copy.stamp}
       </span>
 
@@ -43,10 +44,19 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
           <div className="flex flex-col gap-2 p-5 sm:p-8">
             <span className={label}>{copy.to}</span>
             <p className="font-heading text-xl font-extrabold">{toName}</p>
-            <ul className="flex flex-col text-sm font-semibold">
-              <li><a href={`mailto:${email}`} dir="ltr" className="inline-block py-1 underline decoration-2 underline-offset-4 hover:bg-lime">{email}</a></li>
-              <li><a href={`https://wa.me/${whatsapp}`} {...ext} dir="ltr" className="inline-block py-1 underline decoration-2 underline-offset-4 hover:bg-lime">WhatsApp {whatsappDisplay}</a></li>
-              <li><a href={portfolio} {...ext} dir="ltr" className="inline-block py-1 underline decoration-2 underline-offset-4 hover:bg-lime">{portfolio.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗</a></li>
+            <ul className="mt-1 flex flex-col gap-2 text-sm font-semibold">
+              {[
+                { href: `mailto:${email}`, text: email, icon: <MailIcon />, ext: false },
+                { href: `https://wa.me/${whatsapp}`, text: `WhatsApp ${whatsappDisplay}`, icon: <ChatIcon />, ext: true },
+                { href: portfolio, text: `${portfolio.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗`, icon: <SiteIcon />, ext: true },
+              ].map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} {...(l.ext ? ext : {})} dir="ltr" className="group flex items-center gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center border-2 border-ink bg-ink text-lime transition-colors group-hover:bg-lime group-hover:text-ink">{l.icon}</span>
+                    <span className="min-w-0 break-all border-b-2 border-ink/25 py-0.5 transition-colors group-hover:border-ink">{l.text}</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
