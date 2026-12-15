@@ -15,7 +15,7 @@ import { getProfile } from "@/lib/auth";
 import { hasLogo } from "@/lib/brand-logos";
 import { brandOf, getBrands } from "@/lib/brands";
 import { getCatalog, getProduct } from "@/lib/catalog";
-import { getMoney, getSettings } from "@/lib/settings";
+import { getDisplayMoney, getSettings } from "@/lib/settings";
 
 const describe = (p: { description_en: string; description_fr: string | null; description_ar: string | null }, locale: Locale) =>
   pick(locale, { en: p.description_en, fr: p.description_fr, ar: p.description_ar });
@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const t = await getT();
   const locale = await getLocale();
   const settings = await getSettings();
-  const money = await getMoney();
+  const money = await getDisplayMoney();
   const profile = await getProfile();
   const favorite = profile ? await isFavorite(profile.id, product.id) : false;
   const colors = [...product.product_colors].sort((a, b) => a.name.localeCompare(b.name));

@@ -157,3 +157,10 @@ Next.js (App Router) + TypeScript + Tailwind + Supabase (قاعدة البيان
 ## ملاحظة (2026-12-15): صفحة دليل المقاسات
 - أُعيد تصميم `/size-guide` بمكونات خاصة في `src/components/size-guide/`: رسم توضيحي في الترويسة، أربع خطوات قياس برسوم SVG بألوان المتجر (`illustrations.tsx`)، أداة تحديد المقاس مع الجدول (`size-chart.tsx`، تُظهر الصف المناسب)، نصائح، ودعوة للتسوق. النصوص بالثلاث لغات في `sizeGuideCopy` داخل `src/i18n/info-pages.ts`.
 - الجدول صار يضم الإنش والمقاسين الأمريكي والبريطاني (تقريبيان، للرجال). لم تُفحص على جهاز فعلي.
+
+## عرض الأسعار بعملة بلد الزائر (display-only)
+- الزائر يرى الأسعار بعملة بلده تقريبياً (≈) حسب ترويسة `x-vercel-ip-country` التي يضيفها Vercel، أو حسب اختياره اليدوي من قائمة «العملة» في التذييل (كوكي `display-currency`).
+- الدفع والطلبات وStripe تبقى دائماً بعملة المتجر (`settings.currency`)؛ لا تغيير في `orders.currency`. تظهر ملاحظة بذلك في السلة.
+- الملفات: `src/lib/display-currency.ts` (جدول بلد→عملة)، `src/lib/rates.ts` (أسعار الصرف من open.er-api.com بتحديث كل 12 ساعة، وإن فشل الجلب تُعرض عملة المتجر)، `src/lib/display.ts`، `src/lib/display-actions.ts`، `src/components/currency-switcher.tsx`، و`formatMoney` في `src/lib/money.ts`.
+- `getMoney()` = عملة المتجر الحقيقية (الإدارة والطلبات). `getDisplayMoney()` / `useMoney()` = ما يراه الزائر.
+- محلياً لا توجد ترويسة البلد، فاختبر بالقائمة اليدوية في التذييل.

@@ -5,6 +5,7 @@ import { getLocale } from "@/i18n/server";
 import { SettingsProvider } from "@/components/settings-provider";
 import { store } from "@/config/store";
 import { getProfile } from "@/lib/auth";
+import { getDisplay } from "@/lib/display";
 import { getSettings } from "@/lib/settings";
 import "./globals.css";
 
@@ -24,6 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const userId = (await getProfile())?.id ?? null;
   const locale = await getLocale();
   const settings = await getSettings();
+  const { display } = await getDisplay(settings.currency);
 
   return (
     <html lang={locale} dir="ltr" suppressHydrationWarning>
@@ -33,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <LocaleProvider value={locale}>
-          <SettingsProvider value={settings}>
+          <SettingsProvider value={{ ...settings, display }}>
             <CartProvider key={userId ?? "guest"} userId={userId}>
               {children}
             </CartProvider>

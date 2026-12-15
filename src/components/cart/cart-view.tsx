@@ -265,6 +265,7 @@ export function CartView() {
             <GoogleSignIn next="/cart" className="btn-primary w-full" />
           </div>
         )}
+        {settings.display && <p className="text-xs text-muted">{t.convertedNote(settings.display.currency, settings.currency)}</p>}
         <p className="text-xs text-muted">{t.securePay}</p>
       </aside>
 

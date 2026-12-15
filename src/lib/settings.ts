@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { formatCurrency } from "./money";
+import { getDisplay } from "./display";
+import { formatCurrency, formatMoney } from "./money";
 import { defaultSettings, type Settings } from "./settings-shared";
 
 /** The store settings, once per request. Falls back to src/config/store.ts if the table is missing or empty. */
@@ -19,7 +20,14 @@ export const getSettings = cache(async (): Promise<Settings> => {
   };
 });
 
-/** A price formatter in the store's currency, for Server Components. */
+/** Prices as the visitor should see them (converted to their currency when one applies), for storefront Server Components. */
+export async function getDisplayMoney() {
+  const settings = await getSettings();
+  const { display } = await getDisplay(settings.currency);
+  return (cents: number) => formatMoney(cents, { ...settings, display });
+}
+
+/** A price formatter in the store's real currency (orders, admin), for Server Components. */
 export async function getMoney() {
   const settings = await getSettings();
   return (cents: number) => formatCurrency(cents, settings);

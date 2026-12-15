@@ -2,7 +2,7 @@ import Link from "next/link";
 import { store } from "@/config/store";
 import { getT } from "@/i18n/server";
 import { getProfile } from "@/lib/auth";
-import { getMoney, getSettings } from "@/lib/settings";
+import { getDisplayMoney, getSettings } from "@/lib/settings";
 import { AccountMenu } from "./account-menu";
 import { CartLink } from "./cart/cart-link";
 import { HeaderShell } from "./header-shell";
@@ -17,7 +17,7 @@ export async function Header() {
   const profile = await getProfile();
   const t = await getT();
   const settings = await getSettings();
-  const money = await getMoney();
+  const money = await getDisplayMoney();
 
   const primary = [
     { href: "/products", label: t.shop },

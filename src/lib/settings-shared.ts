@@ -1,4 +1,5 @@
 import { store } from "@/config/store";
+import type { DisplayMoney } from "./money";
 
 /** Values the admin can change in Settings. The defaults come from src/config/store.ts. */
 export type Settings = {
@@ -9,6 +10,8 @@ export type Settings = {
   freeShippingFromCents: number;
   shippingCountries: string[];
   sizes: string[];
+  /** Set by the root layout for the current visitor; absent in the database settings. */
+  display?: DisplayMoney | null;
 };
 
 export const defaultSettings: Settings = {
