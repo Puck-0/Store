@@ -1,22 +1,27 @@
 import Link from "next/link";
 import { SignInPanel } from "@/components/sign-in-panel";
-import { BrandHeroLogo } from "@/components/store/brand-hero-logo";
 import { EmptyState } from "@/components/store/empty-state";
+import { FavoritesStats } from "@/components/store/favorites-stats";
 import { ProductGrid } from "@/components/store/product-grid";
 import { getT } from "@/i18n/server";
 import { getFavorites } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog";
-import { CHIP_ICONS } from "@/lib/chip-icons";
+import { finalPrice } from "@/lib/pricing";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Favorites: the same dark header as the shop (big heart mark, count), then the saved pairs, then a row of ideas. */
+/**
+ * Favorites has its own look inside the shop's language: an electric-blue header with the title and a giant outlined counter,
+ * a slanted lime tape drifting across it, the totals of the saved pairs on a white strip, then the grid and a row of ideas.
+ */
 export default async function FavoritesPage() {
   const t = await getT();
   const profile = await getProfile();
   const favorites = profile ? await getFavorites(profile.id) : [];
-  const onSale = favorites.filter((p) => p.discount_percent > 0).length;
+
+  const totalCents = favorites.reduce((sum, p) => sum + finalPrice(p.price_cents, p.discount_percent), 0);
+  const savedCents = favorites.reduce((sum, p) => sum + (p.price_cents - finalPrice(p.price_cents, p.discount_percent)), 0);
 
   // "You may also like": newest pairs that are not saved yet (featured first).
   const ideas = profile
@@ -27,37 +32,54 @@ export default async function FavoritesPage() {
       })
     : [];
 
+  const phrases = [t.favorites, t.saved];
+  const half = Array.from({ length: 8 }, (_, i) => phrases[i % phrases.length]);
+  const tape = (hidden: boolean) =>
+    half.map((p, i) => (
+      <li key={`${p}-${i}`} aria-hidden={hidden || undefined} className="flex shrink-0 items-center gap-6 pe-6">
+        <span className="display text-2xl italic sm:text-4xl">{p}</span>
+        <span aria-hidden className="text-xl sm:text-3xl">♥</span>
+      </li>
+    ));
+
   return (
-    <main>
-      <div className="on-frame texture-grid relative overflow-hidden bg-frame text-frame-fg">
-        <div className="container-page flex flex-col gap-6 pb-8 pt-10 sm:pt-14">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 gap-y-5 md:gap-y-6">
-            <BrandHeroLogo brand={{ name: "heart" }} svg={CHIP_ICONS.heart} idKey="chip-heart" className="pointer-events-none col-span-2 col-start-1 row-start-1 me-4 justify-self-end md:col-span-1 md:col-start-2 md:me-0" />
-            <h1 className="display relative z-10 col-start-1 row-start-2 min-w-0 text-[clamp(3.5rem,12vw,9rem)] italic md:row-span-2 md:row-start-1 md:self-center">{t.favorites}</h1>
-            {profile && (
-              <p className="tech col-start-2 row-start-2 justify-self-end pb-2 text-lg text-lime sm:pb-0 sm:text-2xl" aria-live="polite">
-                {pad(favorites.length)} <span className="sr-only">{t.itemsN(favorites.length)}</span>
-              </p>
-            )}
-          </div>
+    <main className="overflow-x-clip">
+      <div className="relative isolate bg-blue text-white">
+        {/* giant outlined counter: the page's own picture */}
+        <span
+          aria-hidden
+          className="display pointer-events-none absolute -end-2 -top-6 -z-10 select-none text-[13rem] italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.3)] sm:-top-10 sm:text-[24rem]"
+        >
+          {profile ? pad(favorites.length) : "♡"}
+        </span>
+        <div className="container-page flex flex-col gap-3 pb-20 pt-10 sm:pb-28 sm:pt-16">
+          <p className="eyebrow text-lime">{t.saved}</p>
+          <h1 className="display text-[clamp(3.25rem,12vw,9rem)] italic">{t.favorites}</h1>
           {profile && favorites.length > 0 && (
-            <ul className="flex flex-wrap gap-2 font-heading text-xs font-extrabold uppercase tracking-wider">
-              <li className="rounded-full border border-white/25 px-3 py-1.5">
-                <span className="tech text-lime">{pad(favorites.length)}</span> {t.saved}
-              </li>
-              {onSale > 0 && (
-                <li>
-                  <Link href="/products?sale=1" className="inline-block rounded-full bg-orange px-3 py-1.5 text-ink hover:bg-white">
-                    <span className="tech">{pad(onSale)}</span> {t.onSale}
-                  </Link>
-                </li>
-              )}
-            </ul>
+            <Link href="/products?sale=1" className="mt-2 w-fit font-heading text-xs font-extrabold uppercase tracking-[0.16em] underline underline-offset-4 hover:text-lime">
+              {t.onSale} →
+            </Link>
           )}
+        </div>
+
+        {/* lime tape across the bottom edge of the header */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 z-10 translate-y-1/2 -rotate-[2deg] overflow-hidden bg-lime py-2 text-ink shadow-[0_6px_0_0_var(--ink)] sm:py-3">
+          <div className="brand-marquee">
+            <ul className="brand-track" style={{ animationDuration: "40s" }}>
+              {tape(false)}
+              {tape(true)}
+            </ul>
+          </div>
         </div>
       </div>
 
-      <div className="container-page flex flex-col gap-14 py-8 sm:gap-20 sm:py-12">
+      {profile && favorites.length > 0 && (
+        <div className="bg-surface pt-10 sm:pt-12">
+          <FavoritesStats count={favorites.length} totalCents={totalCents} savedCents={savedCents} labels={{ saved: t.saved, total: t.total, discount: t.discount }} />
+        </div>
+      )}
+
+      <div className="container-page flex flex-col gap-14 pb-10 pt-14 sm:gap-20 sm:pb-14 sm:pt-20">
         {!profile ? (
           <SignInPanel next="/favorites" as="h2" title={t.signInToSave} />
         ) : favorites.length ? (
