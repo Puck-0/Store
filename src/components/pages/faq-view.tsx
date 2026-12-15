@@ -23,10 +23,10 @@ export function FaqView({ copy, title }: { copy: FaqCopy; title: string }) {
     <>
       {/* The search box is the hero */}
       <div className="bg-lime text-ink">
-        <div className="container-page flex flex-col gap-6 py-12 sm:py-16">
+        <div className="container-page flex min-w-0 flex-col gap-6 py-12 sm:py-16">
           <p className="font-heading text-sm font-extrabold">{copy.eyebrow}</p>
-          <h1 className="display text-[clamp(2.75rem,8vw,6.5rem)] italic">{title}</h1>
-          <label className="relative block max-w-3xl">
+          <h1 className="display break-words text-[clamp(2.5rem,8vw,6.5rem)] italic">{title}</h1>
+          <label className="relative block w-full max-w-3xl">
             <span className="sr-only">{copy.search}</span>
             <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute start-5 top-1/2 size-6 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <circle cx="11" cy="11" r="7" />
@@ -37,8 +37,8 @@ export function FaqView({ copy, title }: { copy: FaqCopy; title: string }) {
         </div>
       </div>
 
-      <div className="container-page grid gap-8 py-10 sm:py-14 lg:grid-cols-[15rem_1fr] lg:gap-14">
-        <nav aria-label={copy.eyebrow} className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-8 py-10 sm:py-14 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
+        <nav aria-label={copy.eyebrow} className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
           <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0">
             {tabs.map((t) => (
               <li key={t.id} className="shrink-0">
