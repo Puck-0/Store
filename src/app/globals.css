@@ -773,3 +773,66 @@ html:has(dialog[open]) body {
 .pick-on { animation: pick-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .pick-check { animation: pick-tick 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .pick-icon { animation: pick-wiggle 0.5s ease-out both; }
+
+/* Shipping & returns page ------------------------------------------------ */
+@keyframes route-march { to { stroke-dashoffset: -28; } }
+@keyframes node-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 80%, transparent); }
+  100% { box-shadow: 0 0 0 1.1rem transparent; }
+}
+@keyframes tick-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ruler-sweep { from { inset-inline-start: 0; } to { inset-inline-start: 100%; } }
+.route-dash { animation: route-march 1.4s linear infinite; }
+
+/* Timeline: line segments draw in, nodes pop, text fades up, one after the other (--i is the step index). Only when JS runs. */
+.js .flow .flow-seg {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.45s ease-out calc(var(--i) * 0.4s + 0.2s);
+}
+@media (min-width: 48rem) {
+  .js .flow .flow-seg { transform: scaleX(0); transform-origin: left; }
+  [dir="rtl"] .js .flow .flow-seg, .js [dir="rtl"] .flow .flow-seg { transform-origin: right; }
+}
+.js .flow .flow-node {
+  transform: scale(0);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 0.4s);
+}
+.js .flow .flow-txt {
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 0.4s ease-out calc(var(--i) * 0.4s + 0.15s), translate 0.4s ease-out calc(var(--i) * 0.4s + 0.15s);
+}
+.js .flow[data-in] .flow-seg { transform: none; }
+.js .flow[data-in] .flow-node { transform: none; }
+.js .flow[data-in] .flow-txt { opacity: 1; translate: 0 0; }
+.js .flow[data-in] .flow-last { animation: node-pulse 1.6s ease-out 1.8s 2; }
+
+/* Items that pop in one by one (country chips, lists, steps). */
+.js .pop-in > * {
+  opacity: 0;
+  scale: 0.9;
+  translate: 0 8px;
+  transition: opacity 0.35s ease-out calc(var(--i, 0) * 60ms), scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 60ms), translate 0.35s ease-out calc(var(--i, 0) * 60ms);
+}
+.js .pop-in[data-in] > * { opacity: 1; scale: 1; translate: 0 0; }
+
+/* 30-day ruler: ticks rise in sequence, a marker sweeps across. */
+.js .ruler .tick { transform: scaleY(0); transform-origin: bottom; }
+.js .ruler[data-in] .tick { animation: tick-rise 0.3s ease-out both; animation-delay: calc(var(--i) * 35ms); }
+.js .ruler .sweep { opacity: 0; }
+.js .ruler[data-in] .sweep { opacity: 1; animation: ruler-sweep 1.2s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+
+/* Slider on the shipping calculator: sits invisibly over the bar, big square thumb. */
+.ship-range { appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
+.ship-range::-webkit-slider-runnable-track { background: transparent; height: 1rem; }
+.ship-range::-moz-range-track { background: transparent; height: 1rem; }
+.ship-range::-webkit-slider-thumb {
+  appearance: none; width: 1.75rem; height: 1.75rem; margin-top: -0.375rem;
+  background: var(--lime); border: 2px solid var(--ink); box-shadow: 0.2rem 0.2rem 0 var(--ink);
+}
+.ship-range::-moz-range-thumb {
+  width: 1.5rem; height: 1.5rem; border-radius: 0;
+  background: var(--lime); border: 2px solid var(--ink); box-shadow: 0.2rem 0.2rem 0 var(--ink);
+}
+.ship-range:focus-visible { outline: 2px solid var(--blue); outline-offset: 6px; }

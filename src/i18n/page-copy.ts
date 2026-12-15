@@ -18,6 +18,7 @@ export type ShipCopy = {
   retTitle: string; window: string; windowText: string; day0: string; day30: string;
   steps: { h: string; p: string }[]; okTitle: string; ok: string[]; noTitle: string; no: string[];
   ctaSize: string; ctaContact: string;
+  calc: { title: string; label: string; ship: string; left: string; done: string };
 };
 
 export const contactCopy: Record<Locale, ContactCopy> = {
@@ -119,6 +120,7 @@ export const shipCopy: Record<Locale, ShipCopy> = {
     steps: [{ h: "Write to us", p: "Send your order number and we reply with the return instructions." }, { h: "Pack the pair", p: "Put it back in its original box." }, { h: "Get refunded", p: "The money returns to the original payment method." }],
     okTitle: "We accept", ok: ["Unworn pairs", "In the original box", "Within 30 days of delivery"], noTitle: "We can't accept", no: ["Worn pairs", "Pairs without their box", "Requests after 30 days"],
     ctaSize: "Not sure of your size?", ctaContact: "Ask a question",
+    calc: { title: "Try it: what will I pay?", label: "Your order total", ship: "Shipping", left: "Add {amount} more and shipping is free.", done: "Free shipping unlocked." },
   },
   fr: {
     eyebrow: "Livraison et retours", shipTitle: "Livraison",
@@ -128,6 +130,7 @@ export const shipCopy: Record<Locale, ShipCopy> = {
     steps: [{ h: "Écrivez-nous", p: "Envoyez votre numéro de commande, nous répondons avec les instructions de retour." }, { h: "Emballez la paire", p: "Remettez-la dans sa boîte d'origine." }, { h: "Soyez remboursé", p: "L'argent revient sur le moyen de paiement d'origine." }],
     okTitle: "Nous acceptons", ok: ["Les paires non portées", "Dans leur boîte d'origine", "Sous 30 jours après la livraison"], noTitle: "Nous refusons", no: ["Les paires portées", "Les paires sans leur boîte", "Les demandes après 30 jours"],
     ctaSize: "Un doute sur votre taille ?", ctaContact: "Poser une question",
+    calc: { title: "Essayez : combien vais-je payer ?", label: "Total de votre commande", ship: "Livraison", left: "Ajoutez {amount} et la livraison est gratuite.", done: "Livraison gratuite débloquée." },
   },
   ar: {
     eyebrow: "الشحن والإرجاع", shipTitle: "الشحن",
@@ -137,5 +140,6 @@ export const shipCopy: Record<Locale, ShipCopy> = {
     steps: [{ h: "راسلنا", p: "أرسل رقم طلبك وسنرد عليك بتعليمات الإرجاع." }, { h: "جهّز الحذاء", p: "أعده إلى علبته الأصلية." }, { h: "استرد أموالك", p: "يعود المبلغ إلى وسيلة الدفع الأصلية." }],
     okTitle: "نقبل", ok: ["أحذية غير مستعملة", "في علبتها الأصلية", "خلال 30 يوماً من التسليم"], noTitle: "لا نقبل", no: ["أحذية مستعملة", "أحذية بلا علبتها", "طلبات بعد 30 يوماً"],
     ctaSize: "غير متأكد من مقاسك؟", ctaContact: "اطرح سؤالاً",
+    calc: { title: "جرّب: كم سأدفع؟", label: "إجمالي طلبك", ship: "الشحن", left: "أضف {amount} فقط ليصبح الشحن مجانياً.", done: "تم فتح الشحن المجاني." },
   },
 };
