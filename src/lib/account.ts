@@ -1,4 +1,5 @@
 // The signed-in user's own data. Explicit user filters: RLS lets admins see more.
+import { sortColors } from "./catalog";
 import { createClient } from "./supabase/server";
 import type { CatalogProduct, Order } from "./types";
 
@@ -21,9 +22,11 @@ export async function getFavorites(userId: string) {
     .from("favorites")
     .select("products(*, product_colors(*, variants(id, size, stock)))")
     .eq("user_id", userId);
-  return ((data ?? []) as unknown as { products: CatalogProduct }[])
-    .map((row) => row.products)
-    .filter((p) => p?.is_published);
+  return sortColors(
+    ((data ?? []) as unknown as { products: CatalogProduct }[])
+      .map((row) => row.products)
+      .filter((p) => p?.is_published),
+  );
 }
 
 export async function getOrders(userId: string) {

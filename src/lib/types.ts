@@ -6,6 +6,8 @@ export type ProductColor = {
   hex: string;
   images: string[];
   model_url?: string | null;
+  /** Display order of a product's colours (phase12.sql). Missing until that SQL is run: then the database order is kept. */
+  position?: number;
   variants: Variant[];
 };
 
