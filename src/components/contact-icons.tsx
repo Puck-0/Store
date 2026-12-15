@@ -70,3 +70,44 @@ export function RedoIcon({ size }: P) {
     </svg>
   );
 }
+
+/** Globe: several languages. */
+export function GlobeIcon({ size }: P) {
+  return (
+    <svg {...svg(size)}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
+    </svg>
+  );
+}
+
+/** Card: online payments. */
+export function CardIcon({ size }: P) {
+  return (
+    <svg {...svg(size)}>
+      <rect x="2.5" y="5" width="19" height="14" rx="1" />
+      <path d="M2.5 10h19M6 15h4" />
+    </svg>
+  );
+}
+
+/** Sliders: admin panel. */
+export function PanelIcon({ size }: P) {
+  return (
+    <svg {...svg(size)}>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h16" />
+      <circle cx="15" cy="7" r="2" fill="currentColor" />
+      <circle cx="9" cy="17" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Phone: mobile-first design. */
+export function PhoneIcon({ size }: P) {
+  return (
+    <svg {...svg(size)}>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="1.5" />
+      <path d="M11 18.5h2" />
+    </svg>
+  );
+}

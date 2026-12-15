@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ContactCopy } from "@/i18n/page-copy";
-import { BriefcaseIcon, ChatIcon, MailIcon, RedoIcon, SiteIcon, StoreIcon } from "@/components/contact-icons";
+import { BriefcaseIcon, CardIcon, ChatIcon, GlobeIcon, MailIcon, PanelIcon, PhoneIcon, RedoIcon, SiteIcon, StoreIcon } from "@/components/contact-icons";
 
 type Props = { copy: ContactCopy["b"]; email: string; whatsapp: string; whatsappDisplay: string; portfolio: string; name: string; bars: number[] };
 
@@ -48,43 +48,36 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
           </div>
         </div>
 
-        <div className="grid gap-5 border-t-2 border-ink p-5 sm:grid-cols-3 sm:gap-6 sm:p-8">
+        <div className="grid gap-4 border-t-2 border-ink p-5 sm:grid-cols-3 sm:p-6">
           {[
-            { href: `mailto:${email}`, label: "Email", text: email, icon: <MailIcon size={30} />, ext: false, tone: "bg-blue text-white" },
-            { href: `https://wa.me/${whatsapp}`, label: "WhatsApp", text: whatsappDisplay, icon: <ChatIcon size={30} />, ext: true, tone: "bg-lime text-ink" },
-            { href: portfolio, label: "Portfolio", text: portfolio.replace(/^https?:\/\//, "").replace(/\/$/, ""), icon: <SiteIcon size={30} />, ext: true, tone: "bg-orange text-ink" },
+            { href: `mailto:${email}`, label: "Email", text: email, icon: <MailIcon size={22} />, ext: false, tone: "bg-blue text-white" },
+            { href: `https://wa.me/${whatsapp}`, label: "WhatsApp", text: whatsappDisplay, icon: <ChatIcon size={22} />, ext: true, tone: "bg-lime text-ink" },
+            { href: portfolio, label: "Portfolio", text: portfolio.replace(/^https?:\/\//, "").replace(/\/$/, ""), icon: <SiteIcon size={22} />, ext: true, tone: "bg-orange text-ink" },
           ].map((l) => (
-            <a key={l.label} href={l.href} {...(l.ext ? ext : {})} dir="ltr" className={`group relative isolate flex min-h-44 flex-col justify-between gap-6 overflow-hidden border-2 border-ink p-4 shadow-[0.4rem_0.4rem_0_0_var(--ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[0.7rem_0.7rem_0_0_var(--ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${l.tone}`}>
-              <span aria-hidden className="pointer-events-none absolute -end-8 top-[5.4rem] -z-10 flex flex-col items-end gap-1.5 opacity-25">
-                <span className="h-1.5 w-28 -skew-x-12 bg-ink" />
-                <span className="h-1.5 w-20 -skew-x-12 bg-ink" />
-                <span className="h-1.5 w-12 -skew-x-12 bg-ink" />
-              </span>
-              <span className="flex items-start justify-between">
-                <span className="grid size-14 place-items-center bg-ink text-lime transition-colors group-hover:bg-white group-hover:text-ink">{l.icon}</span>
-                <span aria-hidden className="font-heading text-3xl font-extrabold leading-none transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">↗</span>
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="font-heading text-xs font-extrabold uppercase tracking-widest opacity-80">{l.label}</span>
-                <span className="font-heading text-[0.95rem] font-extrabold leading-tight [overflow-wrap:anywhere]">{l.text.split(/(?=@)/).map((t, i) => <span key={i} className="inline-block">{t}</span>)}</span>
+            <a key={l.label} href={l.href} {...(l.ext ? ext : {})} dir="ltr" className={`group flex min-h-16 items-center gap-2.5 border-2 border-ink p-2.5 shadow-[0.25rem_0.25rem_0_0_var(--ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[0.4rem_0.4rem_0_0_var(--ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${l.tone}`}>
+              <span className="grid size-10 shrink-0 place-items-center bg-ink text-lime transition-colors group-hover:bg-white group-hover:text-ink">{l.icon}</span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="font-heading text-[0.65rem] font-extrabold uppercase tracking-widest opacity-80">{l.label}</span>
+                <span className={`font-heading text-[0.78rem] font-extrabold leading-tight${l.text.includes("@") ? "" : " whitespace-nowrap"}`}>{l.text.split(/(?=@)/).map((t, i) => <span key={i} className="inline-block">{t}</span>)}</span>
               </span>
             </a>
           ))}
         </div>
 
+
         <fieldset className="flex flex-col gap-3 border-t-2 border-ink p-5 sm:p-8">
           <legend className={`${label} mb-3`}>{copy.service}: {copy.kindsLabel}</legend>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             {copy.kinds.map((k) => {
               const on = kind === k.id;
               const Icon = k.id === "store" ? StoreIcon : k.id === "site" ? BriefcaseIcon : RedoIcon;
               return (
-                <button key={k.id} type="button" aria-pressed={on} onClick={() => change(() => setKind(k.id))} className={`group relative flex min-h-36 flex-col items-start justify-between gap-5 border-2 border-ink p-4 text-start transition-[transform,box-shadow,background-color] duration-150 ${on ? "-translate-y-0.5 bg-ink text-chalk shadow-[0.4rem_0.4rem_0_0_var(--blue)]" : "bg-surface shadow-[0.3rem_0.3rem_0_0_var(--ink)] hover:-translate-y-0.5 hover:bg-lime"}`}>
+                <button key={k.id} type="button" aria-pressed={on} onClick={() => change(() => setKind(k.id))} className={`group relative flex min-h-28 flex-col items-start justify-between gap-3 border-2 border-ink p-3 text-start transition-[transform,box-shadow,background-color] duration-150 ${on ? "-translate-y-0.5 bg-ink text-chalk shadow-[0.3rem_0.3rem_0_0_var(--blue)]" : "bg-surface shadow-[0.25rem_0.25rem_0_0_var(--ink)] hover:-translate-y-0.5 hover:bg-lime"}`}>
                   <span className="flex w-full items-start justify-between">
-                    <span className={`grid size-14 place-items-center border-2 border-ink transition-colors ${on ? "bg-lime text-ink" : "bg-ink text-lime"}`}>
-                      <Icon size={30} />
+                    <span className={`grid size-11 place-items-center border-2 border-ink transition-colors ${on ? "bg-lime text-ink" : "bg-ink text-lime"}`}>
+                      <Icon size={24} />
                     </span>
-                    <span aria-hidden className={`grid size-7 place-items-center border-2 text-sm font-extrabold ${on ? "border-lime bg-lime text-ink" : "border-ink/30 text-transparent"}`}>✓</span>
+                    <span aria-hidden className={`grid size-6 place-items-center border-2 text-xs font-extrabold ${on ? "border-lime bg-lime text-ink" : "border-ink/30 text-transparent"}`}>✓</span>
                   </span>
                   <span className="font-heading text-base font-extrabold leading-tight">{k.label}</span>
                 </button>
@@ -96,11 +89,13 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
         <fieldset className="flex flex-col gap-3 border-t-2 border-ink p-5 sm:p-8">
           <legend className={`${label} mb-3`}>{copy.extrasLabel}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {copy.extras.map((x) => {
+            {copy.extras.map((x, i) => {
+              const XIcon = [GlobeIcon, CardIcon, PanelIcon, PhoneIcon][i] ?? GlobeIcon;
               const on = extras.includes(x);
               return (
                 <button key={x} type="button" aria-pressed={on} onClick={() => change(() => setExtras(on ? extras.filter((e) => e !== x) : [...extras, x]))} className="flex min-h-11 items-center gap-3 text-start text-sm font-semibold">
                   <span aria-hidden className={`grid size-6 shrink-0 place-items-center border-2 border-ink text-sm font-extrabold ${on ? "bg-lime" : "bg-surface"}`}>{on ? "✕" : ""}</span>
+                  <span aria-hidden className={`shrink-0 transition-colors ${on ? "text-blue" : "text-muted"}`}><XIcon size={18} /></span>
                   {x}
                 </button>
               );
