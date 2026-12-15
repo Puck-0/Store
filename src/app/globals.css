@@ -723,6 +723,10 @@ html:has(dialog[open]) body {
   .hero-macro {
     animation: none;
   }
+  /* stacked layout: the shoe plate sits on top and is cut diagonally at the bottom, so it flows into the headline below */
+  .hero-plate {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), 0 100%);
+  }
   .hero-copy > :nth-child(n) {
     animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.1, 1) both;
     animation-delay: 0s;

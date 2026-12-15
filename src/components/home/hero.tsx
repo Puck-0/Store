@@ -21,7 +21,7 @@ export async function Hero({ products = [], events = [] }: { products?: CatalogP
   const accent = brandInfo(product?.category)?.accent ?? "var(--blue)";
   return (
     <section style={{ "--hero-accent": accent } as CSSProperties} className="on-frame texture-grid relative -mt-16 flex min-h-svh flex-col overflow-hidden bg-frame text-frame-fg lg:flex-row">
-      <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center gap-6 px-4 pb-10 pt-28 sm:px-10 lg:max-w-[52%] lg:pb-0 lg:ps-[max(2.5rem,calc((100vw-90rem)/2+2.5rem))] lg:pt-20">
+      <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center gap-6 px-4 pb-12 pt-8 sm:px-10 lg:max-w-[52%] lg:pb-0 lg:ps-[max(2.5rem,calc((100vw-90rem)/2+2.5rem))] lg:pt-20">
         <p className="eyebrow text-lime">{t.heroFeel}</p>
         <h1 className="display text-[clamp(3rem,13vw,9.5rem)] italic [html:lang(ar)_&]:text-[clamp(2.75rem,10.5vw,7.5rem)] [html:lang(ar)_&]:pb-0!">
           {t.heroKicker.split(" ").map((word, i, all) => (
@@ -42,9 +42,9 @@ export async function Hero({ products = [], events = [] }: { products?: CatalogP
       </div>
 
       {/* On large screens the plate starts below the header bar so the header icons stay on the dark background. */}
-      <HeroStage className="relative min-h-[22rem] flex-1 lg:mt-16 lg:min-h-0">
+      <HeroStage className="relative order-first mt-16 h-[min(80vw,28rem)] flex-none lg:order-none lg:mt-16 lg:h-auto lg:min-h-0 lg:flex-1">
         {/* Electric Blue edge: a copy of the plate shifted a little, seen along the diagonal side. */}
-        <div aria-hidden className="hero-plate absolute inset-0 -translate-x-3 bg-(--hero-accent) lg:-translate-x-5" />
+        <div aria-hidden className="hero-plate absolute inset-0 translate-y-2.5 bg-(--hero-accent) lg:translate-y-0 lg:-translate-x-5" />
         <div className="hero-plate absolute inset-0 overflow-hidden bg-surface text-ink">
           <HeroRotator
             slides={[
@@ -62,7 +62,7 @@ export async function Hero({ products = [], events = [] }: { products?: CatalogP
                           fill
                           preload={i === 0}
                           sizes="(max-width: 1024px) 100vw, 50vw"
-                          className={`${i === 0 ? "hero-macro " : ""}object-cover object-[50%_62%] [transform-origin:30%_62%]`}
+                          className={`${i === 0 ? "hero-macro " : ""}object-contain p-3 pb-12 sm:p-6 sm:pb-14 lg:object-cover lg:p-0 object-[50%_62%] [transform-origin:30%_62%]`}
                         />
                       ) : (
                         <span aria-hidden className="grid size-full place-items-center font-display text-[min(40vw,22rem)] italic leading-none text-ink/10">
@@ -72,7 +72,7 @@ export async function Hero({ products = [], events = [] }: { products?: CatalogP
                       {p && (
                         <Link
                           href={`/products/${p.slug}`}
-                          className="absolute bottom-4 end-4 z-10 flex items-center gap-3 bg-frame px-4 py-3 text-frame-fg shadow-xl hover:bg-ink sm:bottom-8 sm:end-8"
+                          className="absolute bottom-12 end-3 z-10 flex items-center gap-3 bg-frame px-3 py-2 text-frame-fg shadow-xl hover:bg-ink sm:bottom-14 sm:end-8 sm:px-4 sm:py-3 lg:bottom-8"
                         >
                           <span className="flex flex-col">
                             <span className="font-heading text-xs font-extrabold uppercase tracking-wider">{p.name}</span>
