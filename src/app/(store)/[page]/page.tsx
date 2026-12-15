@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AboutPage } from "@/components/about/about-page";
-import { ContactLinks } from "@/components/contact-links";
+import { ContactPage } from "@/components/pages/contact-page";
+import { FaqPage } from "@/components/pages/faq-page";
+import { ShippingPage } from "@/components/pages/shipping-page";
 import { DemoNote } from "@/components/demo-note";
 import { SizeGuidePage } from "@/components/size-guide/size-guide-page";
 import { TestCard } from "@/components/test-card";
-import { store } from "@/config/store";
-import { getLocale, getT } from "@/i18n/server";
+import { getLocale } from "@/i18n/server";
 import { infoPages, infoSlugs, testCardLabels, type InfoSlug } from "@/i18n/info-pages";
 
 export const dynamicParams = false;
@@ -20,16 +20,18 @@ export async function generateMetadata({ params }: PageProps<"/[page]">): Promis
   return isSlug(page) ? { title: infoPages[await getLocale()][page].title } : {};
 }
 
-// About, shipping & returns, size guide, FAQ, contact, privacy and terms: one template, text in src/i18n/info-pages.ts.
+// About, size guide, contact, FAQ and shipping & returns have their own designed pages; privacy and terms share this plain template. Text in src/i18n/info-pages.ts (and page-copy.ts for the designed ones).
 export default async function InfoPage({ params }: PageProps<"/[page]">) {
   const { page: slug } = await params;
   if (!isSlug(slug)) notFound();
   const locale = await getLocale();
-  const t = await getT();
   const page = infoPages[locale][slug];
 
   if (slug === "about") return <AboutPage page={page} locale={locale} />;
   if (slug === "size-guide") return <SizeGuidePage page={page} locale={locale} />;
+  if (slug === "contact") return <ContactPage page={page} locale={locale} />;
+  if (slug === "faq") return <FaqPage page={page} locale={locale} />;
+  if (slug === "shipping-returns") return <ShippingPage page={page} locale={locale} />;
 
   return (
     <main className="container-page flex max-w-3xl flex-col gap-8 py-10 sm:py-14">
@@ -52,12 +54,6 @@ export default async function InfoPage({ params }: PageProps<"/[page]">) {
         </section>
       ))}
 
-      {slug === "contact" && <ContactLinks locale={locale} />}
-      {slug === "shipping-returns" && (
-        <Link href="/size-guide" className="underline">
-          {t.sizeGuide}
-        </Link>
-      )}
     </main>
   );
 }
