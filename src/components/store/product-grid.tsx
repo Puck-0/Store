@@ -72,7 +72,7 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
                 <span className="absolute start-2 top-2 flex flex-col items-start gap-1 font-heading text-[0.7rem] font-extrabold uppercase tracking-wider">
                   {p.discount_percent > 0 && (
                     <span className="badge-wrap">
-                      <span className="badge-sale flex items-start bg-orange py-1 ps-2.5 pe-4 font-display text-xl italic leading-none tracking-wide text-ink" dir="ltr">
+                      <span className="badge-sale flex items-start bg-orange py-0.5 ps-1.5 pe-3 font-display text-sm italic leading-none tracking-wide text-ink sm:py-1 sm:ps-2.5 sm:pe-4 sm:text-xl" dir="ltr">
                         -{p.discount_percent}
                         <span className="ms-0.5 text-[0.6em] leading-[1.5]">%</span>
                       </span>
@@ -80,8 +80,8 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
                   )}
                   {fresh && inStock(p) && (
                     <span className="badge-wrap">
-                      <span className="badge-new flex items-center gap-1.5 bg-ink py-1.5 ps-2.5 pe-4 font-heading text-[0.7rem] font-black italic tracking-[0.14em] text-lime">
-                        <span aria-hidden className="badge-dot size-1.5 rounded-full bg-lime" />
+                      <span className="badge-new flex items-center gap-1 bg-ink py-1 ps-1.5 pe-3 font-heading text-[0.58rem] font-black italic tracking-[0.12em] text-lime sm:gap-1.5 sm:py-1.5 sm:ps-2.5 sm:pe-4 sm:text-[0.7rem] sm:tracking-[0.14em]">
+                        <span aria-hidden className="badge-dot size-1 rounded-full bg-lime sm:size-1.5" />
                         {t.newBadge}
                       </span>
                     </span>

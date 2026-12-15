@@ -557,14 +557,25 @@ html:lang(ar) body {
 
 /* Product badges (-% and NEW): slanted cut tags with a hard shadow. The sale tag glints now and then, NEW has a live dot. */
 .badge-wrap {
-  filter: drop-shadow(2px 2px 0 var(--ink));
+  filter: drop-shadow(1.5px 1.5px 0 var(--ink));
+}
+@media (min-width: 640px) {
+  .badge-wrap {
+    filter: drop-shadow(2px 2px 0 var(--ink));
+  }
 }
 .badge-sale,
 .badge-new {
-  --cut: 10px;
+  --cut: 7px;
   position: relative;
   overflow: hidden;
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+}
+@media (min-width: 640px) {
+  .badge-sale,
+  .badge-new {
+    --cut: 10px;
+  }
 }
 .badge-sale::after {
   content: "";
