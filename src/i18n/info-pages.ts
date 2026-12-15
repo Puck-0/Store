@@ -47,7 +47,7 @@ export const aboutCopy: Record<Locale, AboutCopy> = {
       { h: "Admin panel", p: "Products, stock, orders, coupons and events, managed from one dashboard." },
       { h: "Three languages", p: "English, French and Arabic, switchable from the header." },
     ],
-    builtBy: { eyebrow: "Behind the store", title: "Built by Abdo", text: "This shop is one sample from my portfolio. Browse more web design and development projects there." },
+    builtBy: { eyebrow: "Behind the store", title: "Built by AbdElSalame Selimane", text: "This shop is one sample from my portfolio. Browse more web design and development projects there." },
     contact: { title: "Want a store like this?", text: "Tell me about your project and I will reply as soon as I can.", waMessage: "Hi! I saw your store demo and I'd like to talk about a project." },
   },
   fr: {
@@ -62,7 +62,7 @@ export const aboutCopy: Record<Locale, AboutCopy> = {
       { h: "Panneau d'administration", p: "Produits, stock, commandes, codes promo et événements, gérés depuis un seul tableau de bord." },
       { h: "Trois langues", p: "Anglais, français et arabe, au choix depuis l'en-tête." },
     ],
-    builtBy: { eyebrow: "Derrière la boutique", title: "Conçu par Abdo", text: "Cette boutique est un exemple de mon portfolio. Découvrez-y d'autres projets de design et de développement web." },
+    builtBy: { eyebrow: "Derrière la boutique", title: "Conçu par AbdElSalame Selimane", text: "Cette boutique est un exemple de mon portfolio. Découvrez-y d'autres projets de design et de développement web." },
     contact: { title: "Envie d'une boutique comme celle-ci ?", text: "Parlez-moi de votre projet, je réponds dès que possible.", waMessage: "Bonjour ! J'ai vu votre boutique de démonstration et j'aimerais parler d'un projet." },
   },
   ar: {
@@ -77,7 +77,7 @@ export const aboutCopy: Record<Locale, AboutCopy> = {
       { h: "لوحة الإدارة", p: "المنتجات والمخزون والطلبات والكوبونات والفعاليات، كلها من لوحة واحدة." },
       { h: "ثلاث لغات", p: "الإنجليزية والفرنسية والعربية، بالتبديل من الترويسة." },
     ],
-    builtBy: { eyebrow: "خلف المتجر", title: "من تصميم وتطوير عبدو", text: "هذا المتجر نموذج واحد من معرض أعمالي. تصفّح هناك المزيد من مشاريع تصميم وتطوير المواقع." },
+    builtBy: { eyebrow: "خلف المتجر", title: "من تصميم وتطوير عبد السلام سليمان", text: "هذا المتجر نموذج واحد من معرض أعمالي. تصفّح هناك المزيد من مشاريع تصميم وتطوير المواقع." },
     contact: { title: "تريد متجراً مثل هذا؟", text: "أخبرني عن مشروعك وسأرد عليك في أقرب وقت.", waMessage: "مرحباً! شاهدت المتجر التجريبي وأريد أن أتحدث عن مشروع." },
   },
 };
