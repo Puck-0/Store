@@ -7,12 +7,14 @@ import { getT } from "@/i18n/server";
 import { getFavorites } from "@/lib/account";
 import { getProfile } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog";
+import { CHIP_ICONS } from "@/lib/chip-icons";
 import { finalPrice } from "@/lib/pricing";
 
+const HEART = CHIP_ICONS.heart.paths[0];
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Favorites has its own look inside the shop's language: an electric-blue header with the title and a giant outlined counter,
+ * Favorites has its own look inside the shop's language: an electric-blue header with the title and a beating white heart that holds the count,
  * a slanted lime tape drifting across it, the totals of the saved pairs on a white strip, then the grid and a row of ideas.
  */
 export default async function FavoritesPage() {
@@ -45,13 +47,20 @@ export default async function FavoritesPage() {
   return (
     <main className="overflow-x-clip">
       <div className="relative isolate bg-blue text-white">
-        {/* giant outlined counter: the page's own picture */}
-        <span
-          aria-hidden
-          className="display pointer-events-none absolute -end-2 -top-6 -z-10 select-none text-[13rem] italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.3)] sm:-top-10 sm:text-[24rem]"
-        >
-          {profile ? pad(favorites.length) : "♡"}
-        </span>
+        {/* the heart: white with a lime echo, it beats softly and holds the count */}
+        <div aria-hidden className="pointer-events-none absolute end-4 top-8 -z-10 w-[clamp(7.5rem,23vw,18rem)] sm:end-10 sm:top-10 lg:end-24">
+          <div className="fav-heart relative aspect-square">
+            <svg viewBox="0 0 64 64" className="absolute inset-0 size-full translate-x-[7%] translate-y-[6%] overflow-visible" fill="none" stroke="#c5d94b" strokeWidth="1.4" strokeLinejoin="round">
+              <path d={HEART} />
+            </svg>
+            <svg viewBox="0 0 64 64" className="absolute inset-0 size-full overflow-visible drop-shadow-[0_14px_24px_rgb(0_0_40/0.35)]" fill="#fff">
+              <path d={HEART} />
+            </svg>
+            {profile && (
+              <span className="tech absolute inset-0 grid place-items-center pb-[12%] text-[clamp(2.25rem,8vw,6.5rem)] font-bold leading-none text-blue">{pad(favorites.length)}</span>
+            )}
+          </div>
+        </div>
         <div className="container-page flex flex-col gap-3 pb-20 pt-10 sm:pb-28 sm:pt-16">
           <p className="eyebrow text-lime">{t.saved}</p>
           <h1 className="display text-[clamp(3.25rem,12vw,9rem)] italic">{t.favorites}</h1>
