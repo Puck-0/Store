@@ -16,7 +16,7 @@ export function SearchOverlay() {
           dialog.current?.showModal();
           dialog.current?.querySelector("input")?.focus();
         }}
-        className="grid size-9 place-items-center rounded-card hover:text-lime sm:size-11"
+        className="grid size-11 place-items-center rounded-card hover:text-lime"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <circle cx="11" cy="11" r="7" />

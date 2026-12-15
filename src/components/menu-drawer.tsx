@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { GoogleSignIn } from "@/components/google-sign-in";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 
 type NavLink = { href: string; label: string };
@@ -13,19 +14,21 @@ export function MenuDrawer({
   primary,
   secondary,
   signedIn,
+  accountLinks = [],
   labels,
 }: {
   brand: string;
   primary: NavLink[];
   secondary: NavLink[];
   signedIn: boolean;
+  accountLinks?: NavLink[];
   labels: { menu: string; close: string; signOut: string };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
   return (
     <>
-      <button type="button" aria-label={labels.menu} onClick={() => dialog.current?.showModal()} className="grid size-9 place-items-center rounded-card hover:text-lime sm:size-11">
+      <button type="button" aria-label={labels.menu} onClick={() => dialog.current?.showModal()} className="grid size-11 place-items-center rounded-card hover:text-lime">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <path d="M4 7h16M4 12h16M4 17h10" />
         </svg>
@@ -66,6 +69,22 @@ export function MenuDrawer({
               </li>
             ))}
           </ul>
+
+          {/* Phones only: the header has no room for these two controls. */}
+          <div className="flex flex-col gap-3 sm:hidden">
+            {accountLinks.length > 0 && (
+              <ul className="flex flex-col">
+                {accountLinks.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} onClick={close} className="flex min-h-11 items-center justify-between border-b border-white/10 font-heading text-sm font-extrabold uppercase tracking-wide hover:text-lime">
+                      {l.label} <span aria-hidden>→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <LanguageSwitcher />
+          </div>
 
           <div className="mt-auto">
             {signedIn ? (

@@ -11,7 +11,7 @@ import { MenuDrawer } from "./menu-drawer";
 import { Logo } from "./logo";
 import { SearchOverlay } from "./search-overlay";
 
-const iconBtn = "grid size-9 place-items-center rounded-card hover:text-lime sm:size-11";
+const iconBtn = "grid size-11 place-items-center rounded-card hover:text-lime";
 
 export async function Header() {
   const profile = await getProfile();
@@ -32,10 +32,14 @@ export async function Header() {
     { href: "/contact", label: t.contact },
   ];
 
+  const adminLabel = profile?.role === "admin" ? t.adminPanel : store.demoMode ? t.adminDemo : null;
+  // On phones the account and language controls live inside the menu drawer (the header keeps search, cart, menu).
+  const accountLinks = [...(profile ? [{ href: "/account", label: t.accountSettings }] : []), ...(adminLabel ? [{ href: "/admin", label: adminLabel }] : [])];
+
   return (
     <>
       {(store.demoMode || settings.freeShippingFromCents > 0) && (
-        <p className="on-frame bg-frame px-4 py-2 text-center font-heading text-[0.65rem] font-extrabold uppercase tracking-[0.08em] text-frame-fg sm:text-xs sm:tracking-[0.18em]">
+        <p className="on-frame bg-frame px-4 py-2 text-center font-heading text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-frame-fg sm:text-xs sm:tracking-[0.18em]">
           <span className="text-lime">▸</span> {store.demoMode ? t.demoAnnounce : t.announce(money(settings.freeShippingFromCents))}
         </p>
       )}
@@ -65,6 +69,7 @@ export async function Header() {
               </svg>
             </Link>
             <CartLink />
+            <div className="hidden items-center gap-0.5 sm:flex sm:gap-1">
             <LanguageSwitcher compact />
             <AccountMenu
               signedIn={Boolean(profile)}
@@ -74,11 +79,13 @@ export async function Header() {
               adminLabel={profile?.role === "admin" ? t.adminPanel : store.demoMode ? t.adminDemo : null}
               labels={{ account: t.myAccount, accountSettings: t.accountSettings, adminPanel: t.adminPanel, signOut: t.signOut }}
             />
+            </div>
             <MenuDrawer
               brand={settings.name}
               primary={primary}
               secondary={secondary}
               signedIn={Boolean(profile)}
+              accountLinks={accountLinks}
               labels={{ menu: t.menu, close: t.close, signOut: t.signOut }}
             />
           </div>

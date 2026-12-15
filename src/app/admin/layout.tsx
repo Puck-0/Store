@@ -33,7 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <DemoProvider demo={demo}>
-      <div className="flex min-h-screen flex-1 flex-col lg:flex-row">
+      <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
         <AdminSidebar groups={groups} brand={settings.name} storeLabel={a.backToStore} menuLabel={a.openMenu} />
         <div className="flex min-w-0 flex-1 flex-col">
           {demo && (

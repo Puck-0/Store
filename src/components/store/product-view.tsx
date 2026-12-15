@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { type PointerEvent, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM } from "@/lib/cart";
@@ -42,10 +42,22 @@ export function ProductView({
   const [needSize, setNeedSize] = useState(false);
   const [addedId, setAddedId] = useState<string>();
   const zoom = useRef<HTMLDialogElement>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const inlineBuy = useRef<HTMLDivElement>(null);
+  // Phone buy bar: shown only while the in-page button is out of view, so the button never appears twice.
+  const [barOn, setBarOn] = useState(true);
   const sizeGroup = useRef<HTMLFieldSetElement>(null);
   const cart = useCart();
   const swipeX = useRef<number | null>(null);
   const swiped = useRef(false);
+
+  useEffect(() => {
+    const el = inlineBuy.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setBarOn(!entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const color = colors.find((c) => c.id === colorId);
   const image = color?.images[imageIndex] ?? color?.images[0];
@@ -185,13 +197,21 @@ export function ProductView({
           </ul>
         )}
 
-        <dialog ref={zoom} onClick={() => zoom.current?.close()} className="m-0 size-full max-h-none max-w-none bg-black/90 p-0 backdrop:bg-black/90">
+        {/* Tap the photo to magnify it (about 2.5x), then drag to look around; the cross or Esc closes. */}
+        <dialog ref={zoom} onClose={() => setZoomed(false)} className="m-0 size-full max-h-none max-w-none overflow-hidden bg-black/90 p-0 backdrop:bg-black/90">
           {image && (
-            <div className="relative size-full">
-              <Image src={image} alt={`${name} ${color?.name}`} fill sizes="100vw" className="object-contain p-4" />
+            <div className="size-full overflow-auto overscroll-contain">
+              <button
+                type="button"
+                aria-label={t.zoom}
+                onClick={() => setZoomed((z) => !z)}
+                className={`relative block ${zoomed ? "size-[250%] cursor-zoom-out" : "size-full cursor-zoom-in"}`}
+              >
+                <Image src={image} alt={`${name} ${color?.name}`} fill sizes="250vw" className="object-contain p-4" />
+              </button>
             </div>
           )}
-          <button type="button" aria-label={t.close} className="absolute end-3 top-3 grid size-12 place-items-center bg-surface text-3xl">
+          <button type="button" aria-label={t.close} onClick={() => zoom.current?.close()} className="absolute end-3 top-3 z-10 grid size-12 place-items-center bg-surface text-3xl">
             ×
           </button>
         </dialog>
@@ -270,7 +290,7 @@ export function ProductView({
           {soldOut ? t.soldOut : variant ? (variant.stock <= 3 ? t.onlyLeft(variant.stock) : t.inStock) : "\u00a0"}
         </p>
 
-        <div className="flex gap-3">
+        <div ref={inlineBuy} className="flex gap-3">
           {addButton("flex-1")}
           {extra}
         </div>
@@ -294,7 +314,12 @@ export function ProductView({
         </Link>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-surface px-4 py-3 md:hidden">
+      <div
+        data-bar="md"
+        aria-hidden={!barOn}
+        inert={!barOn}
+        className={`fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-200 md:hidden ${barOn ? "" : "translate-y-full"}`}
+      >
         {/* The price may wrap (old price and discount drop under it); the button never gets squeezed. */}
         <div className="min-w-0 flex-1 [&>span>span:first-child]:text-xl">{priceBar}</div>
         {addButton("min-h-12! shrink-0 basis-auto px-4! text-sm! leading-tight")}

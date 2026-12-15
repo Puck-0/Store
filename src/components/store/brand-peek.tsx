@@ -20,10 +20,17 @@ function usePeek(brand: Brand) {
   const ref = useRef<HTMLElement | null>(null);
   const [pos, setPos] = useState<Pos | null>(null);
   const [shown, setShown] = useState(false);
+  const shownRef = useRef(false);
   const timer = useRef<number | undefined>(undefined);
   const wipe = useRef<number | undefined>(undefined);
   const touched = useRef(false);
   const intent = useRef<number | undefined>(undefined);
+  const hold = useRef<number | undefined>(undefined);
+  const start = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    shownRef.current = shown;
+  }, [shown]);
 
   const open = useCallback(() => {
     const el = ref.current;
@@ -63,6 +70,7 @@ function usePeek(brand: Brand) {
       window.clearTimeout(timer.current);
       window.clearTimeout(wipe.current);
       window.clearTimeout(intent.current);
+      window.clearTimeout(hold.current);
     },
     [],
   );
@@ -78,14 +86,29 @@ function usePeek(brand: Brand) {
       window.clearTimeout(intent.current);
       close();
     },
+    // Touch: the card opens only after a short hold, so swiping the chip row sideways never flashes it.
     onPointerDown: (e: PointerEvent) => {
       touched.current = e.pointerType === "touch";
-      if (touched.current) open();
+      if (!touched.current) return;
+      start.current = { x: e.clientX, y: e.clientY };
+      window.clearTimeout(hold.current);
+      hold.current = window.setTimeout(open, 280);
+    },
+    onPointerMove: (e: PointerEvent) => {
+      if (e.pointerType !== "touch" || !start.current) return;
+      if (Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 8) window.clearTimeout(hold.current);
     },
     onPointerUp: (e: PointerEvent) => {
-      if (e.pointerType === "touch") close(1100);
+      if (e.pointerType !== "touch") return;
+      window.clearTimeout(hold.current);
+      start.current = null;
+      if (shownRef.current) close(1100);
     },
-    onPointerCancel: () => close(),
+    onPointerCancel: () => {
+      window.clearTimeout(hold.current);
+      start.current = null;
+      close();
+    },
     onFocus: (e: FocusEvent) => {
       if (e.target.matches(":focus-visible")) open();
     },

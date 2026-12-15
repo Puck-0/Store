@@ -661,3 +661,67 @@ html:lang(ar) body {
     transform: scaleX(1) skewX(-30deg);
   }
 }
+
+/* ───────── Phones and notches ───────── */
+
+/* Landscape notches: keep content out of the side cutouts (the viewport uses viewport-fit=cover). */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Fixed buy / checkout bars must not hide the end of the footer. */
+@media (max-width: 767px) {
+  body:has([data-bar="md"]) footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 1023px) {
+  body:has([data-bar="lg"]) footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Menus and sheets: scrolling inside them must not scroll the page behind (iOS Safari ignores overflow:hidden on html). */
+dialog {
+  overscroll-behavior: contain;
+}
+html:has(dialog[open]) body {
+  overflow: hidden;
+}
+
+/*
+  Phone performance: the hero intro (3.4x zoom with blur, clip-path wipe, copy delayed by over a second) and the
+  endless decorative loops are desktop touches. On small screens the copy shows at once and the loops stop.
+*/
+@media (max-width: 1023px) {
+  .hero-plate,
+  .hero-macro {
+    animation: none;
+  }
+  .hero-copy > :nth-child(n) {
+    animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+    animation-delay: 0s;
+  }
+}
+@media (max-width: 767px) {
+  .bhl,
+  .bhl-main,
+  .bhl-echo,
+  .badge-sale::after,
+  .badge-dot,
+  .bp-stripes {
+    animation: none;
+  }
+  .bhl-sheen {
+    display: none;
+  }
+  /* an edge mask on a moving band is re-composited every frame */
+  .brand-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .brand-track {
+    will-change: transform;
+  }
+}

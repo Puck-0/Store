@@ -158,7 +158,7 @@ export function CartView() {
                 <span className="relative block size-24 shrink-0 overflow-hidden bg-surface sm:size-32">
                   {r.detail?.product_colors.images[0] && <Image src={r.detail.product_colors.images[0]} alt="" fill sizes="128px" className="object-contain p-2" />}
                 </span>
-                <div className="flex flex-1 flex-col gap-1.5">
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   {r.product ? (
                     <>
                       <Link href={`/products/${r.product.slug}`} className="font-heading text-sm font-extrabold uppercase tracking-wide hover:text-accent">
@@ -173,7 +173,8 @@ export function CartView() {
                   )}
                   {r.product && !r.available && <span className="font-semibold text-danger">{t.soldOut}</span>}
                   {r.tooMany && <span className="font-semibold text-sale">⚠ {t.onlyLeft(r.detail.stock)}</span>}
-                  <div className="mt-auto flex flex-wrap items-center gap-4">
+                  {r.available && <span className="font-heading font-extrabold tabular-nums sm:hidden">{money(r.price * quantity)}</span>}
+                  <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1">
                     {r.available && (
                       <div className="inline-flex items-center border border-foreground" role="group" aria-label={t.quantity}>
                         <button type="button" aria-label="−" disabled={quantity <= 1} onClick={() => setQuantity(r.variantId, quantity - 1)} className="grid size-11 place-items-center text-xl hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground">
@@ -185,12 +186,12 @@ export function CartView() {
                         </button>
                       </div>
                     )}
-                    <button type="button" onClick={() => setQuantity(r.variantId, 0)} className="text-sm underline underline-offset-4 hover:text-danger">
+                    <button type="button" onClick={() => setQuantity(r.variantId, 0)} className="inline-flex min-h-11 items-center px-1 text-sm underline underline-offset-4 hover:text-danger">
                       {t.remove}
                     </button>
                   </div>
                 </div>
-                {r.available && <span className="font-heading font-extrabold tabular-nums">{money(r.price * quantity)}</span>}
+                {r.available && <span className="hidden font-heading font-extrabold tabular-nums sm:block">{money(r.price * quantity)}</span>}
               </li>
             );
           })}
@@ -268,7 +269,7 @@ export function CartView() {
       </aside>
 
       {userId && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-surface px-4 py-3 lg:hidden">
+        <div data-bar="lg" className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
           <span className="font-heading text-lg font-extrabold tabular-nums">{money(total)}</span>
           <div className="flex-1">{checkoutButton}</div>
         </div>
