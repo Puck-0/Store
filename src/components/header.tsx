@@ -39,9 +39,16 @@ export async function Header() {
   return (
     <>
       {(store.demoMode || settings.freeShippingFromCents > 0) && (
-        <p className="on-frame bg-frame px-4 py-2 text-center font-heading text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-frame-fg sm:text-xs sm:tracking-[0.18em]">
-          <span className="text-lime">▸</span> {store.demoMode ? t.demoAnnounce : t.announce(money(settings.freeShippingFromCents))}
-        </p>
+        <div className="on-frame flex flex-wrap items-center justify-center gap-x-4 gap-y-2 bg-frame px-4 py-2 text-center font-heading text-[0.7rem] font-extrabold uppercase tracking-[0.08em] text-frame-fg sm:text-xs sm:tracking-[0.18em]">
+          <p>
+            <span className="text-lime">▸</span> {store.demoMode ? t.demoAnnounce : t.announce(money(settings.freeShippingFromCents))}
+          </p>
+          {store.demoMode && (
+            <Link href="/about" className="inline-flex min-h-8 items-center gap-1.5 bg-lime px-3 py-1 tracking-[0.1em] text-ink transition-colors hover:bg-white">
+              {t.about} <span aria-hidden>→</span>
+            </Link>
+          )}
+        </div>
       )}
       <HeaderShell>
         <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-3">
