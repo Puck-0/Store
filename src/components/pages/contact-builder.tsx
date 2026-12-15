@@ -4,6 +4,10 @@ import { useState } from "react";
 import type { ContactCopy } from "@/i18n/page-copy";
 import { BriefcaseIcon, CardIcon, ChatIcon, GlobeIcon, MailIcon, PanelIcon, PhoneIcon, RedoIcon, SiteIcon, StoreIcon } from "@/components/contact-icons";
 
+/** Phones open the native mail app (mailto:); on a computer a mailto: usually does nothing, so open Gmail's compose window instead. */
+const isTouchDevice = () => typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+const gmailUrl = (to: string, subject: string, body: string) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
 type Props = { copy: ContactCopy["b"]; email: string; whatsapp: string; whatsappDisplay: string; portfolio: string; name: string; bars: number[] };
 
 /** The contact form as a shipping label stuck on a shoe box. Choices draft the message; it is sent by WhatsApp or e-mail (no backend). */
@@ -22,6 +26,13 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
   };
   const label = "font-heading text-xs font-extrabold text-muted";
   const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+  const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(copy.subject)}&body=${encodeURIComponent(message)}`;
+  /** On a computer: compose in Gmail (new tab) with the message already written. On a phone: let mailto: open the mail app. */
+  const openMail = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isTouchDevice()) return;
+    e.preventDefault();
+    window.open(gmailUrl(email, copy.subject, message), "_blank", "noopener,noreferrer");
+  };
 
   return (
     <div className="relative lg:-rotate-1">
@@ -50,11 +61,11 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
 
         <div className="grid gap-4 border-t-2 border-ink p-5 sm:grid-cols-3 sm:p-6">
           {[
-            { href: `mailto:${email}`, label: "Email", text: email, icon: <MailIcon size={22} />, ext: false, tone: "bg-blue text-white" },
+            { href: mailtoHref, label: "Email", text: email, icon: <MailIcon size={22} />, ext: false, tone: "bg-blue text-white" },
             { href: `https://wa.me/${whatsapp}`, label: "WhatsApp", text: whatsappDisplay, icon: <ChatIcon size={22} />, ext: true, tone: "bg-lime text-ink" },
             { href: portfolio, label: "Portfolio", text: portfolio.replace(/^https?:\/\//, "").replace(/\/$/, ""), icon: <SiteIcon size={22} />, ext: true, tone: "bg-orange text-ink" },
           ].map((l) => (
-            <a key={l.label} href={l.href} {...(l.ext ? ext : {})} dir="ltr" className={`group flex min-h-16 items-center gap-2.5 border-2 border-ink p-2.5 shadow-[0.25rem_0.25rem_0_0_var(--ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[0.4rem_0.4rem_0_0_var(--ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${l.tone}`}>
+            <a key={l.label} href={l.href} {...(l.ext ? ext : {})} {...(l.label === "Email" ? { onClick: openMail } : {})} dir="ltr" className={`group flex min-h-16 items-center gap-2.5 border-2 border-ink p-2.5 shadow-[0.25rem_0.25rem_0_0_var(--ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[0.4rem_0.4rem_0_0_var(--ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${l.tone}`}>
               <span className="grid size-10 shrink-0 place-items-center bg-ink text-lime transition-colors group-hover:bg-white group-hover:text-ink">{l.icon}</span>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="font-heading text-[0.65rem] font-extrabold uppercase tracking-widest opacity-80">{l.label}</span>
@@ -71,13 +82,14 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
             {copy.kinds.map((k) => {
               const on = kind === k.id;
               const Icon = k.id === "store" ? StoreIcon : k.id === "site" ? BriefcaseIcon : RedoIcon;
+              const tone = k.id === "store" ? "bg-blue text-white" : k.id === "site" ? "bg-lime text-ink" : "bg-orange text-ink";
               return (
-                <button key={k.id} type="button" aria-pressed={on} onClick={() => change(() => setKind(k.id))} className={`group relative flex min-h-28 flex-col items-start justify-between gap-3 border-2 border-ink p-3 text-start transition-[transform,box-shadow,background-color] duration-150 ${on ? "-translate-y-0.5 bg-ink text-chalk shadow-[0.3rem_0.3rem_0_0_var(--blue)]" : "bg-surface shadow-[0.25rem_0.25rem_0_0_var(--ink)] hover:-translate-y-0.5 hover:bg-lime"}`}>
+                <button key={k.id} type="button" aria-pressed={on} onClick={() => change(() => setKind(k.id))} className={`group relative flex min-h-28 flex-col items-start justify-between gap-3 border-2 border-ink p-3 text-start transition-[transform,box-shadow,background-color,color] duration-200 active:scale-95 ${on ? `pick-on -translate-y-0.5 shadow-[0.3rem_0.3rem_0_0_var(--ink)] ${tone}` : "bg-surface shadow-[0.25rem_0.25rem_0_0_var(--ink)] hover:-translate-y-0.5 hover:bg-chalk"}`}>
                   <span className="flex w-full items-start justify-between">
-                    <span className={`grid size-11 place-items-center border-2 border-ink transition-colors ${on ? "bg-lime text-ink" : "bg-ink text-lime"}`}>
+                    <span className={`grid size-11 place-items-center border-2 border-ink bg-ink text-lime ${on ? "pick-icon" : ""}`}>
                       <Icon size={24} />
                     </span>
-                    <span aria-hidden className={`grid size-6 place-items-center border-2 text-xs font-extrabold ${on ? "border-lime bg-lime text-ink" : "border-ink/30 text-transparent"}`}>✓</span>
+                    <span aria-hidden className={`grid size-6 place-items-center border-2 text-xs font-extrabold transition-colors ${on ? "pick-check border-ink bg-ink text-white" : "border-ink/30 text-transparent"}`}>✓</span>
                   </span>
                   <span className="font-heading text-base font-extrabold leading-tight">{k.label}</span>
                 </button>
@@ -93,9 +105,9 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
               const XIcon = [GlobeIcon, CardIcon, PanelIcon, PhoneIcon][i] ?? GlobeIcon;
               const on = extras.includes(x);
               return (
-                <button key={x} type="button" aria-pressed={on} onClick={() => change(() => setExtras(on ? extras.filter((e) => e !== x) : [...extras, x]))} className="flex min-h-11 items-center gap-3 text-start text-sm font-semibold">
-                  <span aria-hidden className={`grid size-6 shrink-0 place-items-center border-2 border-ink text-sm font-extrabold ${on ? "bg-lime" : "bg-surface"}`}>{on ? "✕" : ""}</span>
-                  <span aria-hidden className={`shrink-0 transition-colors ${on ? "text-blue" : "text-muted"}`}><XIcon size={18} /></span>
+                <button key={x} type="button" aria-pressed={on} onClick={() => change(() => setExtras(on ? extras.filter((e) => e !== x) : [...extras, x]))} className={`group flex min-h-11 items-center gap-3 border-2 px-2 text-start text-sm font-semibold transition-[background-color,border-color,transform] duration-200 active:scale-[0.97] ${on ? "pick-on border-ink bg-lime/30" : "border-transparent hover:bg-chalk"}`}>
+                  <span aria-hidden className={`grid size-6 shrink-0 place-items-center border-2 border-ink text-sm font-extrabold transition-colors ${on ? "pick-check bg-blue text-white" : "bg-surface text-transparent"}`}>✓</span>
+                  <span aria-hidden className={`shrink-0 transition-colors ${on ? "pick-icon text-blue" : "text-muted"}`}><XIcon size={18} /></span>
                   {x}
                 </button>
               );
@@ -121,7 +133,7 @@ export function ContactBuilder({ copy, email, whatsapp, whatsappDisplay, portfol
           </div>
           <div className="flex flex-wrap gap-3">
             <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`} {...ext} className="inline-flex min-h-14 items-center gap-3 border-2 border-ink bg-lime px-6 font-heading text-sm font-extrabold uppercase tracking-wider text-ink shadow-[0.3rem_0.3rem_0_0_var(--ink)] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0.45rem_0.45rem_0_0_var(--ink)] active:translate-y-0.5 active:shadow-none"><ChatIcon size={22} />{copy.wa}</a>
-            <a href={`mailto:${email}?subject=${encodeURIComponent(copy.subject)}&body=${encodeURIComponent(message)}`} className="inline-flex min-h-14 items-center gap-3 border-2 border-ink bg-blue px-6 font-heading text-sm font-extrabold uppercase tracking-wider text-white shadow-[0.3rem_0.3rem_0_0_var(--ink)] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0.45rem_0.45rem_0_0_var(--ink)] active:translate-y-0.5 active:shadow-none"><MailIcon size={22} />{copy.mail}</a>
+            <a href={mailtoHref} onClick={openMail} className="inline-flex min-h-14 items-center gap-3 border-2 border-ink bg-blue px-6 font-heading text-sm font-extrabold uppercase tracking-wider text-white shadow-[0.3rem_0.3rem_0_0_var(--ink)] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0.45rem_0.45rem_0_0_var(--ink)] active:translate-y-0.5 active:shadow-none"><MailIcon size={22} />{copy.mail}</a>
           </div>
         </div>
       </div>
