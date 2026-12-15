@@ -5,53 +5,39 @@ import type { Locale } from "@/config/store";
 import { contactCopy } from "@/i18n/page-copy";
 import type { InfoPage } from "@/i18n/info-pages";
 
-const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+const TO_NAME = "AbdElSalame Selimane";
+
+/** Bar widths for the label's barcode, derived from the e-mail so it is stable between renders (purely decorative). */
+const barcode = (text: string) => Array.from({ length: 44 }, (_, i) => 1 + ((text.charCodeAt(i % text.length) + i * 7) % 4));
 
 /**
- * Contact: a light "switchboard". No dark header: three big channel rows on the left (the page's one loud element is the
- * blue slab behind the headline), a message drafter on the right. The old long text sits underneath as two quiet notes.
+ * Contact as a shoe-box shipping label. The page is dark so the white label is the only bright object: the headline sits
+ * beside it, the label is the form (from / to / service / contents / note) and its tear-off strip holds the send buttons.
  */
 export function ContactPage({ page, locale }: { page: InfoPage; locale: Locale }) {
   const c = contactCopy[locale];
-  const rows = [
-    { key: "email", label: c.channels.email, value: store.contactEmail, href: `mailto:${store.contactEmail}`, props: {} },
-    { key: "wa", label: c.channels.whatsapp, value: store.whatsappDisplay, href: `https://wa.me/${store.whatsapp}`, props: ext },
-    { key: "port", label: c.channels.portfolio, value: "puck-0.github.io/AS", href: store.portfolioUrl, props: ext },
-  ];
-
   return (
     <main className="flex flex-col">
-      <div className="container-page grid gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-20">
-        <div className="flex flex-col gap-8">
-          <div className="flex flex-col gap-5 bg-blue p-6 text-white [clip-path:polygon(0_0,100%_0,calc(100%-2rem)_100%,0_100%)] sm:p-10 sm:pe-16">
-            <h1 className="display text-[clamp(3.25rem,10vw,7.5rem)] italic">{c.title}</h1>
-            <p className="max-w-md text-lg">{c.lead}</p>
+      <div className="on-frame texture-grid overflow-hidden bg-frame text-frame-fg">
+        <div className="container-page grid items-center gap-14 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div className="flex flex-col gap-6">
+            <p className="font-heading text-sm font-extrabold text-lime">{c.eyebrow}</p>
+            <h1 className="display text-[clamp(3.5rem,11vw,9rem)] italic">{c.title}</h1>
+            <p className="max-w-md text-lg text-frame-muted">{c.lead}</p>
+            <p className="flex items-center gap-3 text-sm font-semibold">
+              <span aria-hidden className="badge-dot size-2.5 rounded-full bg-lime" />
+              {c.note}
+            </p>
           </div>
-
-          <ul className="flex flex-col border-b-2 border-ink">
-            {rows.map((r) => (
-              <li key={r.key} className="border-t-2 border-ink">
-                <a href={r.href} {...r.props} className="group flex items-center justify-between gap-4 py-5 transition-[padding,background-color] duration-200 hover:bg-lime hover:ps-4 hover:pe-4 focus-visible:bg-lime">
-                  <span className="flex min-w-0 flex-col">
-                    <span className="font-heading text-xs font-extrabold text-muted group-hover:text-ink">{r.label}</span>
-                    <span dir="ltr" className="truncate font-heading text-xl font-extrabold sm:text-3xl">{r.value}</span>
-                  </span>
-                  <span aria-hidden className="tech shrink-0 text-3xl transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm font-semibold text-muted">{c.note}</p>
+          <ContactBuilder copy={c.b} email={store.contactEmail} whatsapp={store.whatsapp} whatsappDisplay={store.whatsappDisplay} portfolio={store.portfolioUrl} name={TO_NAME} bars={barcode(store.contactEmail)} />
         </div>
-
-        <ContactBuilder copy={c.b} email={store.contactEmail} whatsapp={store.whatsapp} />
       </div>
 
-      <div className="container-page flex flex-col gap-6 pb-14 sm:pb-20">
+      <div className="container-page flex flex-col gap-6 py-10 sm:py-14">
         <DemoNote />
-        <div className="grid gap-px border border-line bg-line sm:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
           {page.sections.map((s) => (
-            <section key={s.h} className="flex flex-col gap-2 bg-surface p-6">
+            <section key={s.h} className="flex flex-col gap-2 border-s-4 border-blue ps-5">
               <h2 className="font-heading text-lg font-extrabold">{s.h}</h2>
               {s.p.map((p) => (
                 <p key={p} className="leading-relaxed text-muted">{p}</p>

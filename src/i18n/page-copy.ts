@@ -5,7 +5,7 @@ export type ContactCopy = {
   eyebrow: string; title: string; lead: string;
   channels: { email: string; whatsapp: string; portfolio: string };
   note: string;
-  b: { title: string; kindsLabel: string; kinds: { id: string; label: string; msg: string }[]; extrasLabel: string; extras: string[]; nameLabel: string; namePh: string; msgLabel: string; greet: string; extrasIntro: string; signoff: string; wa: string; mail: string; subject: string };
+  b: { from: string; to: string; route: string; service: string; stamp: string; title: string; kindsLabel: string; kinds: { id: string; label: string; msg: string }[]; extrasLabel: string; extras: string[]; nameLabel: string; namePh: string; msgLabel: string; greet: string; extrasIntro: string; signoff: string; wa: string; mail: string; subject: string };
 };
 export type FaqCopy = {
   eyebrow: string; search: string; all: string; count: string; emptyTitle: string; emptyText: string; contact: string;
@@ -21,34 +21,34 @@ export type ShipCopy = {
 
 export const contactCopy: Record<Locale, ContactCopy> = {
   en: {
-    eyebrow: "Get in touch", title: "Let's build yours", lead: "Pick a channel, or draft your message on the right and send it in one tap.",
+    eyebrow: "Get in touch", title: "Let's build yours", lead: "Fill in the label, stick it on the box, send it. Your project arrives in my inbox.",
     channels: { email: "Email", whatsapp: "WhatsApp", portfolio: "Portfolio" },
     note: "I reply as soon as I can.",
-    b: { title: "Draft your message", kindsLabel: "What do you need?", kinds: [
+    b: { from: "From", to: "To", route: "Algeria → anywhere", service: "Service", stamp: "Fast reply", title: "Shipping label", kindsLabel: "What do you need?", kinds: [
       { id: "store", label: "An online store", msg: "I'd like an online store like your demo." },
       { id: "site", label: "A business website", msg: "I'd like a website for my business." },
       { id: "redo", label: "A redesign", msg: "I'd like to redesign my current website." },
-    ], extrasLabel: "Add to the brief", extras: ["Several languages", "Online payments", "Admin panel", "Mobile-first design"], nameLabel: "Your name", namePh: "Optional", msgLabel: "Your message", greet: "Hi!", extrasIntro: "It should include:", signoff: "Thanks,", wa: "Send on WhatsApp", mail: "Send by email", subject: "Website project" },
+    ], extrasLabel: "Contents", extras: ["Several languages", "Online payments", "Admin panel", "Mobile-first design"], nameLabel: "Your name", namePh: "Optional", msgLabel: "Note", greet: "Hi!", extrasIntro: "It should include:", signoff: "Thanks,", wa: "Dispatch on WhatsApp", mail: "Dispatch by email", subject: "Website project" },
   },
   fr: {
-    eyebrow: "Contact", title: "Créons le vôtre", lead: "Choisissez un canal, ou rédigez votre message à droite et envoyez-le en un geste.",
+    eyebrow: "Contact", title: "Créons le vôtre", lead: "Remplissez l'étiquette, collez-la sur la boîte, expédiez. Votre projet arrive dans ma boîte.",
     channels: { email: "E-mail", whatsapp: "WhatsApp", portfolio: "Portfolio" },
     note: "Je réponds dès que possible.",
-    b: { title: "Rédigez votre message", kindsLabel: "De quoi avez-vous besoin ?", kinds: [
+    b: { from: "De", to: "À", route: "Algérie → partout", service: "Service", stamp: "Réponse rapide", title: "Étiquette d'expédition", kindsLabel: "De quoi avez-vous besoin ?", kinds: [
       { id: "store", label: "Une boutique en ligne", msg: "Je voudrais une boutique en ligne comme votre démo." },
       { id: "site", label: "Un site d'entreprise", msg: "Je voudrais un site web pour mon activité." },
       { id: "redo", label: "Une refonte", msg: "Je voudrais refondre mon site actuel." },
-    ], extrasLabel: "Ajoutez au brief", extras: ["Plusieurs langues", "Paiement en ligne", "Panneau d'administration", "Design mobile d'abord"], nameLabel: "Votre nom", namePh: "Facultatif", msgLabel: "Votre message", greet: "Bonjour !", extrasIntro: "Il doit inclure :", signoff: "Merci,", wa: "Envoyer sur WhatsApp", mail: "Envoyer par e-mail", subject: "Projet de site web" },
+    ], extrasLabel: "Contenu", extras: ["Plusieurs langues", "Paiement en ligne", "Panneau d'administration", "Design mobile d'abord"], nameLabel: "Votre nom", namePh: "Facultatif", msgLabel: "Note", greet: "Bonjour !", extrasIntro: "Il doit inclure :", signoff: "Merci,", wa: "Expédier par WhatsApp", mail: "Expédier par e-mail", subject: "Projet de site web" },
   },
   ar: {
-    eyebrow: "تواصل معنا", title: "لنبنِ متجرك", lead: "اختر قناة، أو اكتب رسالتك على اليمين وأرسلها بضغطة واحدة.",
+    eyebrow: "تواصل معنا", title: "لنبنِ متجرك", lead: "املأ الملصق، ألصقه على العلبة، وأرسلها. مشروعك يصل إلى بريدي.",
     channels: { email: "البريد", whatsapp: "واتساب", portfolio: "معرض الأعمال" },
     note: "أرد في أقرب وقت ممكن.",
-    b: { title: "جهّز رسالتك", kindsLabel: "ماذا تحتاج؟", kinds: [
+    b: { from: "من", to: "إلى", route: "الجزائر ← إلى أي مكان", service: "الخدمة", stamp: "رد سريع", title: "ملصق الشحن", kindsLabel: "ماذا تحتاج؟", kinds: [
       { id: "store", label: "متجر إلكتروني", msg: "أريد متجراً إلكترونياً مثل متجرك التجريبي." },
       { id: "site", label: "موقع لنشاطي", msg: "أريد موقعاً لنشاطي التجاري." },
       { id: "redo", label: "إعادة تصميم", msg: "أريد إعادة تصميم موقعي الحالي." },
-    ], extrasLabel: "أضف إلى الطلب", extras: ["عدة لغات", "دفع إلكتروني", "لوحة إدارة", "تصميم للهاتف أولاً"], nameLabel: "اسمك", namePh: "اختياري", msgLabel: "رسالتك", greet: "مرحباً!", extrasIntro: "أريد أن يشمل:", signoff: "شكراً،", wa: "أرسل عبر واتساب", mail: "أرسل بالبريد", subject: "مشروع موقع" },
+    ], extrasLabel: "المحتويات", extras: ["عدة لغات", "دفع إلكتروني", "لوحة إدارة", "تصميم للهاتف أولاً"], nameLabel: "اسمك", namePh: "اختياري", msgLabel: "ملاحظة", greet: "مرحباً!", extrasIntro: "أريد أن يشمل:", signoff: "شكراً،", wa: "أرسل عبر واتساب", mail: "أرسل بالبريد", subject: "مشروع موقع" },
   },
 };
 
