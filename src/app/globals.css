@@ -284,7 +284,7 @@ html:has(dialog[open]) {
 html:lang(ar) * {
   letter-spacing: normal;
 }
-html:lang(ar) .display:not(.brand) {
+html:lang(ar) :is(.display, .section-title):not(.brand) {
   /* Line pitch close to the Latin headlines (Anton is 0.92). The long tails (ي ى ج ع) get their room from the
      padding below the whole block, not from tall lines, so multi-line headings stay as tight as in English. */
   line-height: 1.2;
@@ -293,6 +293,19 @@ html:lang(ar) .display:not(.brand) {
   /* a thin outline makes the strokes coarser and heavier, like Anton's blunt cut */
   -webkit-text-stroke: 0.025em currentColor;
   paint-order: stroke fill;
+}
+/* Each text block takes its direction from its first letter, so a full stop or comma closes an Arabic sentence on the correct side
+   even though the page layout stays left-to-right. */
+@layer base {
+  html:lang(ar) :is(p, h1, h2, h3, h4, dd, dt) {
+    unicode-bidi: plaintext;
+    text-align: left; /* the layout stays left-to-right; utilities such as text-center still win (they sit in a later layer) */
+  }
+  /* the demo note is a flex row, so its text is a box of its own and needs the same rule */
+  html:lang(ar) [role="note"] > span:last-child {
+    unicode-bidi: plaintext;
+    text-align: left;
+  }
 }
 html:lang(ar) h1,
 html:lang(ar) h2 {
