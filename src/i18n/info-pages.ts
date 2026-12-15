@@ -8,20 +8,153 @@ export type InfoPage = { title: string; intro: string; sections: Section[] };
 export const infoSlugs = ["about", "shipping-returns", "size-guide", "faq", "contact", "privacy", "terms"] as const;
 export type InfoSlug = (typeof infoSlugs)[number];
 
-/** EU size → foot length in cm, for the size guide table. */
-export const sizeChart: [string, string][] = [
-  ["40", "25.5"],
-  ["41", "26.0"],
-  ["42", "26.7"],
-  ["43", "27.3"],
-  ["44", "28.0"],
-  ["45", "28.7"],
+/**
+ * Men's sizes for the size guide: EU size, foot length in cm, and the usual US and UK equivalents.
+ * US and UK are approximate (brands differ by half a size), the cm column is what to trust.
+ */
+export type SizeRow = { eu: string; cm: number; us: string; uk: string };
+export const sizeChart: SizeRow[] = [
+  { eu: "40", cm: 25.5, us: "7", uk: "6" },
+  { eu: "41", cm: 26.0, us: "8", uk: "7" },
+  { eu: "42", cm: 26.7, us: "8.5", uk: "7.5" },
+  { eu: "43", cm: 27.3, us: "9.5", uk: "8.5" },
+  { eu: "44", cm: 28.0, us: "10", uk: "9" },
+  { eu: "45", cm: 28.7, us: "11", uk: "10" },
 ];
 
-export const sizeChartHead: Record<Locale, [string, string]> = {
-  en: ["EU size", "Foot length (cm)"],
-  fr: ["Taille EU", "Longueur du pied (cm)"],
-  ar: ["المقاس الأوروبي", "طول القدم (سم)"],
+/** Words for the designed size guide page: measuring steps, the size finder, the table, tips and the closing call to action. */
+export type SizeGuideCopy = {
+  eyebrow: string;
+  diagramCaption: string;
+  stepsTitle: string;
+  steps: { h: string; p: string }[];
+  chartTitle: string;
+  chartIntro: string;
+  cols: { eu: string; cm: string; inch: string; us: string; uk: string };
+  chartNote: string;
+  finder: {
+    title: string;
+    label: string;
+    placeholder: string;
+    unit: string;
+    hint: string;
+    yourSize: string;
+    rounded: string;
+    invalid: string;
+    below: string;
+    above: string;
+  };
+  tipsTitle: string;
+  tips: { h: string; p: string }[];
+  cta: { title: string; text: string };
+};
+
+export const sizeGuideCopy: Record<Locale, SizeGuideCopy> = {
+  en: {
+    eyebrow: "Find your fit",
+    diagramCaption: "Foot length runs from the back of the heel to the tip of the longest toe.",
+    stepsTitle: "How to measure",
+    steps: [
+      { h: "Set up", p: "Tape a sheet of paper to a hard floor with one short edge against a wall." },
+      { h: "Stand", p: "Put your heel against the wall and stand on the paper with your weight evenly on both feet." },
+      { h: "Mark", p: "Mark the tip of your longest toe. It is not always the big toe." },
+      { h: "Measure", p: "Step away and measure from the paper's edge at the wall to your mark, in centimeters." },
+    ],
+    chartTitle: "Size chart",
+    chartIntro: "Type your foot length to find your size, or read it off the table. Between two sizes, take the larger one.",
+    cols: { eu: "EU", cm: "Foot (cm)", inch: "Foot (in)", us: "US", uk: "UK" },
+    chartNote: "Men's sizing. US and UK sizes are approximate and can differ by half a size between brands: go by the length in centimeters.",
+    finder: {
+      title: "Size finder",
+      label: "Foot length",
+      placeholder: "e.g. 26.5",
+      unit: "cm",
+      hint: "Use your longer foot.",
+      yourSize: "Your size",
+      rounded: "Your length falls between two sizes, so we picked the larger one.",
+      invalid: "Enter a length between 15 and 40 cm.",
+      below: "Your foot is shorter than our smallest size (EU {size}).",
+      above: "Your foot is longer than our largest size (EU {size}).",
+    },
+    tipsTitle: "Good to know",
+    tips: [
+      { h: "Measure both feet", p: "Feet are rarely identical. Use the longer one." },
+      { h: "Measure in the evening", p: "Feet swell during the day and are at their largest at night." },
+      { h: "Wear your usual socks", p: "Measure with the socks you will wear with the shoes." },
+      { h: "Wide foot?", p: "If your feet are wide or high-arched, go up one size." },
+    ],
+    cta: { title: "Still not sure?", text: "Unworn pairs can be returned within 30 days, so you can swap for another size." },
+  },
+  fr: {
+    eyebrow: "Trouvez votre taille",
+    diagramCaption: "La longueur du pied va de l'arrière du talon au bout de l'orteil le plus long.",
+    stepsTitle: "Comment mesurer",
+    steps: [
+      { h: "Préparez", p: "Fixez une feuille sur un sol dur, un petit côté contre un mur." },
+      { h: "Placez-vous", p: "Posez le talon contre le mur et tenez-vous sur la feuille, le poids réparti sur les deux pieds." },
+      { h: "Marquez", p: "Marquez le bout de votre orteil le plus long. Ce n'est pas toujours le gros orteil." },
+      { h: "Mesurez", p: "Écartez-vous et mesurez, en centimètres, du bord de la feuille contre le mur jusqu'à votre repère." },
+    ],
+    chartTitle: "Tableau des tailles",
+    chartIntro: "Saisissez la longueur de votre pied pour trouver votre taille, ou lisez-la dans le tableau. Entre deux tailles, prenez la plus grande.",
+    cols: { eu: "EU", cm: "Pied (cm)", inch: "Pied (po)", us: "US", uk: "UK" },
+    chartNote: "Tailles homme. Les tailles US et UK sont approximatives et peuvent varier d'une demi-taille selon les marques : fiez-vous à la longueur en centimètres.",
+    finder: {
+      title: "Trouveur de taille",
+      label: "Longueur du pied",
+      placeholder: "ex. 26,5",
+      unit: "cm",
+      hint: "Prenez votre pied le plus long.",
+      yourSize: "Votre taille",
+      rounded: "Votre longueur se situe entre deux tailles : nous avons pris la plus grande.",
+      invalid: "Saisissez une longueur entre 15 et 40 cm.",
+      below: "Votre pied est plus court que notre plus petite taille (EU {size}).",
+      above: "Votre pied est plus long que notre plus grande taille (EU {size}).",
+    },
+    tipsTitle: "Bon à savoir",
+    tips: [
+      { h: "Mesurez les deux pieds", p: "Les pieds sont rarement identiques. Gardez le plus long." },
+      { h: "Mesurez le soir", p: "Les pieds gonflent dans la journée et sont les plus grands le soir." },
+      { h: "Gardez vos chaussettes habituelles", p: "Mesurez avec les chaussettes que vous porterez avec les chaussures." },
+      { h: "Pied large ?", p: "Si vos pieds sont larges ou à voûte haute, prenez une taille au-dessus." },
+    ],
+    cta: { title: "Toujours un doute ?", text: "Les paires non portées peuvent être retournées sous 30 jours : vous pouvez échanger contre une autre taille." },
+  },
+  ar: {
+    eyebrow: "اعثر على مقاسك",
+    diagramCaption: "يُقاس طول القدم من مؤخرة الكعب إلى طرف أطول إصبع.",
+    stepsTitle: "كيف تقيس",
+    steps: [
+      { h: "التحضير", p: "ثبّت ورقة على أرضية صلبة بحيث يلامس أحد جانبيها القصيرين الجدار." },
+      { h: "قف", p: "ضع كعبك على الجدار وقف على الورقة مع توزيع وزنك على القدمين بالتساوي." },
+      { h: "علّم", p: "ضع علامة عند طرف أطول إصبع في قدمك. وليس بالضرورة أن يكون الإصبع الكبير." },
+      { h: "قِس", p: "ابتعد عن الورقة، ثم قس بالسنتيمتر من حافة الورقة عند الجدار حتى العلامة." },
+    ],
+    chartTitle: "جدول المقاسات",
+    chartIntro: "اكتب طول قدمك لنعرف مقاسك، أو اقرأه من الجدول. إن كنت بين مقاسين فاختر الأكبر.",
+    cols: { eu: "الأوروبي", cm: "القدم (سم)", inch: "القدم (بوصة)", us: "الأمريكي", uk: "البريطاني" },
+    chartNote: "مقاسات الرجال. المقاسان الأمريكي والبريطاني تقريبيان وقد يختلفان بنصف مقاس بين الماركات، فاعتمد على الطول بالسنتيمتر.",
+    finder: {
+      title: "أداة تحديد المقاس",
+      label: "طول القدم",
+      placeholder: "مثال 26.5",
+      unit: "سم",
+      hint: "استعمل القدم الأطول.",
+      yourSize: "مقاسك",
+      rounded: "طولك بين مقاسين، فاخترنا لك الأكبر.",
+      invalid: "أدخل طولاً بين 15 و40 سم.",
+      below: "قدمك أقصر من أصغر مقاس لدينا (EU {size}).",
+      above: "قدمك أطول من أكبر مقاس لدينا (EU {size}).",
+    },
+    tipsTitle: "من المفيد أن تعرف",
+    tips: [
+      { h: "قس القدمين معاً", p: "نادراً ما تتطابق القدمان. اعتمد الأطول منهما." },
+      { h: "قس في المساء", p: "تنتفخ القدمان خلال اليوم وتكونان في أكبر حجم لهما ليلاً." },
+      { h: "البس جوربك المعتاد", p: "قس بالجورب الذي ستلبسه مع الحذاء." },
+      { h: "قدم عريضة؟", p: "إن كانت قدمك عريضة أو مقوّسة، فاختر مقاساً أكبر." },
+    ],
+    cta: { title: "ما زلت غير متأكد؟", text: "يمكن إرجاع الأحذية غير المستعملة خلال 30 يوماً، فيمكنك استبدالها بمقاس آخر." },
+  },
 };
 
 /** Extra copy for the designed About page (stats, feature cards, call to action). */
@@ -111,9 +244,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
     "size-guide": {
       title: "Size guide",
       intro: "Measure your foot and pick the matching size. If you are between two sizes, choose the larger one.",
-      sections: [
-        { h: "How to measure", p: ["Stand on a sheet of paper, mark the heel and the longest toe, and measure the distance in centimeters.", "Measure in the evening, when feet are at their largest."] },
-      ],
+      sections: [], // the page is built from sizeGuideCopy (steps, finder, table, tips)
     },
     faq: {
       title: "Frequently asked questions",
@@ -173,9 +304,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
     "size-guide": {
       title: "Guide des tailles",
       intro: "Mesurez votre pied et choisissez la taille correspondante. Entre deux tailles, prenez la plus grande.",
-      sections: [
-        { h: "Comment mesurer", p: ["Placez-vous sur une feuille, marquez le talon et l'orteil le plus long, puis mesurez la distance en centimètres.", "Mesurez le soir, quand les pieds sont les plus grands."] },
-      ],
+      sections: [],
     },
     faq: {
       title: "Questions fréquentes",
@@ -235,9 +364,7 @@ export const infoPages: Record<Locale, Record<InfoSlug, InfoPage>> = {
     "size-guide": {
       title: "دليل المقاسات",
       intro: "قس قدمك واختر المقاس المناسب. إن كنت بين مقاسين فاختر الأكبر.",
-      sections: [
-        { h: "كيف تقيس", p: ["قف على ورقة، وضع علامة عند الكعب وعند أطول إصبع، ثم قس المسافة بالسنتيمتر.", "قس في المساء، حين تكون القدم في أكبر حجم لها."] },
-      ],
+      sections: [],
     },
     faq: {
       title: "الأسئلة الشائعة",

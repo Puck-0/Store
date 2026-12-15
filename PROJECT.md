@@ -152,3 +152,8 @@ Next.js (App Router) + TypeScript + Tailwind + Supabase (قاعدة البيان
 - أُضيفت 4 صور Reebok في `public/products/` (Club C 85 أسود وChalk، Classic Leather أسود وأبيض).
 - `supabase/phase11.sql` يربط الصور ويعيد تسمية لون Club C الثاني إلى Chalk ويضع تخفيضات تجريبية (يُشغَّل مرة واحدة).
 - بلا صور بعد: Aero Run وCourt Classic وTrail Peak (سطر إخفائها اختياري في آخر `phase11.sql`).
+
+
+## ملاحظة (2026-12-15): صفحة دليل المقاسات
+- أُعيد تصميم `/size-guide` بمكونات خاصة في `src/components/size-guide/`: رسم توضيحي في الترويسة، أربع خطوات قياس برسوم SVG بألوان المتجر (`illustrations.tsx`)، أداة تحديد المقاس مع الجدول (`size-chart.tsx`، تُظهر الصف المناسب)، نصائح، ودعوة للتسوق. النصوص بالثلاث لغات في `sizeGuideCopy` داخل `src/i18n/info-pages.ts`.
+- الجدول صار يضم الإنش والمقاسين الأمريكي والبريطاني (تقريبيان، للرجال). لم تُفحص على جهاز فعلي.
