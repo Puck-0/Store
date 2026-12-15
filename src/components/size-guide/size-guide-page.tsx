@@ -20,12 +20,12 @@ export async function SizeGuidePage({ page, locale }: { page: InfoPage; locale: 
   const copy = sizeGuideCopy[locale];
 
   return (
-    <main className="flex flex-col">
+    <main className="flex flex-col overflow-x-clip">
       {/* Header */}
       <div className="on-frame texture-grid relative overflow-hidden bg-frame text-frame-fg">
         <div aria-hidden className="absolute inset-y-0 end-0 hidden w-[30%] bg-blue [clip-path:polygon(34%_0,100%_0,100%_100%,0_100%)] md:block" />
         <div aria-hidden className="absolute inset-y-0 end-0 hidden w-[24%] bg-lime [clip-path:polygon(36%_0,100%_0,100%_100%,0_100%)] md:block" />
-        <div className="container-page relative grid items-center gap-10 pb-14 pt-14 sm:pb-20 sm:pt-20 md:grid-cols-[1fr_minmax(0,17rem)] lg:grid-cols-[1fr_minmax(0,20rem)] lg:gap-16">
+        <div className="container-page relative grid items-center gap-10 pb-14 pt-14 sm:pb-20 sm:pt-20 grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-16">
           <div className="flex flex-col gap-6">
             <p className="eyebrow text-lime">{copy.eyebrow}</p>
             <h1 className="display text-[clamp(3.5rem,13vw,9rem)] italic">{page.title}</h1>
@@ -55,7 +55,7 @@ export async function SizeGuidePage({ page, locale }: { page: InfoPage; locale: 
             <h2 className="section-title">{copy.stepsTitle}</h2>
             <p className="text-lg text-muted md:hidden">{copy.diagramCaption}</p>
           </Reveal>
-          <ol className="grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid grid-cols-1 gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {copy.steps.map((s, i) => {
               const Art = stepArt[i];
               return (
@@ -89,7 +89,7 @@ export async function SizeGuidePage({ page, locale }: { page: InfoPage; locale: 
           <Reveal>
             <h2 className="section-title">{copy.tipsTitle}</h2>
           </Reveal>
-          <ul className="grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {copy.tips.map((tip, i) => (
               <li key={tip.h} className="group relative flex flex-col gap-3 bg-surface p-6 transition-colors duration-200 hover:bg-ink hover:text-chalk sm:p-8">
                 <span className="tech text-sm font-bold text-blue transition-colors group-hover:text-lime">{pad(i + 1)}</span>
