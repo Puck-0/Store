@@ -89,18 +89,26 @@ export async function ProductGrid({ products, layout = "wide", priorityCount = 0
                   {inStock(p) && left > 0 && left <= 3 && <span className="border border-ink bg-surface px-2 py-1 text-ink">{t.lastPieces(left)}</span>}
                   {!inStock(p) && <span className="bg-ink px-2 py-1 text-chalk">{t.soldOut}</span>}
                 </span>
+                {colors.length > 0 && (
+                  <span className="absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-full bg-surface/90 px-2 py-1.5 shadow-sm ring-1 ring-black/10 backdrop-blur-sm sm:bottom-2.5 sm:start-2.5" aria-hidden>
+                    {colors.map((c, i) => {
+                      const soldOut = !c.variants.some((v) => v.stock > 0);
+                      return (
+                        <span
+                          key={c.id}
+                          title={c.name}
+                          className={`size-3.5 rounded-full border border-black/25 transition-transform duration-200 group-hover:scale-125 sm:size-4 ${soldOut ? "opacity-30" : ""}`}
+                          style={{ background: c.hex, transitionDelay: `${i * 40}ms` }}
+                        />
+                      );
+                    })}
+                    {p.product_colors.length > colors.length && <span className="tech text-[0.65rem] font-bold text-ink">+{p.product_colors.length - colors.length}</span>}
+                  </span>
+                )}
                 {brand && <BrandCorner name={brand.name} logo={logo} accent={brandInfo(brand.name)?.accent} />}
               </span>
               <span className="flex flex-col gap-1.5">
                 <span className="font-heading text-sm font-extrabold uppercase leading-snug tracking-wide">{p.name}</span>
-                {colors.length > 1 && (
-                  <span className="flex items-center gap-1" aria-hidden>
-                    {colors.map((c) => (
-                      <span key={c.id} className="size-3 rounded-full border border-black/20" style={{ background: c.hex }} />
-                    ))}
-                    {p.product_colors.length > colors.length && <span className="tech text-xs text-muted">+{p.product_colors.length - colors.length}</span>}
-                  </span>
-                )}
                 <Price cents={p.price_cents} discount={p.discount_percent} />
               </span>
             </Link>
