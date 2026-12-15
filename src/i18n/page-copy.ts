@@ -8,6 +8,7 @@ export type ContactCopy = {
   b: { from: string; to: string; route: string; service: string; stamp: string; title: string; kindsLabel: string; kinds: { id: string; label: string; msg: string }[]; extrasLabel: string; extras: string[]; nameLabel: string; namePh: string; msgLabel: string; greet: string; extrasIntro: string; signoff: string; wa: string; mail: string; subject: string };
 };
 export type FaqCopy = {
+  demo: { badge: string; text: string }; maker: { title: string; text: string };
   eyebrow: string; search: string; all: string; count: string; emptyTitle: string; emptyText: string; contact: string;
   cats: { id: string; label: string }[]; items: { c: string; q: string; a: string }[];
 };
@@ -54,6 +55,8 @@ export const contactCopy: Record<Locale, ContactCopy> = {
 
 export const faqCopy: Record<Locale, FaqCopy> = {
   en: {
+    demo: { badge: "Demo store", text: "Nothing here is really sold or shipped. This site is a design and development showcase, so these answers explain how the demo works." },
+    maker: { title: "Built by AbdElSalame Selimane", text: "I designed and developed this store as a portfolio project. Want one for your business? Reach me here." },
     eyebrow: "Help centre", search: "Search the questions", all: "All", count: "{n} answers", emptyTitle: "No answer found", emptyText: "Try other words, or ask directly.", contact: "Contact",
     cats: [{ id: "order", label: "Ordering" }, { id: "pay", label: "Payment" }, { id: "ship", label: "Delivery & fit" }, { id: "demo", label: "This demo" }],
     items: [
@@ -65,9 +68,13 @@ export const faqCopy: Record<Locale, FaqCopy> = {
       { c: "ship", q: "Can I return a pair?", a: "Yes, unworn pairs in their original box within 30 days of delivery. Refunds go back to the original payment method." },
       { c: "ship", q: "How do I know my size?", a: "Measure your foot with the size guide, and check the sizes listed on each product page." },
       { c: "demo", q: "Is this a real shop?", a: "No. It is a design and development showcase: the shoes, prices and policies are examples, and nothing is sold or shipped." },
+      { c: "demo", q: "Who built this store?", a: "AbdElSalame Selimane, a web designer and developer. His email, WhatsApp and portfolio are at the bottom of this page." },
+      { c: "demo", q: "Can I get a store like this?", a: "Yes. Write with your idea: your brand, products and languages. Use the email or WhatsApp links below, or see more work in the portfolio." },
     ],
   },
   fr: {
+    demo: { badge: "Boutique démo", text: "Rien ici n'est réellement vendu ni expédié. Ce site est une vitrine de design et de développement : ces réponses expliquent le fonctionnement de la démo." },
+    maker: { title: "Conçu par AbdElSalame Selimane", text: "J'ai conçu et développé cette boutique comme projet de portfolio. Envie d'une boutique pour votre activité ? Contactez-moi ici." },
     eyebrow: "Centre d'aide", search: "Rechercher une question", all: "Toutes", count: "{n} réponses", emptyTitle: "Aucune réponse trouvée", emptyText: "Essayez d'autres mots, ou écrivez-nous.", contact: "Contact",
     cats: [{ id: "order", label: "Commande" }, { id: "pay", label: "Paiement" }, { id: "ship", label: "Livraison et taille" }, { id: "demo", label: "Cette démo" }],
     items: [
@@ -79,9 +86,13 @@ export const faqCopy: Record<Locale, FaqCopy> = {
       { c: "ship", q: "Puis-je retourner une paire ?", a: "Oui, les paires non portées, dans leur boîte d'origine, sous 30 jours après la livraison. Le remboursement se fait sur le moyen de paiement d'origine." },
       { c: "ship", q: "Comment connaître ma taille ?", a: "Mesurez votre pied avec le guide des tailles et consultez les tailles indiquées sur chaque fiche produit." },
       { c: "demo", q: "Est-ce une vraie boutique ?", a: "Non. C'est une vitrine de design et de développement : les chaussures, prix et politiques sont des exemples, rien n'est vendu ni expédié." },
+      { c: "demo", q: "Qui a créé cette boutique ?", a: "AbdElSalame Selimane, concepteur et développeur web. Son e-mail, son WhatsApp et son portfolio sont en bas de cette page." },
+      { c: "demo", q: "Puis-je avoir une boutique comme celle-ci ?", a: "Oui. Écrivez avec votre idée : votre marque, vos produits et vos langues. Utilisez les liens e-mail ou WhatsApp ci-dessous, ou découvrez d'autres réalisations dans le portfolio." },
     ],
   },
   ar: {
+    demo: { badge: "متجر تجريبي", text: "لا يُباع ولا يُشحن أي شيء هنا فعلاً. هذا الموقع واجهة لعرض التصميم والتطوير، وهذه الإجابات تشرح كيف يعمل العرض." },
+    maker: { title: "من تصميم وتطوير عبد السلام سليمان", text: "صممت هذا المتجر وطورته كمشروع في معرض أعمالي. تريد متجراً لنشاطك؟ تواصل معي من هنا." },
     eyebrow: "مركز المساعدة", search: "ابحث في الأسئلة", all: "الكل", count: "{n} إجابات", emptyTitle: "لم نجد إجابة", emptyText: "جرّب كلمات أخرى، أو اسألنا مباشرة.", contact: "تواصل معنا",
     cats: [{ id: "order", label: "الطلب" }, { id: "pay", label: "الدفع" }, { id: "ship", label: "التوصيل والمقاس" }, { id: "demo", label: "هذا العرض" }],
     items: [
@@ -93,6 +104,8 @@ export const faqCopy: Record<Locale, FaqCopy> = {
       { c: "ship", q: "هل أستطيع إرجاع حذاء؟", a: "نعم، الأحذية غير المستعملة في علبتها الأصلية خلال 30 يوماً من التسليم. يعود المبلغ إلى وسيلة الدفع الأصلية." },
       { c: "ship", q: "كيف أعرف مقاسي؟", a: "قس قدمك بدليل المقاسات، وراجع المقاسات المعروضة في صفحة كل منتج." },
       { c: "demo", q: "هل هذا متجر حقيقي؟", a: "لا. هو واجهة لعرض التصميم والتطوير: الأحذية والأسعار والسياسات أمثلة، ولا يُباع ولا يُشحن شيء." },
+      { c: "demo", q: "من صنع هذا المتجر؟", a: "عبد السلام سليمان، مصمم ومطور مواقع. بريده وواتساب ومعرض أعماله في أسفل هذه الصفحة." },
+      { c: "demo", q: "هل أستطيع الحصول على متجر مثل هذا؟", a: "نعم. راسلني بفكرتك: علامتك ومنتجاتك ولغاتك. استعمل روابط البريد أو واتساب أدناه، أو شاهد المزيد في معرض الأعمال." },
     ],
   },
 };

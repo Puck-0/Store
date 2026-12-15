@@ -7,7 +7,7 @@ import type { FaqCopy } from "@/i18n/page-copy";
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Search box, category filter and the answers. Answers are native <details>, so they work without scripts and by keyboard. */
-export function FaqView({ copy, title }: { copy: FaqCopy; title: string }) {
+export function FaqView({ copy, title, banner }: { copy: FaqCopy; title: string; banner?: React.ReactNode }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("all");
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -36,6 +36,8 @@ export function FaqView({ copy, title }: { copy: FaqCopy; title: string }) {
           </label>
         </div>
       </div>
+
+      {banner}
 
       <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-8 py-10 sm:py-14 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
         <nav aria-label={copy.eyebrow} className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
