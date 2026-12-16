@@ -25,6 +25,26 @@ type Detail = {
   };
 };
 
+/** Dark hero band: the title with an outlined echo and the number of pairs. */
+export function CartHeader({ title }: { title: string }) {
+  const { ready, lines } = useCart();
+  const count = lines.reduce((sum, l) => sum + l.quantity, 0);
+  return (
+    <header className="ct-hero on-frame">
+      <div className="container-page ct-hero-in">
+        <h1 className="display ct-title italic" data-text={title}>
+          {title}
+        </h1>
+        {ready && count > 0 && (
+          <span className="ct-count display" dir="ltr" aria-hidden>
+            {String(count).padStart(2, "0")}
+          </span>
+        )}
+      </div>
+    </header>
+  );
+}
+
 export function CartView() {
   const t = useT();
   const locale = useLocale();
@@ -160,32 +180,50 @@ export function CartView() {
   const freeFrom = settings.freeShippingFromCents;
   const toFree = freeFrom - (subtotal - discount);
   const checkoutButton = (
-    <button type="button" disabled={!canCheckout || busy} onClick={pay} className="btn-primary min-h-14 w-full text-base">
-      {busy ? t.redirecting : t.checkout}
+    <button type="button" disabled={!canCheckout || busy} onClick={pay} className="btn-primary pv-buy">
+      <span>{busy ? t.redirecting : t.checkout}</span>
+      <span aria-hidden className="pv-go">
+        →
+      </span>
     </button>
   );
+  const pct = freeFrom > 0 ? Math.min(100, Math.max(0, ((subtotal - discount) / freeFrom) * 100)) : 0;
 
   return (
     <div className="grid gap-10 pb-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14 lg:pb-0">
       <div className="flex flex-col gap-4">
         {error && <p role="alert" className="text-danger">{t.cartFailed}</p>}
-        <ul className="divide-y divide-foreground border-y border-foreground">
+        <ul className="ct-list">
           {rows.map((r) => {
             const max = r.detail ? Math.min(r.detail.stock, MAX_PER_ITEM) : 0;
             const quantity = r.available ? Math.min(r.quantity, max) : 0;
-            return (
-              <li key={r.variantId} aria-label={r.product?.name ?? t.unavailable} className={`flex gap-4 py-5 ${r.product && !r.available ? "opacity-60" : ""}`}>
-                <span className="relative block size-24 shrink-0 overflow-hidden bg-surface sm:size-32">
-                  {r.detail?.product_colors.images[0] && <Image src={r.detail.product_colors.images[0]} alt="" fill sizes="128px" className="object-contain p-2" />}
+            const priceBlock = (cls: string) =>
+              r.available && (
+                <span className={`ct-price font-heading tabular-nums ${cls}`}>
+                  <strong>{money(r.price * quantity)}</strong>
+                  {quantity > 1 && (
+                    <small>
+                      {money(r.price)} × {quantity}
+                    </small>
+                  )}
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              );
+            return (
+              <li key={r.variantId} aria-label={r.product?.name ?? t.unavailable} className={`ct-item ${r.product && !r.available ? "ct-item--off" : ""}`}>
+                <span className="ct-thumb">
+                  {r.detail?.product_colors.images[0] && <Image src={r.detail.product_colors.images[0]} alt="" fill sizes="144px" className="object-contain p-2 mix-blend-multiply" />}
+                </span>
+                <div className="ct-info">
                   {r.product ? (
                     <>
-                      <Link href={`/products/${r.product.slug}`} className="font-heading text-sm font-extrabold uppercase tracking-wide hover:text-accent">
+                      <Link href={`/products/${r.product.slug}`} className="ct-name display">
                         {r.product.name}
                       </Link>
-                      <span className="text-sm text-muted">
-                        {r.detail.product_colors.name} · {t.size} <span className="tech">{r.detail.size}</span>
+                      <span className="ct-chips">
+                        <span className="ct-chip">{r.detail.product_colors.name}</span>
+                        <span className="ct-chip ct-chip--solid">
+                          {t.size} <span className="tech">{r.detail.size}</span>
+                        </span>
                       </span>
                     </>
                   ) : (
@@ -193,77 +231,87 @@ export function CartView() {
                   )}
                   {r.product && !r.available && <span className="font-semibold text-danger">{t.soldOut}</span>}
                   {r.tooMany && <span className="font-semibold text-sale">⚠ {t.onlyLeft(r.detail.stock)}</span>}
-                  {r.available && <span className="font-heading font-extrabold tabular-nums sm:hidden">{money(r.price * quantity)}</span>}
-                  <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {priceBlock("ct-price--m")}
+                  <div className="ct-controls">
                     {r.available && (
-                      <div className="inline-flex items-center border border-foreground" role="group" aria-label={t.quantity}>
-                        <button type="button" aria-label="−" disabled={quantity <= 1} onClick={() => setQuantity(r.variantId, quantity - 1)} className="grid size-11 place-items-center text-xl hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground">
+                      <div className="ct-qty" role="group" aria-label={t.quantity}>
+                        <button type="button" aria-label="−" disabled={quantity <= 1} onClick={() => setQuantity(r.variantId, quantity - 1)}>
                           −
                         </button>
-                        <span className="tech w-8 text-center" aria-live="polite">{quantity}</span>
-                        <button type="button" aria-label="+" disabled={quantity >= max} onClick={() => setQuantity(r.variantId, quantity + 1)} className="grid size-11 place-items-center text-xl hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground">
+                        <output className="tech" aria-live="polite">{quantity}</output>
+                        <button type="button" aria-label="+" disabled={quantity >= max} onClick={() => setQuantity(r.variantId, quantity + 1)}>
                           +
                         </button>
                       </div>
                     )}
-                    <button type="button" onClick={() => setQuantity(r.variantId, 0)} className="inline-flex min-h-11 items-center px-1 text-sm underline underline-offset-4 hover:text-danger">
+                    <button type="button" onClick={() => setQuantity(r.variantId, 0)} className="ct-remove">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                      </svg>
                       {t.remove}
                     </button>
                   </div>
                 </div>
-                {r.available && <span className="hidden font-heading font-extrabold tabular-nums sm:block">{money(r.price * quantity)}</span>}
+                {priceBlock("ct-price--d")}
               </li>
             );
           })}
         </ul>
       </div>
 
-      <aside aria-label={t.orderSummary} className="flex flex-col gap-5 self-start bg-surface p-5 sm:p-7 lg:sticky lg:top-24">
-        <h2 className="font-heading text-sm font-extrabold uppercase tracking-[0.18em]">{t.orderSummary}</h2>
+      <aside aria-label={t.orderSummary} className="ct-receipt on-frame self-start lg:sticky lg:top-24">
+        <h2 className="pv-label font-heading text-sm font-extrabold uppercase tracking-[0.18em]">{t.orderSummary}</h2>
 
         {freeFrom > 0 && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <p className="text-sm font-semibold">{toFree > 0 ? t.freeShipAdd(money(toFree)) : t.freeShipUnlocked}</p>
-            <div className="h-1.5 bg-foreground/15" aria-hidden>
-              <div className="h-full bg-accent transition-all" style={{ width: `${Math.min(100, Math.max(0, ((subtotal - discount) / freeFrom) * 100))}%` }} />
+            <div className="ct-track" aria-hidden>
+              <div className="ct-fill" style={{ width: `${pct}%` }} />
+              <span className="ct-truck" style={{ left: `${Math.min(94, Math.max(6, pct))}%` }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z" />
+                  <circle cx="7" cy="18" r="2" />
+                  <circle cx="17" cy="18" r="2" />
+                </svg>
+              </span>
             </div>
           </div>
         )}
 
-        <dl className="flex flex-col gap-2">
-          <div className="flex justify-between">
+        <dl className="ct-lines">
+          <div className="ct-line">
             <dt>{t.subtotal}</dt>
-            <dd className="tabular-nums">{money(subtotal)}</dd>
+            <dd>{money(subtotal)}</dd>
           </div>
           {useMember && member && (
-            <div className="flex justify-between text-success">
+            <div className="ct-line ct-save">
               <dt>
                 {t.memberDiscount.replace("{tier}", tierName)} · {member.percent}%
               </dt>
-              <dd className="tabular-nums">-{money(discount)}</dd>
+              <dd>-{money(discount)}</dd>
             </div>
           )}
           {coupon && (
-            <div className={`flex justify-between ${useMember ? "text-muted" : "text-success"}`}>
+            <div className={`ct-line ${useMember ? "text-muted" : "ct-save"}`}>
               <dt>
                 {t.discount} ({coupon.code}){" "}
                 <button type="button" onClick={() => setCoupon(null)} className="text-sm underline">
                   {t.remove}
                 </button>
               </dt>
-              <dd className="tabular-nums">{useMember ? "—" : `-${money(discount)}`}</dd>
+              <dd>{useMember ? "—" : `-${money(discount)}`}</dd>
             </div>
           )}
-          {coupon && useMember && <p className="text-sm text-muted">{t.memberBetter}</p>}
-          <div className="flex justify-between">
+          <div className="ct-line">
             <dt>{t.shipping}</dt>
-            <dd className="tabular-nums">{shipping ? money(shipping) : t.free}</dd>
+            <dd>{shipping ? money(shipping) : t.free}</dd>
           </div>
-          <div className="mt-2 flex justify-between border-t border-foreground pt-3 font-heading text-xl font-extrabold">
+          <div className="ct-line ct-line--total">
             <dt>{t.total}</dt>
-            <dd className="tabular-nums">{money(total)}</dd>
+            <dd className="font-heading">{money(total)}</dd>
           </div>
         </dl>
+        {coupon && useMember && <p className="text-sm text-muted">{t.memberBetter}</p>}
 
         {userId ? (
           <>
@@ -274,34 +322,41 @@ export function CartView() {
                   <label className="sr-only" htmlFor="coupon">
                     {t.couponLabel}
                   </label>
-                  <input id="coupon" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder={t.couponLabel} maxLength={40} className="field mt-0" />
-                  <button type="submit" disabled={busy || !couponInput.trim()} className="btn-outline min-h-11! px-4!">
+                  <input id="coupon" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder={t.couponLabel} maxLength={40} className="field mt-0 text-ink" />
+                  <button type="submit" disabled={busy || !couponInput.trim()} className="btn-light min-h-11! px-4!">
                     {t.apply}
                   </button>
                 </form>
               </details>
             )}
             {message && (
-              <p role="alert" className="text-danger">
+              <p role="alert" className="ct-error font-semibold">
                 {message}
               </p>
             )}
-            <div className="hidden lg:block">{checkoutButton}</div>
+            <div className="ct-payshadow hidden lg:block">{checkoutButton}</div>
           </>
         ) : (
           <div className="flex flex-col items-start gap-3">
             <p>{t.signInToCheckout}</p>
-            <GoogleSignIn next="/cart" className="btn-primary w-full" />
+            <GoogleSignIn next="/cart" className="btn-light w-full" />
           </div>
         )}
         {settings.display && <p className="text-xs text-muted">{t.convertedNote(settings.display.currency, settings.currency)}</p>}
-        <p className="text-xs text-muted">{t.securePay}</p>
+        <p className="flex items-center gap-2 text-xs text-muted">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <rect x="5" y="11" width="14" height="9" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          {t.securePay}
+        </p>
+        <div aria-hidden className="ct-barcode" />
       </aside>
 
       {userId && (
-        <div data-bar="lg" className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
-          <span className="font-heading text-lg font-extrabold tabular-nums">{money(total)}</span>
-          <div className="flex-1">{checkoutButton}</div>
+        <div data-bar="lg" className="ct-bar on-frame fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+          <span className="ct-barprice font-heading text-lg font-extrabold tabular-nums">{money(total)}</span>
+          <div className="ct-payshadow flex-1">{checkoutButton}</div>
         </div>
       )}
     </div>
