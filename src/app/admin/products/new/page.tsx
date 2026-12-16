@@ -9,9 +9,9 @@ export default async function NewProductPage() {
   const { a } = await getT();
 
   return (
-    <main>
-      <h1 className="mb-4 text-2xl font-bold">{a.newProduct}</h1>
-      <ActionForm action={createProduct} submit={a.create} className="flex flex-col gap-4">
+    <main className="mx-auto max-w-2xl">
+      <h1 className="display mb-5 text-4xl">{a.newProduct}</h1>
+      <ActionForm action={createProduct} submit={a.create} className="product-form flex flex-col gap-4">
         <ProductFields />
       </ActionForm>
       <p className="mt-3 text-sm opacity-70">{a.afterCreateNote}</p>
