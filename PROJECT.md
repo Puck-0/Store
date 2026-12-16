@@ -164,3 +164,9 @@ Next.js (App Router) + TypeScript + Tailwind + Supabase (قاعدة البيان
 - الملفات: `src/lib/display-currency.ts` (جدول بلد→عملة)، `src/lib/rates.ts` (أسعار الصرف من open.er-api.com بتحديث كل 12 ساعة، وإن فشل الجلب تُعرض عملة المتجر)، `src/lib/display.ts`، `src/lib/display-actions.ts`، `src/components/currency-switcher.tsx`، و`formatMoney` في `src/lib/money.ts`.
 - `getMoney()` = عملة المتجر الحقيقية (الإدارة والطلبات). `getDisplayMoney()` / `useMoney()` = ما يراه الزائر.
 - محلياً لا توجد ترويسة البلد، فاختبر بالقائمة اليدوية في التذييل.
+
+
+## ملاحظة (2026-12-16): رسم الشحن المتحرك
+- أُعيد الرسم القديم (المسار المنقط والطرد) إلى صفحة Shipping & returns ثم طُوِّر في `src/components/pages/route-animation.tsx` (Client Component): يمتد بعرض الصفحة كاملاً (يقيس عرضه فلا يتمدد)، طائرة تحمل الطرد في أول المسار ثم تغادر، والطرد يكمل على الأرض إلى بيت SVG، وعند الوصول تفتح الباب ويقفز البيت وتظهر علامة صح مع قصاصات ملونة. الحلقة 10 ثوانٍ، ومع reduced-motion يبقى المشهد ساكناً.
+- `delivery-scene.tsx` (المشهد البديل في أسفل الصفحة) باقٍ في المشروع بلا استعمال.
+- أُصلح خطأ بناء في `delivery-scene.tsx` (خاصية `dir` غير مسموحة على `<svg>`) فعاد النشر على Vercel للنجاح.
