@@ -366,7 +366,7 @@ html:lang(ar) body {
 }
 .bhl-main {
   color: #fff;
-  filter: drop-shadow(0 10px 30px rgb(0 0 0 / 0.5)) drop-shadow(0 0 28px color-mix(in srgb, var(--lime) 8%, transparent));
+  filter: drop-shadow(0 10px 30px rgb(0 0 0 / 0.5)) drop-shadow(0 0 28px rgb(197 217 75 / 0.08));
   animation: bhl-wipe 1s cubic-bezier(0.7, 0, 0.2, 1) 0.1s both;
 }
 /* an uploaded picture: black or coloured artwork becomes white, its white backdrop disappears */
@@ -412,7 +412,7 @@ html:lang(ar) body {
 .peek-chip[data-peek="on"] {
   transform: translateY(-3px);
   border-color: var(--lime);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 28%, transparent);
+  box-shadow: 0 0 0 3px rgb(197 217 75 / 0.28);
 }
 .bp-card {
   position: fixed;
@@ -607,8 +607,8 @@ html:lang(ar) body {
   100% { transform: translateX(130%); }
 }
 @keyframes badge-ping {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 80%, transparent); }
-  100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 0%, transparent); }
+  0% { box-shadow: 0 0 0 0 rgb(197 217 75 / 0.8); }
+  100% { box-shadow: 0 0 0 6px rgb(197 217 75 / 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .badge-sale::after,
