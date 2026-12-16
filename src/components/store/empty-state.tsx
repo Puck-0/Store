@@ -9,7 +9,7 @@ export function EmptyState({ title, text, glyph = "0", children }: { title: stri
     <div className="on-frame texture-grid relative isolate flex min-h-72 flex-col items-start justify-center gap-5 overflow-hidden bg-frame p-6 text-frame-fg sm:min-h-96 sm:p-12">
       <span
         aria-hidden
-        className="display pointer-events-none absolute -end-4 top-1/2 -z-10 -translate-y-1/2 select-none text-[16rem] italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(197_217_75/0.35)] sm:text-[26rem]"
+        className="display pointer-events-none absolute -end-4 top-1/2 -z-10 -translate-y-1/2 select-none text-[16rem] italic leading-none text-transparent [-webkit-text-stroke:2px_color-mix(in_srgb,var(--lime)_35%,transparent)] sm:text-[26rem]"
       >
         {glyph}
       </span>

@@ -16,7 +16,7 @@ export async function SaleSection({ products, endsAt, eventTitle }: { products: 
   return (
     <section className="on-frame texture-grid relative overflow-hidden bg-frame text-frame-fg">
       {/* a giant outlined percent sign as a backdrop */}
-      <span aria-hidden className="display pointer-events-none absolute -bottom-24 -start-10 select-none text-[28rem] italic leading-none text-transparent [-webkit-text-stroke:2px_rgb(240_120_53/0.18)] max-lg:hidden">
+      <span aria-hidden className="display pointer-events-none absolute -bottom-24 -start-10 select-none text-[28rem] italic leading-none text-transparent [-webkit-text-stroke:2px_color-mix(in_srgb,var(--orange)_18%,transparent)] max-lg:hidden">
         %
       </span>
       <div className="container-page relative grid gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:items-center lg:gap-16">
