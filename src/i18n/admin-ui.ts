@@ -9,3 +9,9 @@ export const invUi = {
   en: { search: "Search product or color", all: "All", low: "Low stock", out: "Sold out", units: "units in stock", health: "Size status", ok: "In stock", none: "No matches. Change the search or filter." },
   fr: { search: "Produit ou couleur", all: "Tout", low: "Stock faible", out: "Épuisé", units: "unités en stock", health: "État des pointures", ok: "En stock", none: "Aucun résultat. Modifiez la recherche ou le filtre." },
 };
+
+export const ordUi = {
+  ar: { revenue: "إجمالي المدفوع", pieces: "القطع", none: "لا توجد طلبات تطابق البحث." },
+  en: { revenue: "Total paid", pieces: "Items", none: "No orders match." },
+  fr: { revenue: "Total payé", pieces: "Articles", none: "Aucune commande ne correspond." },
+};
