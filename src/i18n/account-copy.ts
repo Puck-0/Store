@@ -25,6 +25,7 @@ export type AccountCopy = {
   hideDetails: string;
   itemsLabel: string;
   buyAgain: string;
+  receipt: { title: string; qty: string; item: string; subtotal: string; adjust: string; coupon: string; total: string; shipTo: string; paidStamp: string; shippedStamp: string; voidStamp: string; thanks: string; voidNote: string; tear: string; method: string; methodValue: string };
   sizeTitle: string;
   sizeText: string;
   sizeFoot: string; // "Foot length about {cm} cm"
@@ -38,6 +39,7 @@ export type AccountCopy = {
   help: string;
   helpLinks: { shipping: string; sizeGuide: string; faq: string; contact: string };
   signOut: string;
+  settingsCard: { account: string; google: string; preferences: string; helpTitle: string };
   perks: {
     nav: string;
     title: string;
@@ -95,6 +97,7 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     hideDetails: "Hide details",
     itemsLabel: "Items",
     buyAgain: "Buy again",
+    receipt: { title: "Receipt", qty: "Qty", item: "Item", subtotal: "Subtotal", adjust: "Shipping & discounts", coupon: "Coupon", total: "Total", shipTo: "Ship to", paidStamp: "Paid", shippedStamp: "Shipped", voidStamp: "Void", thanks: "Thank you, see you on the track", voidNote: "No charge was kept for this order", tear: "Tear here", method: "Method", methodValue: "Card" },
     sizeTitle: "My size",
     sizeText: "Pick your EU size and we keep it on this device, so you can shop only what fits.",
     sizeFoot: "Foot length about {cm} cm",
@@ -108,6 +111,7 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     help: "Need a hand?",
     helpLinks: { shipping: "Shipping & returns", sizeGuide: "Size guide", faq: "FAQ", contact: "Contact" },
     signOut: "Sign out",
+    settingsCard: { account: "Account", google: "Signed in with Google", preferences: "Language", helpTitle: "Help & info" },
     perks: {
       nav: "Perks",
       title: "Level perks",
@@ -172,6 +176,7 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     hideDetails: "Masquer le détail",
     itemsLabel: "Articles",
     buyAgain: "Racheter",
+    receipt: { title: "Reçu", qty: "Qté", item: "Article", subtotal: "Sous-total", adjust: "Livraison et remises", coupon: "Coupon", total: "Total", shipTo: "Livrer à", paidStamp: "Payé", shippedStamp: "Expédié", voidStamp: "Annulé", thanks: "Merci, à bientôt sur la piste", voidNote: "Aucun montant n'a été conservé pour cette commande", tear: "Détacher ici", method: "Moyen", methodValue: "Carte" },
     sizeTitle: "Ma pointure",
     sizeText: "Choisissez votre pointure EU, nous la gardons sur cet appareil pour n'afficher que ce qui vous va.",
     sizeFoot: "Longueur du pied environ {cm} cm",
@@ -185,6 +190,7 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     help: "Besoin d'aide ?",
     helpLinks: { shipping: "Livraison et retours", sizeGuide: "Guide des tailles", faq: "FAQ", contact: "Contact" },
     signOut: "Se déconnecter",
+    settingsCard: { account: "Compte", google: "Connecté avec Google", preferences: "Langue", helpTitle: "Aide et infos" },
     perks: {
       nav: "Avantages",
       title: "Avantages du niveau",
@@ -249,6 +255,7 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     hideDetails: "إخفاء التفاصيل",
     itemsLabel: "المنتجات",
     buyAgain: "اشترِ مجدداً",
+    receipt: { title: "قسيمة دفع", qty: "الكمية", item: "المنتج", subtotal: "المجموع الفرعي", adjust: "الشحن والخصومات", coupon: "الكوبون", total: "الإجمالي", shipTo: "الشحن إلى", paidStamp: "مدفوع", shippedStamp: "تم الشحن", voidStamp: "ملغي", thanks: "شكراً لك، نراك في المضمار", voidNote: "لم يُحتسب أي مبلغ على هذا الطلب", tear: "قصّ من هنا", method: "الطريقة", methodValue: "بطاقة" },
     sizeTitle: "مقاسي",
     sizeText: "اختر مقاسك الأوروبي ونحفظه على هذا الجهاز، لتتسوق ما يناسبك فقط.",
     sizeFoot: "طول القدم نحو {cm} سم",
@@ -262,6 +269,7 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     help: "تحتاج مساعدة؟",
     helpLinks: { shipping: "الشحن والإرجاع", sizeGuide: "دليل المقاسات", faq: "الأسئلة الشائعة", contact: "تواصل معنا" },
     signOut: "تسجيل الخروج",
+    settingsCard: { account: "الحساب", google: "تم الدخول بحساب غوغل", preferences: "اللغة", helpTitle: "مساعدة ومعلومات" },
     perks: {
       nav: "المزايا",
       title: "مزايا المستوى",

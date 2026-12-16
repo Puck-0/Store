@@ -1689,3 +1689,421 @@ a.pv-trust-link:hover {
     transition: none;
   }
 }
+
+/* ───────── My account: orders as paper receipts on a dark desk (.rc-*) ───────── */
+.rc-desk {
+  --rc-desk: #14161a;
+  position: relative;
+  background:
+    radial-gradient(60rem 28rem at 12% -8%, rgb(64 92 232 / 0.3), transparent 62%),
+    radial-gradient(44rem 26rem at 96% 108%, rgb(197 217 75 / 0.14), transparent 62%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 64px),
+    var(--rc-desk);
+  color: var(--chalk);
+}
+.rc-desk .chip {
+  background: transparent;
+  color: var(--chalk);
+  border-color: rgb(255 255 255 / 0.28);
+}
+.rc-desk .chip:hover {
+  border-color: var(--lime);
+}
+.rc-desk .chip[aria-current="true"] {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+}
+
+/* the printer the receipts come out of */
+.rc-slot {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 52rem;
+  height: 2.75rem;
+  margin: 0 auto -1.35rem;
+  border-radius: 999px;
+  background: linear-gradient(#32353c, #17191d);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.1),
+    inset 0 -2px 0 rgb(0 0 0 / 0.5),
+    0 14px 28px rgb(0 0 0 / 0.5);
+}
+.rc-slit {
+  width: calc(100% - 5rem);
+  height: 0.6rem;
+  border-radius: 999px;
+  background: #000;
+  box-shadow:
+    inset 0 3px 5px #000,
+    0 1px 0 rgb(255 255 255 / 0.14);
+}
+.rc-led {
+  position: absolute;
+  inset-inline-start: 1.4rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 12px var(--lime);
+  animation: rc-led 1.8s ease-in-out infinite;
+}
+@keyframes rc-led {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.rc-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19.5rem), 23rem));
+  justify-content: center;
+  align-items: start;
+  gap: 3rem 2.25rem;
+}
+
+.rc {
+  --rc-paper: #fbfaf2;
+  position: relative;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: top center;
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.5)) drop-shadow(0 1px 0 rgb(0 0 0 / 0.25));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) {
+  .rc:hover {
+    transform: rotate(0deg) translateY(-6px);
+  }
+}
+.rc--cancelled {
+  --rc-paper: #e4e2d8;
+}
+
+.rc-paper {
+  --z: 18px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow: hidden;
+  padding: 1.5rem 1.25rem 0;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(0deg, rgb(16 17 20 / 0.028) 0 1px, transparent 1px 3px),
+    radial-gradient(18rem 9rem at 85% 0%, rgb(255 255 255 / 0.9), transparent 70%),
+    linear-gradient(180deg, #fffef8, var(--rc-paper));
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--z) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--z) 100%;
+}
+.rc--cancelled .rc-paper {
+  background:
+    linear-gradient(115deg, transparent 38%, rgb(16 17 20 / 0.06) 39%, transparent 41%),
+    linear-gradient(62deg, transparent 58%, rgb(255 255 255 / 0.5) 59%, transparent 61%),
+    repeating-linear-gradient(0deg, rgb(16 17 20 / 0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #ecebe1, var(--rc-paper));
+}
+.rc-mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Cairo Variable", monospace;
+}
+.rc-rule {
+  height: 0;
+  border-top: 2px dashed rgb(16 17 20 / 0.32);
+}
+.rc-rule--double {
+  border-top: 5px double var(--ink);
+}
+
+.rc-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 4.4rem;
+}
+
+/* the ink stamp */
+.rc-stamp {
+  --r: -11deg;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.4rem 0.75rem 0.45rem;
+  border: 3px solid currentColor;
+  border-radius: 0.45rem;
+  box-shadow:
+    inset 0 0 0 2px var(--rc-paper),
+    inset 0 0 0 3.5px currentColor;
+  color: var(--blue);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+  transform: rotate(var(--r));
+  filter: url(#rc-ink);
+}
+.rc-stamp-main {
+  margin-block: 0.2rem;
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.rc-stamp-top,
+.rc-stamp-date {
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+}
+.rc-stamp--shipped {
+  color: var(--success);
+}
+.rc-stamp--pending {
+  color: var(--orange);
+  border-style: dashed;
+}
+.rc-stamp--cancelled {
+  --r: 7deg;
+  color: var(--danger);
+}
+
+/* the cancelled receipt: red tape across it */
+.rc-tape {
+  position: absolute;
+  z-index: 4;
+  inset-inline: -25%;
+  top: 33%;
+  transform: rotate(-16deg);
+  overflow: hidden;
+  padding-block: 0.3rem;
+  background:
+    repeating-linear-gradient(45deg, rgb(0 0 0 / 0.14) 0 8px, transparent 8px 16px),
+    var(--danger);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+
+/* perforation + stub */
+.rc-tear {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.35rem -1.25rem 0;
+  padding: 0.75rem 1.25rem 0.1rem;
+  border-top: 2px dashed rgb(16 17 20 / 0.42);
+  color: rgb(16 17 20 / 0.55);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.rc-tear::before,
+.rc-tear::after {
+  content: "";
+  position: absolute;
+  top: -0.75rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--rc-desk, #14161a);
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.6);
+}
+.rc-tear::before {
+  inset-inline-start: -0.7rem;
+}
+.rc-tear::after {
+  inset-inline-end: -0.7rem;
+}
+.rc-stub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 -1.25rem;
+  padding: 1.05rem 1.25rem calc(1.05rem + 9px);
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color 0.2s, color 0.2s;
+}
+.rc-stub:hover {
+  background: var(--blue);
+  color: #fff;
+}
+
+/* entrance: the receipt prints out of the slot, then the stamp lands and the coin flips */
+.rc-coin svg {
+  display: block;
+}
+.js .rc .rc-paper {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.1s cubic-bezier(0.3, 0.7, 0.2, 1) calc(var(--i, 0) * 90ms);
+}
+.js .rc[data-in] .rc-paper {
+  clip-path: inset(0 0 -30px 0);
+}
+.js .rc .rc-stamp {
+  opacity: 0;
+}
+.js .rc[data-in] .rc-stamp {
+  animation: rc-thump 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) calc(0.7s + var(--i, 0) * 90ms) both;
+}
+.js .rc[data-in] .rc-coin svg {
+  animation: rc-flip 1.1s ease-out calc(0.45s + var(--i, 0) * 90ms) both;
+}
+@keyframes rc-thump {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--r) - 12deg)) scale(2.7);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(calc(var(--r) + 2deg)) scale(0.9);
+  }
+  80% {
+    transform: rotate(calc(var(--r) - 1deg)) scale(1.04);
+  }
+  100% {
+    opacity: 0.9;
+    transform: rotate(var(--r)) scale(1);
+  }
+}
+@keyframes rc-flip {
+  0% {
+    transform: translateY(14px) rotateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) rotateY(900deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .rc .rc-paper,
+  .js .rc[data-in] .rc-paper {
+    clip-path: none;
+  }
+  .rc-led {
+    animation: none;
+  }
+}
+
+/* ───────── My account: hero card, stats, headings (.mc, .ac-*) ───────── */
+.ac-hero {
+  background-color: var(--frame);
+  background-image:
+    radial-gradient(46rem 24rem at 88% 0%, rgb(64 92 232 / 0.4), transparent 62%),
+    radial-gradient(34rem 20rem at 0% 100%, rgb(197 217 75 / 0.12), transparent 62%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 64px);
+}
+.ac-stat {
+  position: relative;
+  transition: background-color 0.25s;
+}
+.ac-stat::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ac-stat:hover {
+  background-color: rgb(255 255 255 / 0.05);
+}
+.ac-stat:hover::after {
+  transform: scaleX(1);
+}
+.ac-num {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 8vw, 4.75rem);
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ac-num, var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+.ac-nav .chip[aria-current="true"] {
+  background: var(--ink);
+  color: var(--chalk);
+}
+
+/* the membership card */
+.mc {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 72%;
+  --gy: 18%;
+  position: relative;
+  min-height: 20rem;
+  overflow: hidden;
+  padding: 1.4rem;
+  border-radius: 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, #172052 0%, var(--blue) 58%, #2a3fb3 100%);
+  box-shadow:
+    0 28px 50px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+.mc[data-tier="0"] {
+  background: linear-gradient(135deg, #1b1d22 0%, #3a3e48 60%, #23262d 100%);
+}
+.mc[data-tier="2"] {
+  background: linear-gradient(135deg, #3a1a0a 0%, var(--orange) 62%, #b34a15 100%);
+}
+.mc[data-tier="3"] {
+  background: linear-gradient(135deg, #0b0c0e 0%, #1c1f12 55%, #101114 100%);
+}
+.mc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    conic-gradient(from 200deg at var(--gx) var(--gy), transparent, rgb(197 217 75 / 0.55), rgb(240 120 53 / 0.45), rgb(64 92 232 / 0.55), transparent 80%);
+  mix-blend-mode: overlay;
+  opacity: 0.65;
+  pointer-events: none;
+}
+.mc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(14rem 10rem at var(--gx) var(--gy), rgb(255 255 255 / 0.28), transparent 70%),
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 9px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc {
+    transform: none;
+    transition: none;
+  }
+}

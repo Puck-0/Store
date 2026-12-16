@@ -1,8 +1,10 @@
 import type { AccountCopy } from "@/i18n/account-copy";
 import { Avatar } from "./avatar";
+import { MemberCard } from "./member-card";
 
 type Props = {
   copy: AccountCopy;
+  storeName: string;
   name: string;
   email: string | null;
   avatarUrl: string | null;
@@ -18,7 +20,7 @@ type Props = {
 const swatch = ["bg-lime", "bg-blue", "bg-orange", "bg-frame-fg"];
 
 /** The dark top of My account: who you are, your level (a playful badge that grows with orders) and four numbers. */
-export function AccountHero({ copy, name, email, avatarUrl, sinceLabel, tierIndex, progressText, note, stats }: Props) {
+export function AccountHero({ copy, storeName, name, email, avatarUrl, sinceLabel, tierIndex, progressText, note, stats }: Props) {
   const initial = (name || email || "?").trim().charAt(0).toUpperCase();
   const cells = [
     { v: String(stats.orders), l: copy.stats.orders },
@@ -28,7 +30,7 @@ export function AccountHero({ copy, name, email, avatarUrl, sinceLabel, tierInde
   ];
 
   return (
-    <section className="on-frame texture-grid bg-frame text-frame-fg">
+    <section className="ac-hero on-frame texture-grid bg-frame text-frame-fg">
       <div className="container-page flex flex-col gap-10 py-10 sm:py-14">
         <div className="flex items-center justify-between gap-4">
           <p className="tech flex items-center gap-2 text-xs uppercase tracking-widest text-lime sm:text-sm">
@@ -58,27 +60,12 @@ export function AccountHero({ copy, name, email, avatarUrl, sinceLabel, tierInde
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 border border-lime/50 p-5">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="tech text-xs uppercase tracking-widest text-frame-muted">{copy.levelLabel}</p>
-              <p className="display text-4xl italic text-lime">{copy.tiers[tierIndex]}</p>
-            </div>
-            <ol className="flex gap-1.5" aria-hidden>
-              {copy.tiers.map((tier, i) => (
-                <li key={tier} className="flex flex-1 flex-col gap-1.5">
-                  <span className={`h-2 ${i <= tierIndex ? "bg-lime" : "bg-white/15"}`} />
-                  <span className={`tech truncate text-[0.6rem] uppercase ${i === tierIndex ? "text-lime" : "text-frame-muted"}`}>{tier}</span>
-                </li>
-              ))}
-            </ol>
-            <p className="font-heading text-sm font-extrabold">{progressText}</p>
-            <p className="text-xs text-frame-muted">{note}</p>
-          </div>
+          <MemberCard copy={copy} storeName={storeName} name={name} sinceLabel={sinceLabel} tierIndex={tierIndex} progressText={progressText} note={note} />
         </div>
 
         <dl className="grid grid-cols-2 gap-px border border-white/10 bg-white/10 lg:grid-cols-4">
           {cells.map((c, i) => (
-            <div key={c.l} className="flex flex-col gap-2 bg-frame p-5 sm:p-6">
+            <div key={c.l} className="ac-stat flex flex-col gap-2 bg-frame p-5 sm:p-6">
               <dt className="tech flex items-center gap-2 text-[0.7rem] uppercase tracking-wider text-frame-muted">
                 <span aria-hidden className={`size-2 ${swatch[i]}`} />
                 {c.l}
