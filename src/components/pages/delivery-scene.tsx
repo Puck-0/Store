@@ -81,7 +81,7 @@ export function DeliveryScene({ labels, title }: { labels: { air: string; bike: 
       <div className="container-page flex flex-col gap-8 py-12 sm:py-16">
         <h2 id="route" className="section-title">{title}</h2>
 
-        <svg aria-hidden dir="ltr" viewBox="0 0 800 250" className="w-full" fill="none">
+        <svg aria-hidden style={{ direction: "ltr" }} viewBox="0 0 800 250" className="w-full" fill="none">
           {/* clouds */}
           <g fill="var(--chalk)" stroke="var(--ink)" strokeWidth="2" opacity="0.9">
             <g transform="translate(120 40)">
