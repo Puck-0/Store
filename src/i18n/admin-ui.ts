@@ -3,3 +3,9 @@ export const adminUi = {
   en: { basics: "Basics", pricing: "Price", story: "Description", visibility: "Visibility", preview: "Tag preview", search: "Search name or category", lowOnly: "Low stock", today: "What needs you now?", calm: "All caught up", waiting: "Awaiting payment", ship: "Ready to ship", sent: "Shipped", addProduct: "Add product", addHint: "Photos, colors, sizes", stockHint: "Update quantities", couponHint: "Create a discount", eventHint: "Announce a drop", jump: "Quick jump", jumpHint: "Type a page name…", days: "Sales, last 14 days" },
   fr: { basics: "L’essentiel", pricing: "Prix", story: "Description", visibility: "Visibilité", preview: "Aperçu de l’étiquette", search: "Nom ou catégorie", lowOnly: "Stock faible", today: "Qu’est-ce qui vous attend ?", calm: "Tout est à jour", waiting: "En attente de paiement", ship: "À expédier", sent: "Expédiées", addProduct: "Ajouter un produit", addHint: "Photos, couleurs, pointures", stockHint: "Mettre à jour le stock", couponHint: "Créer une remise", eventHint: "Annoncer une sortie", jump: "Accès rapide", jumpHint: "Nom de la page…", days: "Ventes sur 14 jours" },
 };
+
+export const invUi = {
+  ar: { search: "ابحث باسم المنتج أو اللون", all: "الكل", low: "مخزون قليل", out: "نافد", units: "قطعة في المخزون", health: "حالة المقاسات", ok: "متوفر", none: "لا توجد نتائج. غيّر البحث أو الفلتر." },
+  en: { search: "Search product or color", all: "All", low: "Low stock", out: "Sold out", units: "units in stock", health: "Size status", ok: "In stock", none: "No matches. Change the search or filter." },
+  fr: { search: "Produit ou couleur", all: "Tout", low: "Stock faible", out: "Épuisé", units: "unités en stock", health: "État des pointures", ok: "En stock", none: "Aucun résultat. Modifiez la recherche ou le filtre." },
+};
