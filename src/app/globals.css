@@ -1560,7 +1560,7 @@ a.pv-trust-link:hover {
 
 /* receipt */
 .ct-receipt {
-  position: relative;
+  /* no position here: the page gives it lg:sticky, and a position set in this unlayered rule would beat it and turn top-24 into a downward shift */
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
