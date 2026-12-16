@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { flyToCart } from "@/lib/fly-to-cart";
 import { useCart } from "@/components/cart/cart-provider";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM } from "@/lib/cart";
@@ -95,12 +96,17 @@ export function ProductView({
     }
   };
 
-  async function add() {
+  async function add(e: { currentTarget: HTMLElement }) {
+    const button = e.currentTarget;
     if (!variant) {
       setNeedSize(true);
       sizeGroup.current?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
+    // Take off from the big photo when it is on screen, else from the pressed button (mobile bar).
+    const photo = document.querySelector(".pv-stage .pv-photo");
+    const r = photo?.getBoundingClientRect();
+    flyToCart(r && r.bottom > 160 && r.top < window.innerHeight - 160 ? photo : button, image ?? color?.images[0]);
     await cart.setQuantity(variant.id, inCart + 1);
     setAddedId(variant.id);
   }
