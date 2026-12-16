@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { DemoNote } from "@/components/demo-note";
-import { DeliveryScene } from "@/components/pages/delivery-scene";
 import { FeeCalculator } from "@/components/pages/shipping-widgets";
 import { BoxIcon, ConfirmIcon, HomeIcon, RefundIcon, TruckIcon, WriteIcon } from "@/components/pages/ship-icons";
 import { InView } from "@/components/ui/in-view";
@@ -15,6 +14,26 @@ function countryName(code: string, locale: Locale) {
   } catch {
     return code;
   }
+}
+
+/** A dashed route; the parcel rides along it and the dots march toward it. */
+function Route() {
+  const d = "M12 96 C 120 96, 140 24, 250 24 S 400 100, 470 60 S 560 30, 588 30";
+  return (
+    <svg aria-hidden viewBox="0 0 620 120" className="w-full max-w-3xl text-ink" fill="none">
+      <path d={d} stroke="currentColor" strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" className="route-dash" />
+      <circle cx="12" cy="96" r="9" fill="currentColor" />
+      <circle cx="12" cy="96" r="9" fill="none" stroke="var(--lime)" strokeWidth="3">
+        <animate attributeName="r" values="9;22" dur="2s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="1;0" dur="2s" repeatCount="indefinite" />
+      </circle>
+      <g>
+        <rect x="-22" y="-22" width="44" height="44" fill="var(--lime)" stroke="currentColor" strokeWidth="3" />
+        <path d="M-22 -7h44M-6 -22v15" stroke="currentColor" strokeWidth="3" />
+        <animateMotion dur="7s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear" path={d} />
+      </g>
+    </svg>
+  );
 }
 
 const journeyIcons = [ConfirmIcon, BoxIcon, TruckIcon, HomeIcon];
@@ -50,6 +69,7 @@ export async function ShippingPage({ page, locale }: { page: InfoPage; locale: L
             </li>
           ))}
         </ul>
+        <Route />
         <DemoNote />
       </div>
 
@@ -173,8 +193,6 @@ export async function ShippingPage({ page, locale }: { page: InfoPage; locale: L
           </div>
         </div>
       </section>
-
-      <DeliveryScene title={c.route.title} labels={c.route} />
     </main>
   );
 }
