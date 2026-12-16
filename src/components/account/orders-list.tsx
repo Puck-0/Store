@@ -24,7 +24,10 @@ export type OrderView = {
   items: { id: string; name: string; detail: string; quantity: number; priceLabel: string; href: string | null }[];
 };
 
-type Filter = "all" | "paid" | "shipped" | "cancelled";
+type Filter = "all" | "success" | "paid" | "cancelled";
+
+const PAGE = 3;
+const matches = (o: OrderView, f: Filter) => f === "all" || (f === "success" ? o.status === "shipped" : o.status === f);
 
 /** A barcode that is always the same for the same order: bar widths come from the characters of the id. */
 function Barcode({ code }: { code: string }) {
@@ -101,7 +104,7 @@ function Track({ step, copy, etaLabel }: { step: number; copy: AccountCopy; etaL
   );
 }
 
-function Receipt({ o, copy, storeName, index }: { o: OrderView; copy: AccountCopy; storeName: string; index: number }) {
+function Receipt({ o, copy, storeName, index, peek }: { o: OrderView; copy: AccountCopy; storeName: string; index: number; peek: boolean }) {
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -117,7 +120,7 @@ function Receipt({ o, copy, storeName, index }: { o: OrderView; copy: AccountCop
           io.disconnect();
         }
       },
-      { threshold: 0.3 },
+      { threshold: 0.1 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -129,7 +132,7 @@ function Receipt({ o, copy, storeName, index }: { o: OrderView; copy: AccountCop
   const stampText = void_ ? r.voidStamp : o.status === "shipped" ? r.shippedStamp : o.status === "paid" ? r.paidStamp : o.statusLabel;
 
   return (
-    <li ref={ref} className={`rc rc--${o.status}`} style={{ "--i": index % 6, "--tilt": `${index % 2 ? 0.5 : -0.5}deg` } as React.CSSProperties}>
+    <li ref={ref} className={`rc rc--${o.status}${peek ? " rc--peek" : ""}`} inert={peek} style={{ "--i": index % 6, "--tilt": `${index % 2 ? 0.5 : -0.5}deg` } as React.CSSProperties}>
       <article className="rc-paper rc-mono" aria-label={`${r.title} #${o.shortId}`}>
         {void_ && (
           <div aria-hidden className="rc-tape">
@@ -257,6 +260,7 @@ function Receipt({ o, copy, storeName, index }: { o: OrderView; copy: AccountCop
 /** The orders as paper receipts on a dark desk, filterable by status. Paid ones get an ink stamp, cancelled ones are voided. */
 export function OrdersList({ orders, copy, storeName }: { orders: OrderView[]; copy: AccountCopy; storeName: string }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [limit, setLimit] = useState(PAGE);
 
   if (!orders.length) {
     return (
@@ -276,9 +280,9 @@ export function OrdersList({ orders, copy, storeName }: { orders: OrderView[]; c
     );
   }
 
-  const count = (f: Filter) => (f === "all" ? orders.length : orders.filter((o) => o.status === f).length);
-  const filters = (["all", "paid", "shipped", "cancelled"] as const).filter((f) => f === "all" || count(f) > 0);
-  const shown = filter === "all" ? orders : orders.filter((o) => o.status === filter);
+  const count = (f: Filter) => orders.filter((o) => matches(o, f)).length;
+  const filters = ["all", "success", "paid", "cancelled"] as const;
+  const shown = orders.filter((o) => matches(o, filter));
 
   return (
     <div className="flex flex-col gap-8">
@@ -293,10 +297,13 @@ export function OrdersList({ orders, copy, storeName }: { orders: OrderView[]; c
         </filter>
       </svg>
 
-      {filters.length > 2 && (
+      {orders.length > 1 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={copy.ordersTitle}>
           {filters.map((f) => (
-            <button key={f} type="button" className="chip" aria-current={filter === f ? "true" : undefined} onClick={() => setFilter(f)}>
+            <button key={f} type="button" className="chip" aria-current={filter === f ? "true" : undefined} onClick={() => {
+              setFilter(f);
+              setLimit(PAGE);
+            }}>
               {copy.filters[f]} <span className="tech text-xs opacity-70">{count(f)}</span>
             </button>
           ))}
@@ -310,12 +317,18 @@ export function OrdersList({ orders, copy, storeName }: { orders: OrderView[]; c
 
       {shown.length ? (
         <ul className="rc-grid">
-          {shown.map((o, i) => (
-            <Receipt key={o.id} o={o} copy={copy} storeName={storeName} index={i} />
+          {shown.slice(0, limit + PAGE).map((o, i) => (
+            <Receipt key={o.id} o={o} copy={copy} storeName={storeName} index={i} peek={i >= limit} />
           ))}
         </ul>
       ) : (
         <p className="text-frame-muted">{copy.noMatch}</p>
+      )}
+
+      {shown.length > limit && (
+        <button type="button" className="btn-light self-center" onClick={() => setLimit(limit + PAGE)}>
+          {copy.showMore}
+        </button>
       )}
     </div>
   );

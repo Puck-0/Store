@@ -465,6 +465,7 @@ html:lang(ar) body {
 .bp-raster {
   filter: grayscale(1) contrast(1.4);
   mix-blend-mode: multiply;
+  opacity: 0.55;
 }
 .bp-word {
   display: grid;
@@ -905,6 +906,7 @@ html:has(dialog[open]) body {
   inset: 0;
   /* the photo's white backdrop melts into the plate (blend on the animated wrapper: it would not cross its own stacking context) */
   mix-blend-mode: multiply;
+  opacity: 0.55;
   animation: pv-swap 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes pv-swap {
@@ -1809,6 +1811,33 @@ a.pv-trust-link:hover {
     repeating-linear-gradient(0deg, rgb(16 17 20 / 0.03) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, #ecebe1, var(--rc-paper));
 }
+/* cancelled receipt: crumpled once, then smoothed flat (soft creases only) */
+.rc--cancelled .rc-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  background:
+    linear-gradient(27deg, transparent 21%, #d9d7cc 21.4%, transparent 33%),
+    linear-gradient(152deg, transparent 34%, #cfcdc2 34.4%, transparent 45%),
+    linear-gradient(73deg, transparent 47%, #dbd9cf 47.3%, transparent 59%),
+    linear-gradient(118deg, transparent 63%, #d2d0c5 63.3%, transparent 72%),
+    linear-gradient(9deg, transparent 72%, #d8d6cc 72.3%, transparent 84%),
+    linear-gradient(196deg, transparent 57%, #dcdad0 57.3%, transparent 66%);
+}
+.rc--peek {
+  max-height: 17rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent);
+  mask-image: linear-gradient(#000 35%, transparent);
+}
+@media (max-width: 44rem) {
+  .rc--peek ~ .rc--peek {
+    display: none;
+  }
+}
 .rc-mono {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Cairo Variable", monospace;
 }
@@ -1845,6 +1874,7 @@ a.pv-trust-link:hover {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   mix-blend-mode: multiply;
+  opacity: 0.55;
   opacity: 0.9;
   transform: rotate(var(--r));
   filter: url(#rc-ink);

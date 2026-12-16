@@ -13,7 +13,8 @@ export type AccountCopy = {
   stats: { orders: string; items: string; spent: string; favorites: string };
   nav: { orders: string; size: string; favorites: string; settings: string };
   ordersTitle: string;
-  filters: { all: string; paid: string; shipped: string; cancelled: string };
+  filters: { all: string; success: string; paid: string; cancelled: string };
+  showMore: string;
   noMatch: string;
   emptyTitle: string;
   emptyText: string;
@@ -85,7 +86,8 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     stats: { orders: "Orders", items: "Pairs & items", spent: "Total spent", favorites: "Favorites" },
     nav: { orders: "Orders", size: "My size", favorites: "Favorites", settings: "Settings" },
     ordersTitle: "My orders",
-    filters: { all: "All", paid: "Paid", shipped: "Shipped", cancelled: "Cancelled" },
+    filters: { all: "All", success: "Successful", paid: "Processing", cancelled: "Failed" },
+    showMore: "Show more",
     noMatch: "No orders in this view.",
     emptyTitle: "Your first pair is waiting",
     emptyText: "Orders show up here with live tracking, from the moment you pay until it reaches your door.",
@@ -164,7 +166,8 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     stats: { orders: "Commandes", items: "Paires et articles", spent: "Total dépensé", favorites: "Favoris" },
     nav: { orders: "Commandes", size: "Ma pointure", favorites: "Favoris", settings: "Réglages" },
     ordersTitle: "Mes commandes",
-    filters: { all: "Toutes", paid: "Payées", shipped: "Expédiées", cancelled: "Annulées" },
+    filters: { all: "Toutes", success: "Réussies", paid: "En cours", cancelled: "Échouées" },
+    showMore: "Afficher plus",
     noMatch: "Aucune commande dans cette vue.",
     emptyTitle: "Votre première paire vous attend",
     emptyText: "Vos commandes apparaissent ici avec leur suivi, du paiement jusqu'à votre porte.",
@@ -243,7 +246,8 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     stats: { orders: "الطلبات", items: "الأحذية والقطع", spent: "إجمالي الإنفاق", favorites: "المفضلة" },
     nav: { orders: "الطلبات", size: "مقاسي", favorites: "المفضلة", settings: "الإعدادات" },
     ordersTitle: "طلباتي",
-    filters: { all: "الكل", paid: "مدفوعة", shipped: "تم شحنها", cancelled: "ملغاة" },
+    filters: { all: "الكل", success: "الناجحة", paid: "قيد التجهيز", cancelled: "الفاشلة" },
+    showMore: "أظهر المزيد",
     noMatch: "لا توجد طلبات في هذا العرض.",
     emptyTitle: "حذاؤك الأول بانتظارك",
     emptyText: "تظهر طلباتك هنا مع تتبّع مباشر، من لحظة الدفع حتى تصل إلى بابك.",
