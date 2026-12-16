@@ -15,3 +15,9 @@ export const ordUi = {
   en: { revenue: "Total paid", pieces: "Items", none: "No orders match." },
   fr: { revenue: "Total payé", pieces: "Articles", none: "Aucune commande ne correspond." },
 };
+
+export const setUi = {
+  ar: { identity: "هوية المتجر", shipping: "الشحن", sizes: "المقاسات" },
+  en: { identity: "Store identity", shipping: "Shipping", sizes: "Sizes" },
+  fr: { identity: "Identité", shipping: "Livraison", sizes: "Pointures" },
+};
