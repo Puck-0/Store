@@ -1,11 +1,14 @@
 import { ActionForm } from "@/components/admin/action-form";
-import { setUi } from "@/i18n/admin-ui";
+import { ThemeFields } from "@/components/admin/theme-fields";
+import { setUi, themeUi } from "@/i18n/admin-ui";
 import { getLocale, getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
 import { COMMON_CURRENCIES } from "@/lib/currencies";
 import { getPaymentMode } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
-import { saveSettings } from "./actions";
+import { getTheme } from "@/lib/theme";
+import { defaultTheme } from "@/lib/theme-shared";
+import { saveSettings, saveTheme } from "./actions";
 
 const amount = (cents: number) => (cents / 100).toFixed(2);
 
@@ -14,6 +17,15 @@ export default async function SettingsPage() {
   const { a } = await getT();
   const s = await getSettings();
   const ui = setUi[await getLocale()];
+  const colors = themeUi[await getLocale()];
+  const theme = await getTheme();
+  const presets = [
+    defaultTheme,
+    { accent: "#0f7a5a", highlight: "#8ee6b8", dark: "#0c1a16", light: "#eef3ee" },
+    { accent: "#d32f2f", highlight: "#ffd54a", dark: "#141112", light: "#f3f1ef" },
+    { accent: "#6d3fd1", highlight: "#f0a6ff", dark: "#15111f", light: "#efedf5" },
+    { accent: "#9a4f1c", highlight: "#f2c879", dark: "#1d1712", light: "#efe8dc" },
+  ].map((preset, i) => ({ name: colors.presets[i], theme: preset }));
   const card = "flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-surface p-5";
   const heading = "font-heading text-lg font-extrabold";
   const mode = getPaymentMode();
@@ -30,6 +42,12 @@ export default async function SettingsPage() {
           <h2 className="text-sm font-bold">{a.paymentsCard}</h2>
           <p className="text-sm text-frame-muted">{modeText}</p>
         </div>
+      </section>
+      <section className={card}>
+        <h2 className={heading}>{colors.title}</h2>
+        <ActionForm action={saveTheme} submit={a.save} className="flex flex-col gap-4">
+          <ThemeFields saved={theme} labels={colors.labels} presets={presets} sample={s.name} />
+        </ActionForm>
       </section>
       <ActionForm action={saveSettings} submit={a.save} className="grid items-start gap-4 lg:grid-cols-2 [&>div:last-child]:sticky [&>div:last-child]:bottom-20 [&>div:last-child]:z-10 [&>div:last-child]:rounded-2xl [&>div:last-child]:border [&>div:last-child]:border-line [&>div:last-child]:bg-surface [&>div:last-child]:p-3 [&>div:last-child]:shadow-lg lg:[&>div:last-child]:bottom-4 lg:[&>div:last-child]:col-span-2">
         <section className={card}>
