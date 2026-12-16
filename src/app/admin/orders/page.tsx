@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/admin/action-form";
-import { adminUi, ordUi } from "@/i18n/admin-ui";
-import { getLocale, getT } from "@/i18n/server";
+import { getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
 import { getAdminOrders } from "@/lib/orders";
 import { getMoney } from "@/lib/settings";
@@ -10,23 +9,17 @@ import { setOrderStatus } from "./actions";
 
 const STATUSES = ["pending", "paid", "shipped", "cancelled"] as const;
 const badge: Record<string, string> = {
-  pending: "bg-orange text-ink",
+  pending: "bg-foreground/10",
   paid: "bg-success text-white",
   shipped: "bg-accent text-accent-ink",
-  cancelled: "bg-foreground/15 text-muted",
+  cancelled: "bg-foreground/15 text-muted line-through",
 };
-const edge: Record<string, string> = { pending: "border-s-orange", paid: "border-s-success", shipped: "border-s-blue", cancelled: "border-s-line" };
-const STEPS = ["pending", "paid", "shipped"] as const;
 
 export default async function OrdersPage({ searchParams }: PageProps<"/admin/orders">) {
   const access = await requireAdminPage();
   const t = await getT();
   const { a } = t;
   const money = await getMoney();
-  const locale = await getLocale();
-  const ui = adminUi[locale];
-  const text = ordUi[locale];
-  const date = new Intl.DateTimeFormat(`${locale}-u-nu-latn`, { day: "numeric", month: "short", year: "numeric" });
   const params = await searchParams;
   const one = (k: string) => String((Array.isArray(params[k]) ? params[k][0] : params[k]) ?? "");
   const status = STATUSES.find((s) => s === one("status")) ?? "";
@@ -36,86 +29,38 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   const orders = all.filter(
     (o) => (!status || o.status === status) && (!q || `${o.profiles?.email ?? ""} ${o.profiles?.full_name ?? ""} ${o.ship_name ?? ""}`.toLowerCase().includes(q)),
   );
-  const count = (s: string) => all.filter((o) => o.status === s).length;
-  const revenue = all.filter((o) => o.status === "paid" || o.status === "shipped").reduce((sum, o) => sum + o.total_cents, 0);
-  const href = (value: string) => (value ? `/admin/orders?status=${value}` : "/admin/orders");
-  const tiles = [
-    { s: "pending", label: ui.waiting, color: "text-orange" },
-    { s: "paid", label: ui.ship, color: "text-lime" },
-    { s: "shipped", label: ui.sent, color: "text-frame-fg" },
-  ];
+  const tab = (value: string, label: string) => (
+    <Link key={value} href={value ? `/admin/orders?status=${value}` : "/admin/orders"} aria-current={status === value} className="chip">
+      {label}
+    </Link>
+  );
 
   return (
     <main className="flex flex-col gap-5">
       <h1 className="text-3xl font-extrabold">{a.ordersTitle}</h1>
-
-      {!failed && (
-        <section className="on-frame texture-grid flex flex-col gap-4 rounded-3xl bg-frame p-4 text-frame-fg sm:p-6">
-          <p>
-            <span className="block text-sm text-frame-muted">{text.revenue}</span>
-            <span className="font-heading text-3xl font-extrabold tabular-nums">{money(revenue)}</span>
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {tiles.map((x) => (
-              <Link key={x.s} href={href(x.s)} aria-current={status === x.s} className="flex flex-col rounded-2xl border border-white/15 p-3 hover:bg-white/10 aria-[current=true]:border-lime aria-[current=true]:bg-white/10">
-                <span className={`tech text-4xl leading-none ${x.color}`}>{count(x.s)}</span>
-                <span className="mt-1 text-xs text-frame-muted">{x.label}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
       <div className="flex flex-wrap items-center gap-2">
-        {["", ...STATUSES].map((value) => (
-          <Link key={value} href={href(value)} aria-current={status === value} className="chip">
-            {value ? t.status[value as (typeof STATUSES)[number]] : a.filterAll}
-            <span className="tech ms-1.5">{value ? count(value) : all.length}</span>
-          </Link>
-        ))}
-        <form action="/admin/orders" className="w-full sm:ms-auto sm:w-64">
+        {tab("", a.filterAll)}
+        {STATUSES.map((s) => tab(s, t.status[s]))}
+        <form action="/admin/orders" className="ms-auto flex gap-2">
           {status && <input type="hidden" name="status" value={status} />}
-          <input name="q" type="search" defaultValue={q} placeholder={a.searchOrders} aria-label={a.searchOrders} className="field mt-0!" />
+          <input name="q" type="search" defaultValue={q} placeholder={a.searchOrders} aria-label={a.searchOrders} className="field mt-0 w-56" />
         </form>
       </div>
 
       {failed && <p role="alert" className="text-danger">{a.ordersLoadFailed}</p>}
-      {!failed && !orders.length && <p className="py-8 text-center text-muted">{all.length ? text.none : a.noOrdersYet}</p>}
+      {!failed && !orders.length && <p className="text-muted">{a.noOrdersYet}</p>}
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
         {orders.map((o) => (
-          <li key={o.id} className={`overflow-hidden rounded-2xl border border-s-4 border-line bg-surface ${edge[o.status] ?? ""}`}>
+          <li key={o.id} className="border border-line bg-surface">
             <details className="group">
-              <summary className="flex cursor-pointer list-none items-center gap-3 p-4 hover:bg-foreground/5 [&::-webkit-details-marker]:hidden">
-                <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-heading text-lg font-extrabold uppercase text-chalk">
-                  {(o.profiles?.full_name || o.profiles?.email || "?").slice(0, 1)}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <strong className="block truncate">{o.profiles?.full_name ?? o.profiles?.email}</strong>
-                  <span className="block text-xs text-muted">
-                    {date.format(new Date(o.created_at))}
-                    <span className="ms-3">{text.pieces}: {o.order_items.reduce((n, i) => n + i.quantity, 0)}</span>
-                  </span>
-                </span>
-                <span className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="font-heading font-extrabold tabular-nums">{money(o.total_cents)}</span>
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${badge[o.status] ?? ""}`}>{t.status[o.status as keyof typeof t.status] ?? o.status}</span>
-                </span>
-                <span aria-hidden className="text-muted transition-transform group-open:rotate-180">▾</span>
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 p-4 [&::-webkit-details-marker]:hidden">
+                <strong className="min-w-40 flex-1">{o.profiles?.full_name ?? o.profiles?.email}</strong>
+                <span className="tech text-sm text-muted">{o.created_at.slice(0, 10)}</span>
+                <span className="font-heading font-extrabold tabular-nums">{money(o.total_cents)}</span>
+                <span className={`px-2 py-1 font-heading text-[0.7rem] font-extrabold uppercase tracking-wider ${badge[o.status] ?? ""}`}>{t.status[o.status as keyof typeof t.status] ?? o.status}</span>
               </summary>
-              {o.status !== "cancelled" && (
-                <ol className="grid grid-cols-3 gap-1 border-t border-line px-4 pt-4">
-                  {STEPS.map((step, i) => {
-                    const done = i <= STEPS.indexOf(o.status as (typeof STEPS)[number]);
-                    return (
-                      <li key={step} aria-current={o.status === step ? "step" : undefined} className={`border-t-4 pt-1 text-xs ${done ? "border-blue font-bold" : "border-line text-muted"}`}>
-                        {t.status[step]}
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-              <div className="grid gap-5 p-4 md:grid-cols-2">
+              <div className="grid gap-5 border-t border-line p-4 md:grid-cols-2">
                 <div className="flex flex-col gap-3">
                   <p className="text-sm text-muted">{o.profiles?.email}</p>
                   {o.ship_address && (
@@ -127,15 +72,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
                       {o.ship_phone && <span className="block">{o.ship_phone}</span>}
                     </p>
                   )}
-                  <ul className="divide-y divide-line rounded-xl bg-background px-3 text-sm">
+                  <ul className="text-sm">
                     {o.order_items.map((item) => (
-                      <li key={item.id} className="flex items-center gap-3 py-2">
-                        <span className="tech shrink-0 text-lg">{item.quantity}×</span>
-                        <span className="min-w-0 flex-1">
-                          <strong className="block">{item.product_name}</strong>
-                          <span className="text-xs text-muted">{item.color_name} / {item.size}</span>
-                        </span>
-                        <span className="shrink-0 tabular-nums">{money(item.unit_price_cents)}</span>
+                      <li key={item.id}>
+                        <span className="tech">{item.quantity}</span> × {item.product_name} ({item.color_name}, {item.size}) · {money(item.unit_price_cents)}
                       </li>
                     ))}
                   </ul>

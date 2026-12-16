@@ -9,21 +9,3 @@ export const invUi = {
   en: { search: "Search product or color", all: "All", low: "Low stock", out: "Sold out", units: "units in stock", health: "Size status", ok: "In stock", none: "No matches. Change the search or filter." },
   fr: { search: "Produit ou couleur", all: "Tout", low: "Stock faible", out: "Épuisé", units: "unités en stock", health: "État des pointures", ok: "En stock", none: "Aucun résultat. Modifiez la recherche ou le filtre." },
 };
-
-export const ordUi = {
-  ar: { revenue: "إجمالي المدفوع", pieces: "القطع", none: "لا توجد طلبات تطابق البحث." },
-  en: { revenue: "Total paid", pieces: "Items", none: "No orders match." },
-  fr: { revenue: "Total payé", pieces: "Articles", none: "Aucune commande ne correspond." },
-};
-
-export const setUi = {
-  ar: { identity: "هوية المتجر", shipping: "الشحن", sizes: "المقاسات" },
-  en: { identity: "Store identity", shipping: "Shipping", sizes: "Sizes" },
-  fr: { identity: "Identité", shipping: "Livraison", sizes: "Pointures" },
-};
-
-export const themeUi = {
-  ar: { title: "ألوان الموقع", labels: { accent: "الأزرار", highlight: "التمييز", dark: "الداكن", light: "الخلفية", signal: "البرتقالي (الهيرو والتخفيضات)" }, presets: ["الأصلي", "زمردي", "أحمر رياضي", "بنفسجي", "رملي"], low: "الألوان غير مقروءة: اجعل الداكن أغمق، والخلفية والتمييز والبرتقالي أفتح.", failed: "تعذّر الحفظ. تأكد من تشغيل supabase/phase14.sql." },
-  en: { title: "Store colors", labels: { accent: "Buttons", highlight: "Highlight", dark: "Dark", light: "Background", signal: "Signal (hero & sales)" }, presets: ["Original", "Emerald", "Sport red", "Violet", "Sand"], low: "Hard to read: use a darker dark, and a lighter background, highlight and signal.", failed: "Could not save. Check that supabase/phase14.sql has run." },
-  fr: { title: "Couleurs", labels: { accent: "Boutons", highlight: "Accent", dark: "Foncé", light: "Fond", signal: "Signal (hero & promos)" }, presets: ["Original", "Émeraude", "Rouge sport", "Violet", "Sable"], low: "Peu lisible : foncez le foncé, éclaircissez le fond, l’accent et le signal.", failed: "Échec. Vérifiez que supabase/phase14.sql a été exécuté." },
-};

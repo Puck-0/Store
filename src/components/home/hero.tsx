@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { pick } from "@/i18n";
 import { getLocale, getT } from "@/i18n/server";
+import { brandInfo } from "@/lib/brand-info";
 import type { CatalogProduct, StoreEvent } from "@/lib/types";
 import { Price } from "../store/price";
 import { HeroRotator } from "./hero-rotator";
@@ -16,8 +17,8 @@ export async function Hero({ products = [], events = [] }: { products?: CatalogP
   const t = await getT();
   const locale = await getLocale();
   const product = products[0] ?? null;
-  // The accent (last headline word, plate edge, slide dots) is the store's signal color (Admin > Settings > Store colors).
-  const accent = "var(--orange)";
+  // The accent (last headline word, plate edge, slide dots) follows the shoe's brand; Electric Blue by default.
+  const accent = brandInfo(product?.category)?.accent ?? "var(--blue)";
   return (
     <section style={{ "--hero-accent": accent } as CSSProperties} className="on-frame texture-grid relative -mt-16 flex min-h-svh flex-col overflow-hidden bg-frame text-frame-fg lg:flex-row">
       <div className="hero-copy relative z-10 flex flex-1 flex-col justify-center gap-4 px-4 pb-6 pt-24 sm:gap-6 sm:px-10 lg:max-w-[52%] lg:pb-0 lg:ps-[max(2.5rem,calc((100vw-90rem)/2+2.5rem))] lg:pt-20">

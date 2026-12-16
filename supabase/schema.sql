@@ -605,6 +605,3 @@ grant execute on function member_discount(uuid), coupon_discount(text, int, uuid
   to service_role;
 
 commit;
-
--- phase14: store colors
-alter table settings add column if not exists theme jsonb;
