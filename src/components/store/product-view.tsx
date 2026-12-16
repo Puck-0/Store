@@ -13,7 +13,7 @@ import type { ProductColor } from "@/lib/types";
 const ModelViewer = dynamic(() => import("./model-viewer"), { ssr: false });
 
 const bySize = (a: { size: string }, b: { size: string }) => a.size.localeCompare(b.size, "en", { numeric: true });
-const label = "font-heading text-xs font-extrabold uppercase tracking-[0.18em]";
+const label = "pv-label font-heading text-xs font-extrabold uppercase tracking-[0.18em]";
 
 /** Gallery (photos by default, optional 3D), color and size selection and the purchase controls. */
 export function ProductView({
@@ -23,6 +23,7 @@ export function ProductView({
   extra,
   priceBar,
   shipNote,
+  discount = 0,
 }: {
   name: string;
   colors: ProductColor[];
@@ -33,6 +34,7 @@ export function ProductView({
   /** Price shown in the sticky mobile bar. */
   priceBar: React.ReactNode;
   shipNote?: string;
+  discount?: number;
 }) {
   const t = useT();
   const [colorId, setColorId] = useState(() => (colors.find((c) => c.variants.some((v) => v.stock > 0)) ?? colors[0])?.id);
@@ -104,68 +106,81 @@ export function ProductView({
   }
 
   const addLabel = soldOut ? t.soldOut : variant ? t.addToCart : t.selectSize;
-  const addButton = (extraClass = "") => (
-    <button type="button" disabled={soldOut || !cart.ready || atMax} onClick={add} className={`btn-primary min-h-14 text-base ${extraClass}`}>
-      {addLabel}
+  const addButton = (extraClass = "", fancy = false) => (
+    <button type="button" disabled={soldOut || !cart.ready || atMax} onClick={add} className={`btn-primary ${fancy ? "pv-buy" : "min-h-14 text-base"} ${extraClass}`}>
+      <span>{addLabel}</span>
+      {fancy && (
+        <span aria-hidden className="pv-go">
+          →
+        </span>
+      )}
     </button>
   );
+  const hasRail = Boolean(color && (color.images.length > 1 || model));
+  const low = Boolean(variant && variant.stock <= 3);
 
   return (
-    <div className="grid gap-8 pb-24 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12 md:pb-0">
-      <div className="flex flex-col gap-3 md:flex-row-reverse md:items-start">
-        <div className="group/zoom relative aspect-square w-full overflow-hidden bg-surface md:flex-1">
-          {show3d && model ? (
-            <ModelViewer key={model} url={model} label={`${name} ${t.preview3d}`} />
-          ) : image ? (
-            <>
-              <Image src={image} alt={`${name} ${color?.name}`} fill preload sizes="(max-width: 768px) 100vw, 58vw" className="object-contain p-6 transition-transform duration-300 ease-out [transform-origin:var(--zo,50%_50%)] sm:p-10 md:group-hover/zoom:scale-[1.8]" />
-              <button
-                type="button"
-                aria-label={t.zoom}
-                onPointerMove={track}
-                onPointerDown={(e) => {
-                  swipeX.current = e.clientX;
-                  swiped.current = false;
-                }}
-                onPointerUp={swipeEnd}
-                onPointerCancel={() => (swipeX.current = null)}
-                onClick={() => {
-                  if (swiped.current) {
+    <div className="pv pb-24 md:pb-0">
+      <div className="pv-stage" data-rail={hasRail}>
+        <div className="pv-plate-wrap">
+          <div aria-hidden className="pv-edge" />
+          <div className="pv-plate">
+            {show3d && model ? (
+              <ModelViewer key={model} url={model} label={`${name} ${t.preview3d}`} />
+            ) : image ? (
+              <>
+                <div key={image} className="pv-swap">
+                  <Image src={image} alt={`${name} ${color?.name}`} fill preload sizes="(max-width: 768px) 100vw, 58vw" className="pv-photo object-contain p-6 sm:p-10" />
+                </div>
+                <button
+                  type="button"
+                  aria-label={t.zoom}
+                  onPointerMove={track}
+                  onPointerDown={(e) => {
+                    swipeX.current = e.clientX;
                     swiped.current = false;
-                    return;
-                  }
-                  zoom.current?.showModal();
-                }}
-                className="absolute inset-0 cursor-zoom-in touch-pan-y"
-              />
-              {photoCount > 1 && (
-                <>
-                  <span className="tech pointer-events-none absolute bottom-3 start-3 bg-ink px-2 py-1 text-xs text-chalk">
-                    {imageIndex + 1} / {photoCount}
+                  }}
+                  onPointerUp={swipeEnd}
+                  onPointerCancel={() => (swipeX.current = null)}
+                  onClick={() => {
+                    if (swiped.current) {
+                      swiped.current = false;
+                      return;
+                    }
+                    zoom.current?.showModal();
+                  }}
+                  className="absolute inset-0 cursor-zoom-in touch-pan-y"
+                />
+                {discount > 0 && (
+                  <span aria-hidden className="pv-tag display" dir="ltr">
+                    -{discount}%
                   </span>
-                  {[-1, 1].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      aria-label={d < 0 ? t.prevPhoto : t.nextPhoto}
-                      onClick={() => go(d)}
-                      className={`absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 place-items-center border border-ink bg-surface text-lg opacity-0 transition-opacity hover:bg-ink hover:text-chalk focus-visible:opacity-100 group-hover/zoom:opacity-100 md:grid ${d < 0 ? "start-3" : "end-3"}`}
-                    >
-                      <span aria-hidden className="rtl:rotate-180">{d < 0 ? "←" : "→"}</span>
-                    </button>
-                  ))}
-                </>
-              )}
-            </>
-          ) : (
-            <span className="grid size-full place-items-center font-display text-[10rem] italic text-ink/10" aria-label={t.noPhoto}>
-              AS
-            </span>
-          )}
+                )}
+                {photoCount > 1 && (
+                  <>
+                    <span className="pv-count tech">
+                      {imageIndex + 1} / {photoCount}
+                    </span>
+                    {[-1, 1].map((d) => (
+                      <button key={d} type="button" data-dir={d} aria-label={d < 0 ? t.prevPhoto : t.nextPhoto} onClick={() => go(d)} className="pv-arrow">
+                        <span aria-hidden className="rtl:rotate-180">
+                          {d < 0 ? "←" : "→"}
+                        </span>
+                      </button>
+                    ))}
+                  </>
+                )}
+              </>
+            ) : (
+              <span className="grid size-full place-items-center font-display text-[10rem] italic text-ink/10" aria-label={t.noPhoto}>
+                AS
+              </span>
+            )}
+          </div>
         </div>
 
-        {color && (color.images.length > 1 || model) && (
-          <ul className="flex gap-2 overflow-x-auto md:w-20 md:flex-col md:overflow-visible">
+        {color && hasRail && (
+          <ul className="pv-rail">
             {color.images.map((url, i) => (
               <li key={url} className="shrink-0">
                 <button
@@ -176,20 +191,15 @@ export function ProductView({
                     setMode("photos");
                     setImageIndex(i);
                   }}
-                  className="relative block size-16 overflow-hidden bg-surface outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-accent md:size-20"
+                  className="pv-thumb"
                 >
-                  <Image src={url} alt="" fill sizes="80px" className="object-contain p-1" />
+                  <Image src={url} alt="" fill sizes="80px" className="object-contain p-1 mix-blend-multiply" />
                 </button>
               </li>
             ))}
             {model && (
               <li className="shrink-0">
-                <button
-                  type="button"
-                  aria-pressed={show3d}
-                  onClick={() => setMode("3d")}
-                  className="tech grid size-16 place-items-center bg-ink text-lg text-chalk outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-accent md:size-20"
-                >
+                <button type="button" aria-pressed={show3d} onClick={() => setMode("3d")} className="pv-thumb pv-thumb--3d tech">
                   {t.threeD}
                 </button>
               </li>
@@ -217,15 +227,15 @@ export function ProductView({
         </dialog>
       </div>
 
-      <div className="flex flex-col gap-7 md:sticky md:top-24 md:self-start">
+      <div className="pv-panel md:sticky md:top-24 md:self-start">
         {children}
 
         {colors.length > 0 && (
           <fieldset>
-            <legend className={`${label} mb-3`}>
+            <legend className={label}>
               {t.color}: <span className="font-sans text-sm font-normal normal-case tracking-normal">{color?.name}</span>
             </legend>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-4">
               {colors.map((c) => (
                 <button
                   key={c.id}
@@ -238,15 +248,11 @@ export function ProductView({
                     setImageIndex(0);
                     setMode("photos");
                   }}
-                  className={
-                    c.images[0]
-                      ? "relative size-16 overflow-hidden rounded-card border border-line bg-surface outline-offset-2 aria-pressed:border-accent aria-pressed:outline-2 aria-pressed:outline-accent"
-                      : "size-11 rounded-full border border-black/20 outline-offset-4 aria-pressed:outline-2 aria-pressed:outline-accent"
-                  }
+                  className={c.images[0] ? "pv-swatch" : "pv-swatch pv-swatch--dot"}
                   style={c.images[0] ? undefined : { background: c.hex }}
                 >
                   {/* the swatch is the coloured shoe itself; colours without photos keep the plain dot */}
-                  {c.images[0] && <Image src={c.images[0]} alt="" fill sizes="64px" className="object-contain p-1" />}
+                  {c.images[0] && <Image src={c.images[0]} alt="" fill sizes="80px" className="object-contain p-1 mix-blend-multiply" />}
                 </button>
               ))}
             </div>
@@ -255,13 +261,13 @@ export function ProductView({
 
         {sizes.length > 0 && (
           <fieldset ref={sizeGroup} aria-describedby={needSize ? "size-error" : undefined}>
-            <legend className={`${label} mb-3 flex w-full items-baseline justify-between`}>
-              {t.size}
+            <legend className={label}>
+              <span className="flex-1">{t.size}</span>
               <Link href="/size-guide" className="font-sans text-xs font-normal normal-case tracking-normal underline underline-offset-4">
                 {t.sizeGuide}
               </Link>
             </legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="pv-sizes">
               {sizes.map((v) => (
                 <button
                   key={v.id}
@@ -272,7 +278,7 @@ export function ProductView({
                     setSize(v.size);
                     setNeedSize(false);
                   }}
-                  className="tech min-h-12 min-w-14 border border-line bg-surface px-3 py-2 text-base hover:border-foreground aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-chalk disabled:line-through disabled:opacity-40 disabled:hover:border-line"
+                  className="pv-size tech"
                 >
                   {v.size}
                 </button>
@@ -286,12 +292,13 @@ export function ProductView({
           </fieldset>
         )}
 
-        <p role="status" className={`text-sm font-semibold ${variant && variant.stock <= 3 ? "text-sale" : "text-muted"}`}>
-          {soldOut ? t.soldOut : variant ? (variant.stock <= 3 ? t.onlyLeft(variant.stock) : t.inStock) : "\u00a0"}
+        <p role="status" className={`pv-status ${low ? "text-sale" : "text-muted"}`}>
+          {(soldOut || variant) && <span aria-hidden className={`pv-dot ${soldOut ? "pv-dot--out" : low ? "pv-dot--low" : ""}`} />}
+          {soldOut ? t.soldOut : variant ? (low ? t.onlyLeft(variant!.stock) : t.inStock) : "\u00a0"}
         </p>
 
-        <div ref={inlineBuy} className="flex gap-3">
-          {addButton("flex-1")}
+        <div ref={inlineBuy} className="flex items-stretch gap-3">
+          <div className="pv-buyshadow">{addButton("", true)}</div>
           {extra}
         </div>
         {cart.error && (
@@ -308,10 +315,31 @@ export function ProductView({
             </Link>
           </p>
         )}
-        {shipNote && <p className="border-t border-line pt-4 text-sm font-semibold">{shipNote}</p>}
-        <Link href="/shipping-returns" className="text-sm underline underline-offset-4">
-          {t.shippingReturns}
-        </Link>
+
+        <div className="pv-trust">
+          {shipNote && (
+            <p>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z" />
+                <circle cx="7" cy="18" r="2" />
+                <circle cx="17" cy="18" r="2" />
+              </svg>
+              {shipNote}
+            </p>
+          )}
+          <Link href="/shipping-returns" className="pv-trust-link">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" />
+            </svg>
+            {t.shippingReturns}
+          </Link>
+          <Link href="/size-guide" className="pv-trust-link">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M3 15 15 3l6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2" />
+            </svg>
+            {t.sizeGuide}
+          </Link>
+        </div>
       </div>
 
       <div
