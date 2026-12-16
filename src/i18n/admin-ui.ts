@@ -1,0 +1,5 @@
+export const adminUi = {
+  ar: { today: "ماذا يحتاج منك الآن؟", calm: "كل شيء تحت السيطرة", waiting: "بانتظار الدفع", ship: "جاهزة للشحن", sent: "تم شحنها", addProduct: "إضافة منتج", addHint: "صور وألوان ومقاسات", stockHint: "عدّل الكميات", couponHint: "أنشئ خصماً", eventHint: "أعلن عن إصدار", jump: "انتقال سريع", jumpHint: "اكتب اسم الصفحة…", days: "مبيعات 14 يوماً" },
+  en: { today: "What needs you now?", calm: "All caught up", waiting: "Awaiting payment", ship: "Ready to ship", sent: "Shipped", addProduct: "Add product", addHint: "Photos, colors, sizes", stockHint: "Update quantities", couponHint: "Create a discount", eventHint: "Announce a drop", jump: "Quick jump", jumpHint: "Type a page name…", days: "Sales, last 14 days" },
+  fr: { today: "Qu’est-ce qui vous attend ?", calm: "Tout est à jour", waiting: "En attente de paiement", ship: "À expédier", sent: "Expédiées", addProduct: "Ajouter un produit", addHint: "Photos, couleurs, pointures", stockHint: "Mettre à jour le stock", couponHint: "Créer une remise", eventHint: "Annoncer une sortie", jump: "Accès rapide", jumpHint: "Nom de la page…", days: "Ventes sur 14 jours" },
+};

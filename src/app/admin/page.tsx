@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { getT } from "@/i18n/server";
+import { Icon, type IconName } from "@/components/admin/icons";
+import { adminUi } from "@/i18n/admin-ui";
+import { getLocale, getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
 import { getAdminOrders } from "@/lib/orders";
 import { getMoney } from "@/lib/settings";
@@ -14,6 +16,7 @@ export default async function AdminPage() {
   const access = await requireAdminPage();
   const t = await getT();
   const { a } = t;
+  const ui = adminUi[await getLocale()];
   const money = await getMoney();
   const db = await createClient();
   const [{ data: products }, { data: low }, { orders }] = await Promise.all([
@@ -34,71 +37,104 @@ export default async function AdminPage() {
   const peak = Math.max(...perDay, 1);
   const hasSales = perDay.some((v) => v > 0);
 
-  const cards = [
-    { label: a.statProducts, value: String(products?.length ?? 0), href: "/admin/products" },
-    { label: a.statPublished, value: String(products?.filter((p) => p.is_published).length ?? 0), href: "/admin/products" },
-    { label: a.statOrders, value: String(orders.length), href: "/admin/orders" },
-    { label: a.statSales, value: money(sales.reduce((sum, o) => sum + o.total_cents, 0)), href: "/admin/orders" },
-    { label: a.statPending, value: String(orders.filter((o) => o.status === "pending").length), href: "/admin/orders?status=pending" },
-    { label: a.statLow, value: String(lowStock.length), href: "/admin/inventory", warn: lowStock.length > 0 },
+  const count = (status: string) => orders.filter((o) => o.status === status).length;
+  const lane: { label: string; status: string; icon: IconName }[] = [
+    { label: ui.waiting, status: "pending", icon: "clock" },
+    { label: ui.ship, status: "paid", icon: "truck" },
+    { label: ui.sent, status: "shipped", icon: "check" },
   ];
+  const actions: { label: string; hint: string; href: string; icon: IconName }[] = [
+    { label: ui.addProduct, hint: ui.addHint, href: "/admin/products/new", icon: "plus" },
+    { label: a.navInventory, hint: ui.stockHint, href: "/admin/inventory", icon: "inventory" },
+    { label: a.navCoupons, hint: ui.couponHint, href: "/admin/coupons", icon: "coupons" },
+    { label: a.navEvents, hint: ui.eventHint, href: "/admin/events", icon: "events" },
+  ];
+  const stats: [string, string | number][] = [
+    [a.statSales, money(sales.reduce((sum, o) => sum + o.total_cents, 0))],
+    [a.statOrders, orders.length],
+    [a.statProducts, products?.length ?? 0],
+    [a.statPublished, products?.filter((p) => p.is_published).length ?? 0],
+  ];
+  const card = "rounded-2xl border border-line bg-surface p-5";
+  const h2 = "font-heading text-base font-extrabold";
 
   return (
-    <main className="flex flex-col gap-8">
-      <h1 className="text-3xl font-extrabold">{a.overview}</h1>
+    <main className="flex flex-col gap-5">
+      <section className="on-frame texture-grid flex flex-col gap-5 rounded-3xl bg-frame p-5 text-frame-fg sm:p-8">
+        <div>
+          <h1 className="display text-4xl sm:text-5xl">{ui.today}</h1>
+          {!count("paid") && !lowStock.length && <p className="pt-2 text-lime">{ui.calm}</p>}
+        </div>
+        {/* The order's journey: each stop opens that filtered list. */}
+        <ol className="grid grid-cols-3 gap-2">
+          {lane.map((l) => {
+            const hot = l.status === "paid" && count("paid") > 0;
+            return (
+              <li key={l.status}>
+                <Link href={`/admin/orders?status=${l.status}`} className={`flex h-full flex-col gap-2 rounded-2xl p-3 transition-transform hover:-translate-y-1 sm:p-4 ${hot ? "bg-lime text-ink" : "bg-white/10"}`}>
+                  <Icon name={l.icon} className="size-6" />
+                  <span className="tech text-4xl leading-none sm:text-6xl">{count(l.status)}</span>
+                  <span className="text-xs font-semibold sm:text-sm">{l.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
 
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {cards.map((card) => (
-          <li key={card.label}>
-            <Link href={card.href} className={`flex h-full flex-col justify-between gap-3 border bg-surface p-4 transition-colors hover:border-accent ${card.warn ? "border-orange" : "border-line"}`}>
-              <span className="font-heading text-[0.7rem] font-extrabold uppercase tracking-[0.15em] text-muted">{card.label}</span>
-              <span className="tech text-3xl leading-none">{card.value}</span>
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {actions.map((x) => (
+          <li key={x.href}>
+            <Link href={x.href} className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-accent">
+              <span className="grid size-12 place-items-center rounded-full bg-accent text-accent-ink group-hover:bg-ink group-hover:text-lime"><Icon name={x.icon} className="size-6" /></span>
+              <span className="font-heading text-sm font-extrabold">{x.label}<span className="block font-sans text-xs font-normal text-muted">{x.hint}</span></span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <section className="flex flex-col gap-4 border border-line bg-surface p-5">
-          <h2 className="font-heading text-sm font-extrabold uppercase tracking-[0.15em]">{a.salesChart}</h2>
-          {hasSales ? (
-            <>
-              <div role="img" aria-label={`${a.salesChart}: ${perDay.map((v, i) => `${days[i]} ${money(v)}`).join(", ")}`} className="flex h-40 items-end gap-1.5">
-                {perDay.map((v, i) => (
-                  <div key={days[i]} title={`${days[i]}: ${money(v)}`} className="flex h-full flex-1 items-end">
-                    <div className={`w-full ${v ? "bg-accent" : "bg-foreground/10"}`} style={{ height: `${v ? Math.max(6, (v / peak) * 100) : 3}%` }} />
-                  </div>
-                ))}
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4 lg:grid-cols-4">
+        {stats.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="tech text-2xl">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className={`${card} flex flex-col gap-4`}>
+        <h2 className={h2}>{ui.days}</h2>
+        {hasSales ? (
+          <div role="img" aria-label={`${ui.days}: ${perDay.map((v, i) => `${days[i]} ${money(v)}`).join(", ")}`} className="flex h-44 items-end gap-1.5">
+            {perDay.map((v, i) => (
+              <div key={days[i]} title={`${days[i]}: ${money(v)}`} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                <div className={`w-full rounded-t-full ${v === peak ? "bg-orange" : v ? "bg-accent" : "bg-foreground/10"}`} style={{ height: `${v ? Math.max(6, (v / peak) * 85) : 3}%` }} />
+                <span className="tech text-[0.6rem] text-muted">{days[i].slice(8)}</span>
               </div>
-              <p className="tech flex justify-between text-xs text-muted">
-                <span>{days[0].slice(5)}</span>
-                <span>{days[DAYS - 1].slice(5)}</span>
-              </p>
-            </>
-          ) : (
-            <p className="py-10 text-center text-muted">{a.noSales}</p>
-          )}
-        </section>
-
-        <section className="flex flex-col gap-3 border border-line bg-surface p-5">
-          <h2 className="font-heading text-sm font-extrabold uppercase tracking-[0.15em]">{a.lowStock}</h2>
-          {!lowStock.length && <p className="text-sm text-muted">{a.nothingLow}</p>}
-          <ul className="divide-y divide-line">
-            {lowStock.map((v) => (
-              <li key={v.id}>
-                <Link href={`/admin/products/${v.product_colors.products.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-accent">
-                  <span>
-                    {v.product_colors.products.name} · {v.product_colors.name} · <span className="tech">{v.size}</span>
-                  </span>
-                  <span className={`shrink-0 px-2 py-0.5 font-heading text-xs font-extrabold ${v.stock === 0 ? "bg-danger text-white" : "bg-orange text-ink"}`}>{v.stock === 0 ? t.soldOut : a.left(v.stock)}</span>
-                </Link>
-              </li>
             ))}
-          </ul>
-        </section>
-      </div>
+          </div>
+        ) : (
+          <p className="py-8 text-center text-muted">{a.noSales}</p>
+        )}
+      </section>
 
-      <section className="flex flex-col gap-3 border border-line bg-surface p-5">
+      <section className={`${card} flex flex-col gap-3`}>
+        <h2 className={h2}>{a.lowStock}</h2>
+        {!lowStock.length && <p className="text-sm text-muted">{a.nothingLow}</p>}
+        {/* Shoebox end labels: the size is what you read first. */}
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {lowStock.map((v) => (
+            <li key={v.id}>
+              <Link href={`/admin/products/${v.product_colors.products.id}`} className="flex h-full items-stretch overflow-hidden rounded-lg border-2 border-ink text-sm hover:border-accent">
+                <span className="tech grid w-14 shrink-0 place-items-center bg-ink text-2xl text-chalk">{v.size}</span>
+                <span className="min-w-0 flex-1 px-3 py-2 font-semibold">{v.product_colors.products.name}<span className="block text-xs font-normal text-muted">{v.product_colors.name}</span></span>
+                <span className={`grid place-items-center px-3 text-xs font-extrabold ${v.stock === 0 ? "bg-danger text-white" : "bg-orange text-ink"}`}>{v.stock === 0 ? t.soldOut : a.left(v.stock)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-sm font-extrabold uppercase tracking-[0.15em]">{a.recentOrders}</h2>
           <Link href="/admin/orders" className="text-sm font-semibold underline underline-offset-4">{t.viewAll}</Link>

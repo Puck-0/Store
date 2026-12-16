@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "./icons";
 import { Logo } from "@/components/logo";
 
 export type NavGroup = { title?: string; items: { href: string; label: string }[] };
+
+const iconOf = (href: string) => (href.split("/")[2] ?? "overview") as IconName;
 
 function Items({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => void }) {
   const path = usePathname();
@@ -21,8 +24,9 @@ function Items({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => 
               href={item.href}
               onClick={onNavigate}
               aria-current={active(item.href) ? "page" : undefined}
-              className="flex min-h-11 items-center px-3 font-heading text-sm font-bold text-frame-fg transition-colors hover:bg-white/10 aria-[current=page]:bg-accent aria-[current=page]:text-accent-ink"
+              className="flex min-h-11 items-center gap-3 rounded-full px-4 font-heading text-sm font-bold text-frame-fg transition-colors hover:bg-white/10 aria-[current=page]:bg-accent aria-[current=page]:text-accent-ink"
             >
+              <Icon name={iconOf(item.href)} />
               {item.label}
             </Link>
           ))}
@@ -32,50 +36,77 @@ function Items({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => 
   );
 }
 
-/** Dark sidebar on desktop; a top bar with a slide-in menu (native dialog) on small screens. */
-export function AdminSidebar({ groups, brand, storeLabel, menuLabel }: { groups: NavGroup[]; brand: string; storeLabel: string; menuLabel: string }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const footer = (
-    <Link href="/" className="mt-auto flex min-h-11 items-center px-3 text-sm text-frame-muted hover:text-lime">
-      ← {storeLabel}
-    </Link>
-  );
+/** Ctrl/⌘ + K: type a page name, press Enter. */
+function QuickJump({ groups, label, hint }: { groups: NavGroup[]; label: string; hint: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const found = groups.flatMap((g) => g.items).filter((i) => i.label.toLowerCase().includes(q.trim().toLowerCase()));
+  const open = () => { setQ(""); ref.current?.showModal(); };
+  const go = (href: string) => { ref.current?.close(); router.push(href); };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!ref.current?.open) open(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
   return (
     <>
-      <aside className="on-frame sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-8 bg-frame p-4 text-frame-fg lg:flex">
-        <Link href="/admin" aria-label={brand} className="px-3 pt-2">
-          <Logo name={brand} />
-        </Link>
-        <Items groups={groups} />
-        {footer}
-      </aside>
-
-      <div className="on-frame sticky top-0 z-30 flex h-14 items-center justify-between bg-frame px-4 text-frame-fg lg:hidden">
-        <Link href="/admin" aria-label={brand}>
-          <Logo name={brand} />
-        </Link>
-        <button type="button" aria-label={menuLabel} onClick={() => dialog.current?.showModal()} className="grid size-11 place-items-center">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </button>
-        <dialog
-          ref={dialog}
-          onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-          className="on-frame fixed inset-y-0 start-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-frame p-4 text-frame-fg backdrop:bg-black/60"
-        >
-          <div className="flex h-full flex-col gap-8">
-            <div className="flex items-center justify-between px-3 pt-1">
-              <Logo name={brand} />
-              <button type="button" aria-label="×" onClick={() => dialog.current?.close()} className="grid size-10 place-items-center text-2xl">
-                ×
+      <button type="button" onClick={open} className="flex min-h-11 items-center gap-3 rounded-full border border-white/20 px-4 text-sm hover:border-lime">
+        <Icon name="search" /> {label}
+      </button>
+      <dialog ref={ref} onClick={(e) => e.target === e.currentTarget && ref.current?.close()} className="m-auto mt-24 w-[min(28rem,92vw)] rounded-2xl bg-surface p-3 text-foreground backdrop:bg-black/60">
+        <form onSubmit={(e) => { e.preventDefault(); if (found[0]) go(found[0].href); }}>
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={hint} aria-label={label} className="min-h-12 w-full border-b border-line bg-transparent px-3 outline-none focus:border-accent" />
+        </form>
+        <ul className="pt-2">
+          {found.map((i) => (
+            <li key={i.href}>
+              <button type="button" onClick={() => go(i.href)} className="flex min-h-11 w-full items-center gap-3 rounded-full px-3 hover:bg-accent hover:text-accent-ink">
+                <Icon name={iconOf(i.href)} /> {i.label}
               </button>
-            </div>
-            <Items groups={groups} onNavigate={() => dialog.current?.close()} />
-            {footer}
-          </div>
-        </dialog>
-      </div>
+            </li>
+          ))}
+        </ul>
+      </dialog>
+    </>
+  );
+}
+
+/** Desktop: dark sidebar. Phones: thumb-reach bottom bar, "menu" opens every page. */
+export function AdminSidebar({ groups, brand, storeLabel, menuLabel, jumpLabel, jumpHint }: { groups: NavGroup[]; brand: string; storeLabel: string; menuLabel: string; jumpLabel: string; jumpHint: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const path = usePathname();
+  const main = groups.flatMap((g) => g.items).filter((i) => ["/admin", "/admin/products", "/admin/orders", "/admin/inventory"].includes(i.href));
+  const home = <Link href="/admin" aria-label={brand} className="px-3"><Logo name={brand} /></Link>;
+  const back = <Link href="/" className="mt-auto flex min-h-11 items-center px-3 text-sm text-frame-muted hover:text-lime">← {storeLabel}</Link>;
+  const tab = "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.65rem] font-bold aria-[current=page]:text-lime";
+  return (
+    <>
+      <aside className="on-frame sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 overflow-y-auto bg-frame p-4 text-frame-fg lg:flex">
+        {home}
+        <QuickJump groups={groups} label={jumpLabel} hint={jumpHint} />
+        <Items groups={groups} />
+        {back}
+      </aside>
+      <nav aria-label="Admin" className="on-frame fixed inset-x-0 bottom-0 z-30 flex bg-frame pb-[env(safe-area-inset-bottom)] text-frame-fg lg:hidden">
+        {main.map((i) => (
+          <Link key={i.href} href={i.href} aria-current={(i.href === "/admin" ? path === i.href : path.startsWith(i.href)) ? "page" : undefined} className={tab}>
+            <Icon name={iconOf(i.href)} /> {i.label}
+          </Link>
+        ))}
+        <button type="button" onClick={() => dialog.current?.showModal()} className={tab}>
+          <Icon name="menu" /> {menuLabel}
+        </button>
+      </nav>
+      <dialog ref={dialog} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()} className="on-frame fixed inset-y-0 start-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] overflow-y-auto bg-frame p-4 text-frame-fg backdrop:bg-black/60">
+        <div className="flex min-h-full flex-col gap-6">
+          {home}
+          <Items groups={groups} onNavigate={() => dialog.current?.close()} />
+          {back}
+        </div>
+      </dialog>
     </>
   );
 }
