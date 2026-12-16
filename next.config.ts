@@ -5,12 +5,12 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.
 const dev = process.env.NODE_ENV !== "production";
 
 // Browser-side protections. Scripts need 'unsafe-inline' because Next.js writes small inline scripts;
-// everything else is locked to this site and our Supabase project.
+// everything else is locked to this site and our Supabase project (plus Google's host for the profile photo of signed-in users).
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseOrigin}`,
+  `img-src 'self' data: blob: ${supabaseOrigin} https://*.googleusercontent.com`,
   `connect-src 'self' ${supabaseOrigin}${dev ? " ws:" : ""}`,
   "font-src 'self' data:",
   "object-src 'none'",

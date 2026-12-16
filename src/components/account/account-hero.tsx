@@ -1,4 +1,5 @@
 import type { AccountCopy } from "@/i18n/account-copy";
+import { Avatar } from "./avatar";
 
 type Props = {
   copy: AccountCopy;
@@ -42,13 +43,7 @@ export function AccountHero({ copy, name, email, avatarUrl, sinceLabel, tierInde
         <div className="grid items-center gap-8 lg:grid-cols-[1fr_22rem] lg:gap-14">
           <div className="flex min-w-0 items-center gap-5 sm:gap-7">
             <div className="grid size-20 shrink-0 place-items-center overflow-hidden border-2 border-lime bg-lime text-ink shadow-[0.35rem_0.35rem_0_0_var(--blue)] sm:size-28">
-              {avatarUrl ? (
-                // Google profile photos come from another host; a plain img avoids configuring remote patterns for it.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarUrl} alt="" width={112} height={112} referrerPolicy="no-referrer" className="size-full object-cover" />
-              ) : (
-                <span aria-hidden className="display text-5xl italic sm:text-6xl">{initial}</span>
-              )}
+              <Avatar url={avatarUrl} initial={initial} />
             </div>
             <div className="flex min-w-0 flex-col gap-1">
               <h1 className="display break-words text-[clamp(2.25rem,6.5vw,4.75rem)] italic leading-[0.95]">{name}</h1>
