@@ -20,6 +20,16 @@ async function quoteArgs(userId: string, code: string | null) {
   };
 }
 
+/** The signed-in customer's level discount (a percent and the level), or null when there is none or phase 13 is not installed. */
+export async function getMemberDiscount(): Promise<{ percent: number; level: number } | null> {
+  const profile = await getProfile();
+  const db = serviceClient();
+  if (!profile || !db) return null;
+  const { data, error } = await db.rpc("member_discount", { p_user: profile.id });
+  if (error || !data || !data.percent) return null;
+  return { percent: data.percent, level: data.level };
+}
+
 /** Checks a discount code against the signed-in user's cart. Limited to 10 tries per 10 minutes. */
 export async function applyCoupon(code: string): Promise<CouponResult> {
   const profile = await getProfile();

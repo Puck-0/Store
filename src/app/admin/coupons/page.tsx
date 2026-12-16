@@ -70,7 +70,7 @@ export default async function CouponsPage() {
     access === "demo"
       ? { data: demoCoupons, error: null }
       : await (await createClient()).from("coupons").select("*").order("code");
-  const coupons = (data ?? []) as Coupon[];
+  const coupons = ((data ?? []) as Coupon[]).filter((c) => !c.owner_id);
   const now = new Date().toISOString();
 
   return (

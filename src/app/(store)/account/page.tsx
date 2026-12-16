@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AccountGuest } from "@/components/account/account-guest";
 import { AccountHero } from "@/components/account/account-hero";
 import { LanguageChips } from "@/components/account/language-chips";
+import { MemberPerks, type PerksView } from "@/components/account/member-perks";
 import { MySize } from "@/components/account/my-size";
 import { OrdersList, type OrderView } from "@/components/account/orders-list";
 import { ProductGrid } from "@/components/store/product-grid";
@@ -11,7 +12,8 @@ import { getLocale, getT } from "@/i18n/server";
 import { getFavorites, getOrders, getProductSlugs } from "@/lib/account";
 import { accountStats, deliveryWindow, shortDate, tierFor, trackStep } from "@/lib/account-stats";
 import { getProfile } from "@/lib/auth";
-import { getMoney } from "@/lib/settings";
+import { getMemberPerks } from "@/lib/member";
+import { getMoney, getSettings } from "@/lib/settings";
 import { addressLines } from "@/lib/shipping";
 
 export default async function AccountPage() {
@@ -34,10 +36,34 @@ export default async function AccountPage() {
   const slugs = await getProductSlugs(variantIds);
 
   const stats = accountStats(orders);
-  const tier = tierFor(stats.orders);
-  const progressText = tier.next
-    ? (tier.next.remaining === 1 ? copy.toNextOne : copy.toNext).replace("{n}", String(tier.next.remaining)).replace("{tier}", copy.tiers[tier.next.index])
+  // The database decides the level and its discount once phase 13 is installed; until then the level is only a badge.
+  const [perks, settings] = await Promise.all([getMemberPerks(profile.id), getSettings()]);
+  const local = tierFor(stats.orders);
+  const level = perks ? perks.member.level : local.index;
+  const nextTier = perks ? perks.tiers.find((x) => x.level > level) : null;
+  const next = perks ? (nextTier ? { index: nextTier.level, remaining: Math.max(1, nextTier.min_orders - perks.member.orders) } : null) : local.next;
+  const progressText = next
+    ? (next.remaining === 1 ? copy.toNextOne : copy.toNext).replace("{n}", String(next.remaining)).replace("{tier}", copy.tiers[next.index] ?? "")
     : copy.topLevel;
+  const note = perks ? (perks.member.percent > 0 ? copy.perks.heroNote.replace("{p}", String(perks.member.percent)) : copy.perks.heroNoteStart) : copy.levelNote;
+
+  const perksView: PerksView | null = perks
+    ? {
+        level,
+        orders: perks.member.orders,
+        tiers: perks.tiers.map((x) => ({ level: x.level, minOrders: x.min_orders, percent: x.percent })),
+        names: [...copy.tiers],
+        friend: perks.friend,
+        rewards: perks.rewards.map((r) => ({
+          code: r.code,
+          percent: r.percent,
+          used: r.used,
+          untilLabel: r.expires_at ? shortDate(new Date(r.expires_at), copy.months, true) : null,
+        })),
+        rewardPercent: perks.friend?.reward_percent ?? null,
+        storeName: settings.name,
+      }
+    : null;
 
   const views: OrderView[] = orders.map((o) => {
     const step = trackStep(o.status);
@@ -67,6 +93,7 @@ export default async function AccountPage() {
 
   const nav = [
     { id: "orders", label: copy.nav.orders },
+    ...(perksView ? [{ id: "perks", label: copy.perks.nav }] : []),
     { id: "size", label: copy.nav.size },
     { id: "favorites", label: copy.nav.favorites },
     { id: "settings", label: copy.nav.settings },
@@ -86,8 +113,9 @@ export default async function AccountPage() {
         email={profile.full_name ? profile.email : null}
         avatarUrl={profile.avatar_url}
         sinceLabel={profile.created_at ? shortDate(new Date(profile.created_at), copy.months, true) : null}
-        tierIndex={tier.index}
+        tierIndex={level}
         progressText={progressText}
+        note={note}
         stats={{ orders: stats.orders, items: stats.items, spent: money(stats.spentCents), favorites: favorites.length }}
       />
 
@@ -106,6 +134,13 @@ export default async function AccountPage() {
           <h2 id="orders-h" className="section-title text-3xl! sm:text-5xl!">{copy.ordersTitle}</h2>
           <OrdersList orders={views} copy={copy} />
         </section>
+
+        {perksView && (
+          <section id="perks" aria-labelledby="perks-h" className="flex scroll-mt-32 flex-col gap-6">
+            <h2 id="perks-h" className="section-title text-3xl! sm:text-5xl!">{copy.perks.title}</h2>
+            <MemberPerks view={perksView} copy={copy} />
+          </section>
+        )}
 
         <section id="size" aria-labelledby="size-h" className="flex scroll-mt-32 flex-col gap-6">
           <h2 id="size-h" className="section-title text-3xl! sm:text-5xl!">{copy.sizeTitle}</h2>

@@ -38,6 +38,34 @@ export type AccountCopy = {
   help: string;
   helpLinks: { shipping: string; sizeGuide: string; faq: string; contact: string };
   signOut: string;
+  perks: {
+    nav: string;
+    title: string;
+    intro: string;
+    noStack: string;
+    heroNote: string; // "Your level takes {p}% off at checkout, on its own. ..."
+    heroNoteStart: string; // Rookie: nothing yet
+    here: string;
+    unlocked: string;
+    orders: string; // "{n} orders"
+    ordersOne: string;
+    friendTitle: string;
+    friendText: string; // "{p}% off their first order"
+    copy: string;
+    copied: string;
+    shareMessage: string; // "{code}", "{p}", "{store}"
+    progressTitle: string;
+    progressText: string; // "{n} more friends for your next reward"
+    progressTextOne: string;
+    rewardsTitle: string;
+    rewardsText: string; // "{p}% off, one use, only for you"
+    rewardReady: string;
+    rewardUsed: string;
+    rewardUntil: string; // "Valid until {date}"
+    noRewards: string; // "{n} friends who buy with your code earn your first reward"
+    lockedTitle: string;
+    lockedText: string;
+  };
   months: string[];
   guest: { title: string; text: string; perks: { h: string; p: string }[] };
 };
@@ -80,6 +108,34 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     help: "Need a hand?",
     helpLinks: { shipping: "Shipping & returns", sizeGuide: "Size guide", faq: "FAQ", contact: "Contact" },
     signOut: "Sign out",
+    perks: {
+      nav: "Perks",
+      title: "Level perks",
+      intro: "Every order moves you up a level. Your discount applies by itself at checkout, with no code to type.",
+      noStack: "It never adds up with a coupon: at checkout you get whichever is better.",
+      heroNote: "Your level takes {p}% off at checkout, on its own. It does not add up with a coupon.",
+      heroNoteStart: "Your first order starts your discount: every level after it takes more off.",
+      here: "You are here",
+      unlocked: "Unlocked",
+      orders: "{n} orders",
+      ordersOne: "1 order",
+      friendTitle: "Your friend code",
+      friendText: "Share it. A friend gets {p}% off their first order, and you earn rewards.",
+      copy: "Copy code",
+      copied: "Copied",
+      shareMessage: "Use my code {code} for {p}% off your first pair at {store}.",
+      progressTitle: "Friends who bought",
+      progressText: "{n} more friends for your next reward",
+      progressTextOne: "1 more friend for your next reward",
+      rewardsTitle: "Your reward codes",
+      rewardsText: "{p}% off, one use, only for you.",
+      rewardReady: "Ready",
+      rewardUsed: "Used",
+      rewardUntil: "Valid until {date}",
+      noRewards: "Your first reward unlocks after {n} friends buy with your code.",
+      lockedTitle: "Champion unlocks your friend code",
+      lockedText: "Reach Champion to get a personal code to share. Friends get a discount on their first order, and you earn reward codes.",
+    },
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     guest: {
       title: "Your corner of the store",
@@ -129,6 +185,34 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     help: "Besoin d'aide ?",
     helpLinks: { shipping: "Livraison et retours", sizeGuide: "Guide des tailles", faq: "FAQ", contact: "Contact" },
     signOut: "Se déconnecter",
+    perks: {
+      nav: "Avantages",
+      title: "Avantages du niveau",
+      intro: "Chaque commande vous fait monter d'un niveau. Votre remise s'applique toute seule au paiement, sans code à saisir.",
+      noStack: "Elle ne s'ajoute jamais à un coupon : au paiement, vous avez la meilleure des deux.",
+      heroNote: "Votre niveau retire {p} % au paiement, tout seul. Il ne s'ajoute pas à un coupon.",
+      heroNoteStart: "Votre première commande lance votre remise : chaque niveau suivant retire davantage.",
+      here: "Vous êtes ici",
+      unlocked: "Débloqué",
+      orders: "{n} commandes",
+      ordersOne: "1 commande",
+      friendTitle: "Votre code ami",
+      friendText: "Partagez-le. Un ami obtient {p} % sur sa première commande, et vous gagnez des récompenses.",
+      copy: "Copier le code",
+      copied: "Copié",
+      shareMessage: "Utilisez mon code {code} pour {p} % de remise sur votre première paire chez {store}.",
+      progressTitle: "Amis qui ont acheté",
+      progressText: "Encore {n} amis pour votre prochaine récompense",
+      progressTextOne: "Encore 1 ami pour votre prochaine récompense",
+      rewardsTitle: "Vos codes récompense",
+      rewardsText: "{p} % de remise, un seul usage, rien que pour vous.",
+      rewardReady: "Prêt",
+      rewardUsed: "Utilisé",
+      rewardUntil: "Valable jusqu'au {date}",
+      noRewards: "Votre première récompense se débloque quand {n} amis achètent avec votre code.",
+      lockedTitle: "Champion débloque votre code ami",
+      lockedText: "Atteignez Champion pour recevoir un code personnel à partager. Vos amis ont une remise sur leur première commande, et vous gagnez des codes récompense.",
+    },
     months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
     guest: {
       title: "Votre coin de la boutique",
@@ -178,6 +262,34 @@ export const accountCopy: Record<Locale, AccountCopy> = {
     help: "تحتاج مساعدة؟",
     helpLinks: { shipping: "الشحن والإرجاع", sizeGuide: "دليل المقاسات", faq: "الأسئلة الشائعة", contact: "تواصل معنا" },
     signOut: "تسجيل الخروج",
+    perks: {
+      nav: "المزايا",
+      title: "مزايا المستوى",
+      intro: "كل طلب يرفعك مستوى. ينطبق خصمك تلقائياً عند الدفع دون كتابة أي رمز.",
+      noStack: "لا يجتمع مع الكوبون أبداً: عند الدفع تحصل على الأفضل منهما.",
+      heroNote: "مستواك يخصم {p}% عند الدفع تلقائياً. ولا يجتمع مع الكوبون.",
+      heroNoteStart: "طلبك الأول يبدأ خصمك: وكل مستوى بعده يخصم أكثر.",
+      here: "أنت هنا",
+      unlocked: "مفتوح",
+      orders: "{n} طلبات",
+      ordersOne: "طلب واحد",
+      friendTitle: "رمز الصديق الخاص بك",
+      friendText: "شاركه. يحصل صديقك على {p}% من أول طلب، وتربح أنت مكافآت.",
+      copy: "نسخ الرمز",
+      copied: "تم النسخ",
+      shareMessage: "استخدم رمزي {code} لتحصل على {p}% على أول حذاء لك من {store}.",
+      progressTitle: "الأصدقاء الذين اشتروا",
+      progressText: "باقٍ {n} أصدقاء لمكافأتك التالية",
+      progressTextOne: "باقٍ صديق واحد لمكافأتك التالية",
+      rewardsTitle: "رموز مكافآتك",
+      rewardsText: "{p}% خصم، لاستعمال واحد، لك وحدك.",
+      rewardReady: "جاهز",
+      rewardUsed: "مستخدم",
+      rewardUntil: "صالح حتى {date}",
+      noRewards: "تُفتح مكافأتك الأولى بعد أن يشتري {n} أصدقاء برمزك.",
+      lockedTitle: "مستوى بطل يفتح رمز صديقك",
+      lockedText: "ابلغ مستوى بطل لتحصل على رمز شخصي تشاركه. يحصل أصدقاؤك على خصم في أول طلب، وتربح أنت رموز مكافآت.",
+    },
     months: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
     guest: {
       title: "ركنك الخاص في المتجر",

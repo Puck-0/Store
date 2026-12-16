@@ -10,13 +10,15 @@ type Props = {
   tierIndex: number;
   /** Text under the level bar: how far the next level is, or that the top is reached. */
   progressText: string;
+  /** The small print under the level: what the level gives. */
+  note: string;
   stats: { orders: number; items: number; spent: string; favorites: number };
 };
 
 const swatch = ["bg-lime", "bg-blue", "bg-orange", "bg-frame-fg"];
 
 /** The dark top of My account: who you are, your level (a playful badge that grows with orders) and four numbers. */
-export function AccountHero({ copy, name, email, avatarUrl, sinceLabel, tierIndex, progressText, stats }: Props) {
+export function AccountHero({ copy, name, email, avatarUrl, sinceLabel, tierIndex, progressText, note, stats }: Props) {
   const initial = (name || email || "?").trim().charAt(0).toUpperCase();
   const cells = [
     { v: String(stats.orders), l: copy.stats.orders },
@@ -70,7 +72,7 @@ export function AccountHero({ copy, name, email, avatarUrl, sinceLabel, tierInde
               ))}
             </ol>
             <p className="font-heading text-sm font-extrabold">{progressText}</p>
-            <p className="text-xs text-frame-muted">{copy.levelNote}</p>
+            <p className="text-xs text-frame-muted">{note}</p>
           </div>
         </div>
 

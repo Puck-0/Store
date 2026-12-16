@@ -39,6 +39,8 @@ export type Coupon = {
   max_uses: number | null;
   used_count: number;
   is_active: boolean;
+  /** Personal coupons (a Champion's friend code and rewards) belong to one customer and are not listed for the admin. */
+  owner_id?: string | null;
 };
 
 export type StoreEvent = {

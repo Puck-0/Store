@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { applyCoupon, startCheckout } from "@/app/(store)/cart/actions";
+import { applyCoupon, getMemberDiscount, startCheckout } from "@/app/(store)/cart/actions";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { EmptyState } from "@/components/store/empty-state";
-import { useT } from "@/i18n/client";
+import { accountCopy } from "@/i18n/account-copy";
+import { useLocale, useT } from "@/i18n/client";
 import { MAX_PER_ITEM, shippingFor } from "@/lib/cart";
 import { useMoney, useSettings } from "@/components/settings-provider";
 import { finalPrice } from "@/lib/pricing";
@@ -26,6 +27,7 @@ type Detail = {
 
 export function CartView() {
   const t = useT();
+  const locale = useLocale();
   const money = useMoney();
   const settings = useSettings();
   const { ready, userId, lines, error, setQuantity } = useCart();
@@ -33,6 +35,7 @@ export function CartView() {
   const [failed, setFailed] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<{ code: string; percent: number | null; amountCents: number | null } | null>(null);
+  const [member, setMember] = useState<{ percent: number; level: number } | null>(null);
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
   const ids = lines.map((l) => l.variantId).sort().join(",");
@@ -56,6 +59,16 @@ export function CartView() {
       current = false;
     };
   }, [ready, ids]);
+
+  // The level discount (phase 13) is decided by the database; this only shows it. Nothing happens without a signed-in user.
+  useEffect(() => {
+    if (!userId) return;
+    let current = true;
+    getMemberDiscount().then((m) => current && setMember(m));
+    return () => {
+      current = false;
+    };
+  }, [userId]);
 
   if (!ready || !details) {
     return (
@@ -93,17 +106,24 @@ export function CartView() {
   });
   const subtotal = rows.reduce((sum, r) => sum + (r.available ? r.price * Math.min(r.quantity, r.detail.stock) : 0), 0);
   // Same rule as the database; the order itself is always priced by the database.
-  const discount = !coupon
+  const couponDiscount = !coupon
     ? 0
     : coupon.percent != null
       ? Math.round((subtotal * coupon.percent) / 100)
       : Math.min(subtotal, coupon.amountCents ?? 0);
+  // The better of the level discount and the coupon, never both (a tie goes to the level discount).
+  const memberDiscount = member ? Math.round((subtotal * member.percent) / 100) : 0;
+  const useMember = memberDiscount > 0 && memberDiscount >= couponDiscount;
+  const discount = useMember ? memberDiscount : couponDiscount;
+  const tierName = member ? (accountCopy[locale].tiers[member.level] ?? "") : "";
   const shipping = shippingFor(subtotal - discount, settings);
   const canCheckout = Boolean(userId) && rows.every((r) => r.available && !r.tooMany);
   const errorText: Record<string, string> = {
     coupon_invalid: t.couponInvalid,
     coupon_expired: t.couponExpired,
     coupon_used_up: t.couponUsedUp,
+    coupon_own_code: t.couponOwn,
+    coupon_new_only: t.couponNewOnly,
     rate_limited: t.tooManyAttempts,
     unavailable: t.cartChanged,
     total_too_small: t.totalTooSmall,
@@ -215,17 +235,26 @@ export function CartView() {
             <dt>{t.subtotal}</dt>
             <dd className="tabular-nums">{money(subtotal)}</dd>
           </div>
-          {coupon && (
+          {useMember && member && (
             <div className="flex justify-between text-success">
+              <dt>
+                {t.memberDiscount.replace("{tier}", tierName)} · {member.percent}%
+              </dt>
+              <dd className="tabular-nums">-{money(discount)}</dd>
+            </div>
+          )}
+          {coupon && (
+            <div className={`flex justify-between ${useMember ? "text-muted" : "text-success"}`}>
               <dt>
                 {t.discount} ({coupon.code}){" "}
                 <button type="button" onClick={() => setCoupon(null)} className="text-sm underline">
                   {t.remove}
                 </button>
               </dt>
-              <dd className="tabular-nums">-{money(discount)}</dd>
+              <dd className="tabular-nums">{useMember ? "—" : `-${money(discount)}`}</dd>
             </div>
           )}
+          {coupon && useMember && <p className="text-sm text-muted">{t.memberBetter}</p>}
           <div className="flex justify-between">
             <dt>{t.shipping}</dt>
             <dd className="tabular-nums">{shipping ? money(shipping) : t.free}</dd>
