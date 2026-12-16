@@ -20,7 +20,7 @@ export function ThemeFields({ saved, labels, presets, sample }: Props) {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {themeKeys.map((k) => (
           <label key={k} className="flex flex-col gap-1 text-sm">
             {labels[k]}
@@ -32,7 +32,7 @@ export function ThemeFields({ saved, labels, presets, sample }: Props) {
       <div aria-hidden className="overflow-hidden rounded-2xl border border-line" style={{ background: theme.light, color: theme.dark }}>
         <p className="flex justify-between p-3 font-heading font-extrabold" style={{ background: theme.dark, color: theme.light }}>
           {sample}
-          <span style={{ color: theme.highlight }}>42</span>
+          <span className="flex gap-2"><span style={{ color: theme.signal }}>-20%</span><span style={{ color: theme.highlight }}>42</span></span>
         </p>
         <p className="flex items-center justify-between p-3 text-sm">
           {labels.light}

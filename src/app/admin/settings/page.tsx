@@ -21,10 +21,10 @@ export default async function SettingsPage() {
   const theme = await getTheme();
   const presets = [
     defaultTheme,
-    { accent: "#0f7a5a", highlight: "#8ee6b8", dark: "#0c1a16", light: "#eef3ee" },
-    { accent: "#d32f2f", highlight: "#ffd54a", dark: "#141112", light: "#f3f1ef" },
-    { accent: "#6d3fd1", highlight: "#f0a6ff", dark: "#15111f", light: "#efedf5" },
-    { accent: "#9a4f1c", highlight: "#f2c879", dark: "#1d1712", light: "#efe8dc" },
+    { accent: "#0f7a5a", highlight: "#8ee6b8", dark: "#0c1a16", light: "#eef3ee", signal: "#f2a03d" },
+    { accent: "#d32f2f", highlight: "#ffd54a", dark: "#141112", light: "#f3f1ef", signal: "#ff7a45" },
+    { accent: "#6d3fd1", highlight: "#f0a6ff", dark: "#15111f", light: "#efedf5", signal: "#ff8a5c" },
+    { accent: "#9a4f1c", highlight: "#f2c879", dark: "#1d1712", light: "#efe8dc", signal: "#e8663a" },
   ].map((preset, i) => ({ name: colors.presets[i], theme: preset }));
   const card = "flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-surface p-5";
   const heading = "font-heading text-lg font-extrabold";
