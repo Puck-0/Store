@@ -67,6 +67,7 @@ export type Order = {
   profiles: { full_name: string | null; email: string | null } | null;
   order_items: {
     id: string;
+    variant_id?: string | null;
     product_name: string;
     color_name: string;
     size: string;

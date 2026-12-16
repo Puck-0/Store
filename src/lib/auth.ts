@@ -7,6 +7,8 @@ export type Profile = {
   full_name: string | null;
   role: "customer" | "admin";
   locale: string;
+  avatar_url: string | null;
+  created_at: string | null;
 };
 
 /** The signed-in user's profile, or null. Verified on the server, once per request. */
@@ -18,7 +20,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, full_name, role, locale")
+    .select("id, email, full_name, role, locale, avatar_url, created_at")
     .eq("id", userId)
     .maybeSingle<Profile>();
   return profile;

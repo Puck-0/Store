@@ -39,3 +39,19 @@ export async function getOrders(userId: string) {
     .order("created_at", { ascending: false });
   return (data ?? []) as unknown as Order[];
 }
+
+/**
+ * Product pages for the items of some orders, so "Buy again" can link to them. Best effort and kept apart from getOrders:
+ * if this lookup fails (or the product was deleted) the orders still show, only without the link.
+ */
+export async function getProductSlugs(variantIds: string[]) {
+  const slugs: Record<string, string> = {};
+  if (!variantIds.length) return slugs;
+  const db = await createClient();
+  const { data } = await db.from("variants").select("id, product_colors(products(slug))").in("id", variantIds);
+  for (const row of (data ?? []) as unknown as { id: string; product_colors: { products: { slug: string } | null } | null }[]) {
+    const slug = row.product_colors?.products?.slug;
+    if (slug) slugs[row.id] = slug;
+  }
+  return slugs;
+}
