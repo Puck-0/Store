@@ -13,15 +13,14 @@ export function cartFeedback(button: Element | null) {
 function press(button: HTMLElement) {
   button.animate([{ transform: "scale(1)" }, { transform: "scale(.94)" }, { transform: "scale(1.02)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
   const r = button.getBoundingClientRect();
-  const size = Math.min(r.height, 56);
+  const size = Math.min(r.height * 0.6, 30);
   const ring = document.createElement("div");
   ring.setAttribute("aria-hidden", "true");
   ring.style.cssText =
     `position:fixed;left:${r.left + r.width / 2 - size / 2}px;top:${r.top + r.height / 2 - size / 2}px;width:${size}px;height:${size}px;` +
-    "z-index:98;pointer-events:none;border-radius:50%;border:3px solid var(--lime);";
+    "z-index:98;pointer-events:none;border-radius:50%;border:2.5px solid var(--lime);";
   document.body.appendChild(ring);
-  const scale = Math.max(2.4, (r.width / size) * 0.9);
-  const a = ring.animate([{ transform: "scale(.6)", opacity: 0.95 }, { transform: `scale(${scale})`, opacity: 0 }], { duration: 520, easing: "ease-out" });
+  const a = ring.animate([{ transform: "scale(.6)", opacity: 0.95 }, { transform: "scale(1.9)", opacity: 0 }], { duration: 460, easing: "ease-out" });
   a.onfinish = a.oncancel = () => ring.remove();
 }
 
