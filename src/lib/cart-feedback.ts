@@ -1,5 +1,4 @@
-// "Add to cart" feedback, nothing flies: the pressed button dips and a lime ring ripples out of it,
-// then the header cart jumps and a "+1" floats up. Pure DOM + Web Animations, no libraries.
+// "Add to cart" feedback, nothing flies and no rings: the pressed button dips, then the header cart jumps and a "+1" floats up. Pure DOM + Web Animations, no libraries.
 
 /** Call with the button that was pressed. */
 export function cartFeedback(button: Element | null) {
@@ -9,22 +8,12 @@ export function cartFeedback(button: Element | null) {
   if (target && typeof target.animate === "function") setTimeout(() => land(target, !reduced), reduced ? 0 : 140);
 }
 
-/** The button dips, and a lime ring ripples out of its centre. */
+/** The pressed button dips and springs back. */
 function press(button: HTMLElement) {
   button.animate([{ transform: "scale(1)" }, { transform: "scale(.94)" }, { transform: "scale(1.02)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
-  const r = button.getBoundingClientRect();
-  const size = Math.min(r.height * 0.6, 30);
-  const ring = document.createElement("div");
-  ring.setAttribute("aria-hidden", "true");
-  ring.style.cssText =
-    `position:fixed;left:${r.left + r.width / 2 - size / 2}px;top:${r.top + r.height / 2 - size / 2}px;width:${size}px;height:${size}px;` +
-    "z-index:98;pointer-events:none;border-radius:50%;border:2.5px solid var(--lime);";
-  document.body.appendChild(ring);
-  const a = ring.animate([{ transform: "scale(.6)", opacity: 0.95 }, { transform: "scale(1.9)", opacity: 0 }], { duration: 460, easing: "ease-out" });
-  a.onfinish = a.oncancel = () => ring.remove();
 }
 
-/** The cart jumps; with motion on, a ring ripples out and a "+1" floats up. */
+/** The cart jumps; with motion on, a "+1" floats up. */
 function land(target: HTMLElement, full: boolean) {
   target.animate(
     [{ transform: "scale(1)" }, { transform: "scale(1.3) rotate(-8deg)" }, { transform: "scale(.94) rotate(4deg)" }, { transform: "scale(1)" }],
@@ -34,13 +23,6 @@ function land(target: HTMLElement, full: boolean) {
   const r = target.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
-
-  const ring = document.createElement("div");
-  ring.setAttribute("aria-hidden", "true");
-  ring.style.cssText = `position:fixed;left:${cx - 22}px;top:${cy - 22}px;width:44px;height:44px;z-index:100;pointer-events:none;border-radius:50%;border:3px solid var(--lime);`;
-  document.body.appendChild(ring);
-  const a = ring.animate([{ transform: "scale(.7)", opacity: 1 }, { transform: "scale(2.3)", opacity: 0 }], { duration: 520, easing: "ease-out" });
-  a.onfinish = a.oncancel = () => ring.remove();
 
   const plus = document.createElement("div");
   plus.setAttribute("aria-hidden", "true");
