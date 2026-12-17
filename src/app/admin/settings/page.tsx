@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/page-header";
 import { ActionForm } from "@/components/admin/action-form";
 import { ThemeFields } from "@/components/admin/theme-fields";
 import { setUi, themeUi } from "@/i18n/admin-ui";
@@ -34,7 +35,7 @@ export default async function SettingsPage() {
 
   return (
     <main className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold">{a.settingsTitle}</h1>
+      <PageHeader icon="settings" title={a.settingsTitle} />
       <section aria-label={a.paymentsCard} className="on-frame texture-grid flex flex-col gap-3 rounded-3xl bg-frame p-5 text-frame-fg">
         <p dir="auto" className="truncate font-heading text-2xl font-extrabold">{s.name}</p>
         <div className="flex flex-wrap items-center gap-3">

@@ -1,10 +1,11 @@
+import { cache } from "react";
 import type { AdminAccess } from "./admin-access";
 import { demoOrders } from "./demo-data";
 import { createClient } from "./supabase/server";
 import type { Order } from "./types";
 
-/** The latest orders, or invented ones for demo visitors. */
-export async function getAdminOrders(access: AdminAccess) {
+/** The latest orders, or invented ones for demo visitors. Cached per request: the layout and pages share one query. */
+export const getAdminOrders = cache(async (access: AdminAccess) => {
   if (access === "demo") return { orders: demoOrders, failed: false };
   const db = await createClient();
   const { data, error } = await db
@@ -13,4 +14,4 @@ export async function getAdminOrders(access: AdminAccess) {
     .order("created_at", { ascending: false })
     .limit(100);
   return { orders: (data ?? []) as unknown as Order[], failed: Boolean(error) };
-}
+});

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/page-header";
 import Image from "next/image";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
@@ -70,13 +71,12 @@ export default async function EventsPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold">{a.eventsTitle}</h1>
+      <PageHeader icon="events" title={a.eventsTitle}>
         <p className="flex items-center gap-2 rounded-full bg-ink px-4 py-1.5 text-sm text-chalk">
           <span className="tech text-lg text-lime">{live}/{events.length}</span>
           {a.eventLive}
         </p>
-      </div>
+      </PageHeader>
       {error && <p role="alert" className="text-danger">{a.eventsLoadFailed}</p>}
 
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">

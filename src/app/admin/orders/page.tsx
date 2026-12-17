@@ -1,5 +1,7 @@
+import { PageHeader } from "@/components/admin/page-header";
 import Link from "next/link";
 import { ActionForm } from "@/components/admin/action-form";
+import { CopyButton } from "@/components/admin/copy-button";
 import { adminUi, ordUi } from "@/i18n/admin-ui";
 import { getLocale, getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
@@ -47,7 +49,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
 
   return (
     <main className="flex flex-col gap-5">
-      <h1 className="text-3xl font-extrabold">{a.ordersTitle}</h1>
+      <PageHeader icon="orders" title={a.ordersTitle} />
 
       {!failed && (
         <section className="on-frame texture-grid flex flex-col gap-4 rounded-3xl bg-frame p-4 text-frame-fg sm:p-6">
@@ -125,6 +127,19 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
                         <span key={line} className="block">{line}</span>
                       ))}
                       {o.ship_phone && <span className="block">{o.ship_phone}</span>}
+                    </p>
+                  )}
+                  {o.ship_address && (
+                    <CopyButton
+                      label={text.copy}
+                      done={text.copied}
+                      text={[...addressLines(o.ship_name ?? null, o.ship_address), o.ship_phone].filter(Boolean).join("\n")}
+                    />
+                  )}
+                  {o.coupon_code && (
+                    <p className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="text-muted">{text.code}</span>
+                      <span className="tech rounded-full bg-ink px-3 py-0.5 text-lime" dir="ltr">{o.coupon_code}</span>
                     </p>
                   )}
                   <ul className="divide-y divide-line rounded-xl bg-background px-3 text-sm">

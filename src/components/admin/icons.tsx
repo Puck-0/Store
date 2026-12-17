@@ -13,6 +13,8 @@ const paths = {
   clock: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2",
   check: "M4 12l5 5L20 6",
   menu: "M4 7h16M4 12h16M4 17h16",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
 };
 export type IconName = keyof typeof paths;
 

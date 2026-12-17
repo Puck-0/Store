@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/page-header";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { getT } from "@/i18n/server";
@@ -77,13 +78,12 @@ export default async function CouponsPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold">{a.couponsTitle}</h1>
+      <PageHeader icon="coupons" title={a.couponsTitle}>
         <p className="flex items-center gap-2 rounded-full bg-ink px-4 py-1.5 text-sm text-chalk">
           <span className="tech text-lg text-lime">{active}/{coupons.length}</span>
           {a.couponActive}
         </p>
-      </div>
+      </PageHeader>
       {error && <p role="alert" className="text-danger">{a.couponsLoadFailed}</p>}
 
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">

@@ -6,7 +6,15 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./icons";
 import { Logo } from "@/components/logo";
 
-export type NavGroup = { title?: string; items: { href: string; label: string }[] };
+export type NavBadge = { n: number; tone: "orange" | "danger" };
+export type NavGroup = { title?: string; items: { href: string; label: string; badge?: NavBadge }[] };
+
+const tone = { orange: "bg-orange text-ink", danger: "bg-danger text-white" };
+
+function Badge({ badge, className = "" }: { badge?: NavBadge; className?: string }) {
+  if (!badge || badge.n < 1) return null;
+  return <span className={`tech grid min-w-6 place-items-center rounded-full px-1.5 text-xs leading-6 ${tone[badge.tone]} ${className}`}>{badge.n > 99 ? "99+" : badge.n}</span>;
+}
 
 const iconOf = (href: string) => (href.split("/")[2] ?? "overview") as IconName;
 
@@ -28,6 +36,7 @@ function Items({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => 
             >
               <Icon name={iconOf(item.href)} />
               {item.label}
+              <Badge badge={item.badge} className="ms-auto" />
             </Link>
           ))}
         </div>
@@ -93,7 +102,11 @@ export function AdminSidebar({ groups, brand, storeLabel, menuLabel, jumpLabel, 
       <nav aria-label="Admin" className="on-frame fixed inset-x-0 bottom-0 z-30 flex bg-frame pb-[env(safe-area-inset-bottom)] text-frame-fg lg:hidden">
         {main.map((i) => (
           <Link key={i.href} href={i.href} aria-current={(i.href === "/admin" ? path === i.href : path.startsWith(i.href)) ? "page" : undefined} className={tab}>
-            <Icon name={iconOf(i.href)} /> {i.label}
+            <span className="relative">
+              <Icon name={iconOf(i.href)} />
+              <Badge badge={i.badge} className="absolute -top-2 start-3 min-w-5 px-1 text-[0.6rem] leading-5 ring-2 ring-[var(--frame)]" />
+            </span>
+            {i.label}
           </Link>
         ))}
         <button type="button" onClick={() => dialog.current?.showModal()} className={tab}>

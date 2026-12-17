@@ -3,15 +3,26 @@ import { DemoProvider } from "@/components/admin/demo-context";
 import { adminUi } from "@/i18n/admin-ui";
 import { getLocale, getT } from "@/i18n/server";
 import { requireAdminPage } from "@/lib/admin-access";
+import { getAdminOrders } from "@/lib/orders";
 import { getSettings } from "@/lib/settings";
+import { createClient } from "@/lib/supabase/server";
 
 // Server-side guard. The database (RLS) enforces the same rule on every write.
 // Pages and server actions under /admin must still check access themselves.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const demo = (await requireAdminPage()) === "demo";
+  const access = await requireAdminPage();
+  const demo = access === "demo";
   const { a } = await getT();
   const ui = adminUi[await getLocale()];
   const settings = await getSettings();
+
+  // Two numbers worth seeing from any page: orders waiting to ship, and sizes about to run out.
+  const db = await createClient();
+  const [{ orders }, { count: lowCount }] = await Promise.all([
+    getAdminOrders(access),
+    db.from("variants").select("id", { count: "exact", head: true }).lte("stock", 3),
+  ]);
+  const toShip = orders.filter((o) => o.status === "paid").length;
 
   const groups = [
     { items: [{ href: "/admin", label: a.navOverview }] },
@@ -19,13 +30,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       title: a.navCatalog,
       items: [
         { href: "/admin/products", label: a.navProducts },
-        { href: "/admin/inventory", label: a.navInventory },
+        { href: "/admin/inventory", label: a.navInventory, badge: { n: lowCount ?? 0, tone: "danger" as const } },
       ],
     },
     {
       title: a.navSales,
       items: [
-        { href: "/admin/orders", label: a.navOrders },
+        { href: "/admin/orders", label: a.navOrders, badge: { n: toShip, tone: "orange" as const } },
         { href: "/admin/coupons", label: a.navCoupons },
       ],
     },

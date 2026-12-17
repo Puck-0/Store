@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/page-header";
 import { InventoryBoard, type StockRow as Row } from "@/components/admin/inventory-board";
 import { invUi } from "@/i18n/admin-ui";
 import { getLocale, getT } from "@/i18n/server";
@@ -14,7 +15,7 @@ export default async function InventoryPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-3xl font-extrabold">{a.invTitle}</h1>
+      <PageHeader icon="inventory" title={a.invTitle} />
       {error && <p role="alert" className="text-danger">{a.productsLoadFailed}</p>}
       {!error && !rows.length && <p className="text-muted">{a.invEmpty}</p>}
       {rows.length > 0 && <InventoryBoard rows={rows} t={{ ...invUi[await getLocale()], size: a.invSize }} />}

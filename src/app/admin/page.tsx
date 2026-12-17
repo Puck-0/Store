@@ -36,6 +36,15 @@ export default async function AdminPage() {
   const perDay = days.map((day) => sales.filter((o) => o.created_at.slice(0, 10) === day).reduce((sum, o) => sum + o.total_cents, 0));
   const peak = Math.max(...perDay, 1);
   const hasSales = perDay.some((v) => v > 0);
+  const total14 = perDay.reduce((s, v) => s + v, 0);
+  const last7 = perDay.slice(7).reduce((s, v) => s + v, 0);
+  const prev7 = perDay.slice(0, 7).reduce((s, v) => s + v, 0);
+  const delta = prev7 > 0 ? Math.round(((last7 - prev7) / prev7) * 100) : null;
+  // Best sellers: pairs sold per product across the loaded paid orders.
+  const sold = new Map<string, number>();
+  for (const o of sales) for (const i of o.order_items) sold.set(i.product_name, (sold.get(i.product_name) ?? 0) + i.quantity);
+  const best = [...sold.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4);
+  const bestMax = Math.max(...best.map(([, n]) => n), 1);
 
   const count = (status: string) => orders.filter((o) => o.status === status).length;
   const lane: { label: string; status: string; icon: IconName }[] = [
@@ -116,6 +125,46 @@ export default async function AdminPage() {
         ) : (
           <p className="py-8 text-center text-muted">{a.noSales}</p>
         )}
+        {hasSales && (
+          <dl className="grid grid-cols-3 gap-3 border-t border-line pt-4">
+            <div>
+              <dt className="text-xs text-muted">{ui.total}</dt>
+              <dd className="tech text-lg sm:text-2xl">{money(total14)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">{ui.avg}</dt>
+              <dd className="tech text-lg sm:text-2xl">{money(Math.round(total14 / DAYS))}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">{ui.week}</dt>
+              <dd className="tech text-lg sm:text-2xl">{money(last7)}</dd>
+              <dd className={`text-xs font-bold ${delta === null ? "text-muted" : delta >= 0 ? "text-success" : "text-danger"}`} dir="ltr">
+                {delta === null ? ui.noPrev : `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)}% ${ui.vsPrev}`}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </section>
+
+      <section className={`${card} flex flex-col gap-3`}>
+        <h2 className={`${h2} flex items-center gap-2`}><Icon name="star" className="size-5 text-orange" />{ui.best}</h2>
+        {!best.length && <p className="text-sm text-muted">{ui.noBest}</p>}
+        <ol className="flex flex-col gap-3">
+          {best.map(([name, n], i) => (
+            <li key={name} className="flex items-center gap-3">
+              <span className="tech grid size-9 shrink-0 place-items-center rounded-full bg-ink text-chalk">{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-3 text-sm">
+                  <strong className="truncate">{name}</strong>
+                  <span className="tech shrink-0 text-muted">{n} {ui.pairs}</span>
+                </span>
+                <span aria-hidden className="mt-1 block h-2 rounded-full bg-foreground/10">
+                  <span className={`block h-full rounded-full ${i === 0 ? "bg-orange" : "bg-accent"}`} style={{ width: `${Math.max(8, (n / bestMax) * 100)}%` }} />
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className={`${card} flex flex-col gap-3`}>

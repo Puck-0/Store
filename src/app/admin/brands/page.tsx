@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/page-header";
 import { BrandMark } from "@/components/store/brand-mark";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteButton } from "@/components/admin/delete-button";
@@ -21,10 +22,9 @@ export default async function BrandsPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold">{a.brandsTitle}</h1>
+      <PageHeader icon="brands" title={a.brandsTitle}>
         <p className="tech rounded-full bg-ink px-4 py-1.5 text-lg text-lime" dir="ltr">{withLogo}/{brands.length}</p>
-      </div>
+      </PageHeader>
       <p className="max-w-prose rounded-2xl border-s-4 border-blue bg-surface p-4 text-sm text-muted">{a.brandsHelp}</p>
       {error && <p role="alert" className="text-danger">{a.brandsLoadFailed}</p>}
       {!error && brands.length === 0 && <p className="py-8 text-center text-muted">{a.brandsEmpty}</p>}
