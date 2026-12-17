@@ -1,42 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
 import type { AccountCopy } from "@/i18n/account-copy";
-
-const KEY = "asport.size";
-const listeners = new Set<() => void>();
-let memory: string | null = null; // used when the browser blocks storage
-
-function read(): string | null {
-  try {
-    return localStorage.getItem(KEY) ?? memory;
-  } catch {
-    return memory;
-  }
-}
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  window.addEventListener("storage", cb);
-  return () => {
-    listeners.delete(cb);
-    window.removeEventListener("storage", cb);
-  };
-}
-function write(value: string | null) {
-  memory = value;
-  try {
-    if (value) localStorage.setItem(KEY, value);
-    else localStorage.removeItem(KEY);
-  } catch {
-    // storage blocked: the pick lives in memory until the page closes
-  }
-  listeners.forEach((f) => f());
-}
+import { setMySize, useMySize } from "@/lib/my-size";
 
 /** The shopper's EU size, kept in this browser only (a convenience, not account data), with a ruler that shows the foot length. */
 export function MySize({ sizes, copy }: { sizes: { eu: string; cm: number }[]; copy: AccountCopy }) {
-  const stored = useSyncExternalStore(subscribe, read, () => null);
+  const stored = useMySize();
   const picked = sizes.find((s) => s.eu === stored) ?? null;
 
   const lo = Math.floor(sizes[0].cm) - 0.5;
@@ -56,7 +26,7 @@ export function MySize({ sizes, copy }: { sizes: { eu: string; cm: number }[]; c
                 key={s.eu}
                 type="button"
                 aria-pressed={on}
-                onClick={() => write(on ? null : s.eu)}
+                onClick={() => setMySize(on ? null : s.eu)}
                 className={`display min-h-14 border-2 border-ink text-2xl tabular-nums transition-all ${
                   on ? "-translate-y-0.5 bg-lime shadow-[0.25rem_0.25rem_0_0_var(--ink)]" : "bg-surface hover:bg-lime/30"
                 }`}
@@ -107,7 +77,7 @@ export function MySize({ sizes, copy }: { sizes: { eu: string; cm: number }[]; c
             <Link href={`/products?size=${picked.eu}`} className="inline-flex min-h-12 items-center gap-2 bg-lime px-5 font-heading text-sm font-extrabold uppercase tracking-wider text-ink transition-colors hover:bg-white">
               {copy.sizeShop.replace("{size}", picked.eu)} <span aria-hidden>→</span>
             </Link>
-            <button type="button" onClick={() => write(null)} className="font-heading text-xs font-extrabold uppercase tracking-wider text-frame-muted underline underline-offset-4 hover:text-lime">
+            <button type="button" onClick={() => setMySize(null)} className="font-heading text-xs font-extrabold uppercase tracking-wider text-frame-muted underline underline-offset-4 hover:text-lime">
               {copy.sizeClear}
             </button>
             <span className="tech basis-full text-[0.65rem] uppercase tracking-wide text-frame-muted">{copy.sizeSaved}</span>

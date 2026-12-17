@@ -8,6 +8,7 @@ import { cartFeedback } from "@/lib/cart-feedback";
 import { useCart } from "@/components/cart/cart-provider";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM } from "@/lib/cart";
+import { useMySize } from "@/lib/my-size";
 import type { ProductColor } from "@/lib/types";
 
 // three.js is only fetched when a shopper opens the 3D tab.
@@ -39,7 +40,8 @@ export function ProductView({
 }) {
   const t = useT();
   const [colorId, setColorId] = useState(() => (colors.find((c) => c.variants.some((v) => v.stock > 0)) ?? colors[0])?.id);
-  const [size, setSize] = useState<string>();
+  const [picked, setPicked] = useState<string>();
+  const saved = useMySize();
   const [imageIndex, setImageIndex] = useState(0);
   const [mode, setMode] = useState<"photos" | "3d">("photos");
   const [needSize, setNeedSize] = useState(false);
@@ -65,6 +67,9 @@ export function ProductView({
   const color = colors.find((c) => c.id === colorId);
   const image = color?.images[imageIndex] ?? color?.images[0];
   const sizes = [...(color?.variants ?? [])].sort(bySize);
+  // The size chosen on this page wins; otherwise the shopper's saved size is pre-selected when this colour has it in stock.
+  const savedAvailable = saved !== null && sizes.some((v) => v.size === saved && v.stock > 0);
+  const size = picked ?? (savedAvailable ? saved! : undefined);
   const variant = sizes.find((v) => v.size === size && v.stock > 0);
   const inCart = cart.lines.find((l) => l.variantId === variant?.id)?.quantity ?? 0;
   const atMax = Boolean(variant) && inCart >= Math.min(variant!.stock, MAX_PER_ITEM);
@@ -248,7 +253,7 @@ export function ProductView({
                   aria-pressed={c.id === colorId}
                   onClick={() => {
                     setColorId(c.id);
-                    setSize(undefined);
+                    setPicked(undefined);
                     setImageIndex(0);
                     setMode("photos");
                   }}
@@ -279,7 +284,7 @@ export function ProductView({
                   disabled={v.stock === 0}
                   aria-pressed={v.size === size}
                   onClick={() => {
-                    setSize(v.size);
+                    setPicked(v.size);
                     setNeedSize(false);
                   }}
                   className="pv-size tech"
@@ -288,6 +293,12 @@ export function ProductView({
                 </button>
               ))}
             </div>
+            {saved && picked === undefined && (
+              <p className="mt-3 text-sm text-muted">
+                {(savedAvailable ? t.yourSize : t.yourSizeOut).replace("{size}", saved)}{" "}
+                <Link href="/account" className="underline underline-offset-4">{t.yourSizeChange}</Link>
+              </p>
+            )}
             {needSize && !variant && (
               <p id="size-error" role="alert" className="mt-3 font-semibold text-sale">
                 {t.chooseSize}
