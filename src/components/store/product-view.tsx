@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { flyToCart } from "@/lib/fly-to-cart";
+import { cartFeedback } from "@/lib/cart-feedback";
 import { useCart } from "@/components/cart/cart-provider";
 import { useT } from "@/i18n/client";
 import { MAX_PER_ITEM } from "@/lib/cart";
@@ -103,8 +103,8 @@ export function ProductView({
       sizeGroup.current?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
-    // The token always takes off from the button that was pressed.
-    flyToCart(button);
+    // Feedback only: the button ripples, then the cart jumps and shows +1 (nothing flies).
+    cartFeedback(button);
     await cart.setQuantity(variant.id, inCart + 1);
     setAddedId(variant.id);
   }
