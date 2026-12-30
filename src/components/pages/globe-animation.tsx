@@ -122,7 +122,7 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
 
       g.setTransform(cv.width / 500, 0, 0, cv.width / 500, 0, 0);
       g.clearRect(0, 0, 500, 500);
-      dot(250, 250, R + 16, orange, 0.2);
+      dot(250, 250, R + 16, lime);
       dot(250, 250, R, blue);
       for (const d of dots) {
         const [x, y, z] = project(d, globe.current.land);
