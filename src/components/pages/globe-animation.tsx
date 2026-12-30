@@ -41,18 +41,22 @@ function landDots() {
 const onPath = (a: number): Vec => [Math.cos(TILT) * Math.sin(a), Math.sin(TILT) * Math.sin(a), Math.cos(a)];
 
 const LABEL: Record<Locale, string> = {
-  ar: "طائرة تدور حول الكرة الأرضية. اضغط للإيقاف أو التشغيل.",
-  en: "A plane flies around the globe. Press to pause or play.",
-  fr: "Un avion fait le tour du globe. Appuyez pour mettre en pause ou relancer.",
+  ar: "طائرة تدور حول الكرة الأرضية. اضغط للإيقاف أو التشغيل، واسحب لتدوير الكرة.",
+  en: "A plane flies around the globe. Press to pause or play, drag to turn the globe.",
+  fr: "Un avion fait le tour du globe. Appuyez pour mettre en pause ou relancer, faites glisser pour tourner le globe.",
 };
 
 /**
  * A plane that flies endlessly around a dotted globe; the globe turns to keep the plane in view. Tap to pause or play.
+ * Dragging turns the globe only: the plane and its route stay where they are. On touch screens a vertical swipe still scrolls the page.
  * The colors come from the store theme. With reduced motion it starts paused, and it stops drawing while off screen.
  */
 export function GlobeAnimation({ locale }: { locale: Locale }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const playing = useRef(true);
+  const turn = useRef({ yaw: 0, pitch: 0, spin: 0 }); // how far the visitor has turned the globe, in radians
+  const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
+  const dragged = useRef(false); // the click that ends a drag must not pause the plane
 
   useEffect(() => {
     const cv = ref.current;
@@ -66,11 +70,11 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
     const jet = new Path2D("M30 0C30-3 26-4 21-4H8L-8-28H-15L-7-4H-19L-25-12H-29L-26 0L-29 12H-25L-19 4H-7L-15 28H-8L8 4H21C26 4 30 3 30 0Z");
     let lon0 = 0, lat0 = 0;
 
-    const project = ([x, y, z]: Vec, h = 1): Vec => {
-      const x1 = x * Math.cos(lon0) - z * Math.sin(lon0);
-      const z1 = x * Math.sin(lon0) + z * Math.cos(lon0);
-      const y2 = y * Math.cos(lat0) - z1 * Math.sin(lat0);
-      const z2 = y * Math.sin(lat0) + z1 * Math.cos(lat0);
+    const project = ([x, y, z]: Vec, h = 1, lon = lon0, lat = lat0): Vec => {
+      const x1 = x * Math.cos(lon) - z * Math.sin(lon);
+      const z1 = x * Math.sin(lon) + z * Math.cos(lon);
+      const y2 = y * Math.cos(lat) - z1 * Math.sin(lat);
+      const z2 = y * Math.sin(lat) + z1 * Math.cos(lat);
       return [250 + x1 * R * h, 250 - y2 * R * h, z2];
     };
     const dot = (x: number, y: number, r: number, fill: string, alpha = 1) => {
@@ -93,8 +97,11 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
       g.clearRect(0, 0, 500, 500);
       dot(250, 250, R + 16, orange, 0.2);
       dot(250, 250, R, blue);
+      // the land also follows the visitor's drag; the route below does not
+      const lon = lon0 + turn.current.yaw;
+      const lat = Math.max(-80 * D, Math.min(80 * D, lat0 + turn.current.pitch));
       for (const d of dots) {
-        const [x, y, z] = project(d);
+        const [x, y, z] = project(d, 1, lon, lat);
         if (z > 0) dot(x, y, 1.9 + 1.6 * z, orange, 0.65 + 0.3 * z);
       }
 
@@ -155,6 +162,11 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
       if (cv.width !== size) cv.width = cv.height = size;
       if (playing.current && last !== null) t += Math.min(0.05, (now - last) / 1000);
       last = now;
+      if (!drag.current) {
+        // a short glide after letting go
+        turn.current.yaw += turn.current.spin;
+        turn.current.spin *= 0.93;
+      }
       draw(t);
       frame = requestAnimationFrame(tick);
     };
@@ -175,20 +187,60 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
     playing.current = !playing.current;
   };
 
+  const turnBy = (yaw: number, pitch: number) => {
+    turn.current.yaw += yaw;
+    turn.current.pitch = Math.max(-1, Math.min(1, turn.current.pitch + pitch));
+  };
+  const release = () => {
+    drag.current = null;
+  };
+
   return (
     <canvas
       ref={ref}
       role="button"
       tabIndex={0}
       aria-label={LABEL[locale]}
-      onClick={toggle}
+      onClick={() => {
+        if (!dragged.current) toggle();
+        dragged.current = false;
+      }}
+      onPointerDown={(e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+        dragged.current = false;
+        turn.current.spin = 0;
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (!d || d.id !== e.pointerId) return;
+        const dx = e.clientX - d.x;
+        const dy = e.clientY - d.y;
+        if (!d.moved) {
+          if (Math.hypot(dx, dy) < 6) return; // still a tap
+          d.moved = dragged.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+        const radius = (e.currentTarget.clientWidth * R) / 500;
+        turnBy(-dx / radius, dy / radius);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) turn.current.spin = -dx / radius;
+        d.x = e.clientX;
+        d.y = e.clientY;
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onLostPointerCapture={release}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
+        const step = { ArrowLeft: [0.2, 0], ArrowRight: [-0.2, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[e.key];
+        if (step) {
+          e.preventDefault();
+          turnBy(step[0], step[1]);
+        } else if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           toggle();
         }
       }}
-      className="mx-auto block aspect-square w-[calc(100%-2rem)] max-w-[28rem] cursor-pointer"
+      className="mx-auto block aspect-square w-[calc(100%-2rem)] max-w-[28rem] cursor-grab touch-pan-y select-none active:cursor-grabbing"
     />
   );
 }
