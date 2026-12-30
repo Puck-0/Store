@@ -12,7 +12,7 @@ specs and 3D will not appear until the SQL is run.
 Space Grotesk was removed. Run `npm install`.
 
 ## 3. Design system (one place: `src/app/globals.css`)
-Colors: Ink #101114, Chalk #EAE9E2, Electric Blue #405CE8 (signature), Acid Lime #C5D94B, Signal Orange #F07835.
+Colors: Ink #080a0d, Chalk #EAE9E2, Electric Blue #1f5efb (signature), Acid Lime #b5e206, Signal Orange #fc6f1f.
 Roles: Anton = `.display` headlines only, Montserrat = headings/buttons/prices, Tourney = `.tech` numbers, Inter = body.
 Text on blue buttons is white (Chalk on blue is only about 4.4:1).
 

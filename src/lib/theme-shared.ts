@@ -1,6 +1,6 @@
 export type Theme = { accent: string; highlight: string; dark: string; light: string; signal: string };
 
-export const defaultTheme: Theme = { accent: "#405ce8", highlight: "#c5d94b", dark: "#101114", light: "#eae9e2", signal: "#f07835" };
+export const defaultTheme: Theme = { accent: "#1f5efb", highlight: "#b5e206", dark: "#080a0d", light: "#eae9e2", signal: "#fc6f1f" };
 export const themeKeys = Object.keys(defaultTheme) as (keyof Theme)[];
 
 const luminance = (hex: string) => {

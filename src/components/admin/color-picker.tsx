@@ -20,7 +20,7 @@ function normalize(input: string): string | null {
 /** Black or white, whichever stays readable on top of this colour. */
 function inkFor(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#101114" : "#ffffff";
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#080a0d" : "#ffffff";
 }
 
 /** Our own colour picker (the browser's built-in one looks different on every phone). Submits as a normal `hex` field. */

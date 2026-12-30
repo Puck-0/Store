@@ -43,9 +43,9 @@ export function BrandHeroLogo({ brand, svg: own, idKey, className = "" }: { bran
             ))}
           </clipPath>
           <linearGradient id={`${id}-g`} x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stopColor="#c5d94b" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#c5d94b" stopOpacity="1" />
-            <stop offset="1" stopColor="#c5d94b" stopOpacity="0" />
+            <stop offset="0" stopColor="#b5e206" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#b5e206" stopOpacity="1" />
+            <stop offset="1" stopColor="#b5e206" stopOpacity="0" />
           </linearGradient>
         </defs>
         {svg.paths.map((d, i) => (

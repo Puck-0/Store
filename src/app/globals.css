@@ -26,11 +26,11 @@
 */
 :root {
   color-scheme: light;
-  --ink: #101114;
+  --ink: #080a0d;
   --chalk: #eae9e2;
-  --blue: #405ce8;
-  --lime: #c5d94b;
-  --orange: #f07835;
+  --blue: #1f5efb;
+  --lime: #b5e206;
+  --orange: #fc6f1f;
 
   --background: var(--chalk);
   --foreground: var(--ink);
@@ -41,8 +41,8 @@
   --frame-fg: var(--chalk);
   --frame-muted: #a3a6ad;
   --accent: var(--blue); /* primary actions */
-  --accent-hover: #3249c4;
-  --accent-ink: #ffffff; /* text on blue (Chalk would be 4.4:1, white is 5.4:1) */
+  --accent-hover: #194bc9;
+  --accent-ink: #ffffff; /* text on blue (Chalk would be 4.3:1, white is 5.2:1) */
   --success: #1f7a43;
   --warning: var(--orange);
   --danger: #c81e1e;
@@ -438,7 +438,7 @@ html:lang(ar) body {
   background: var(--lime);
   color: var(--ink);
   border-radius: 0.2rem;
-  box-shadow: 0 18px 40px -8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(16 17 20 / 0.9);
+  box-shadow: 0 18px 40px -8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(8 10 13 / 0.9);
   animation: bp-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .bp-card[data-state="closed"] .bp-body {
@@ -447,7 +447,7 @@ html:lang(ar) body {
 .bp-stripes {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(135deg, rgb(16 17 20 / 0.07) 0 7px, transparent 7px 14px);
+  background: repeating-linear-gradient(135deg, rgb(8 10 13 / 0.07) 0 7px, transparent 7px 14px);
   animation: bp-stripes 1.2s linear infinite;
 }
 .bp-ring {
@@ -503,14 +503,14 @@ html:lang(ar) body {
   height: 0.75rem;
   margin-left: -0.375rem;
   background: var(--lime);
-  box-shadow: 1px 1px 0 0 rgb(16 17 20 / 0.9);
+  box-shadow: 1px 1px 0 0 rgb(8 10 13 / 0.9);
   transform: rotate(45deg);
   animation: bp-tip 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
 }
 .bp-card[data-below] .bp-tip {
   top: -0.3rem;
   bottom: auto;
-  box-shadow: -1px -1px 0 0 rgb(16 17 20 / 0.9);
+  box-shadow: -1px -1px 0 0 rgb(8 10 13 / 0.9);
 }
 .bp-card[data-state="closed"] .bp-tip {
   opacity: 0;
@@ -1697,8 +1697,8 @@ a.pv-trust-link:hover {
   --rc-desk: #14161a;
   position: relative;
   background:
-    radial-gradient(60rem 28rem at 12% -8%, rgb(64 92 232 / 0.3), transparent 62%),
-    radial-gradient(44rem 26rem at 96% 108%, rgb(197 217 75 / 0.14), transparent 62%),
+    radial-gradient(60rem 28rem at 12% -8%, rgb(31 94 251 / 0.3), transparent 62%),
+    radial-gradient(44rem 26rem at 96% 108%, rgb(181 226 6 / 0.14), transparent 62%),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 64px),
     repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 64px),
     var(--rc-desk);
@@ -1798,7 +1798,7 @@ a.pv-trust-link:hover {
   padding: 1.5rem 1.25rem 0;
   color: var(--ink);
   background:
-    repeating-linear-gradient(0deg, rgb(16 17 20 / 0.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(8 10 13 / 0.028) 0 1px, transparent 1px 3px),
     radial-gradient(18rem 9rem at 85% 0%, rgb(255 255 255 / 0.9), transparent 70%),
     linear-gradient(180deg, #fffef8, var(--rc-paper));
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--z) 100%;
@@ -1806,9 +1806,9 @@ a.pv-trust-link:hover {
 }
 .rc--cancelled .rc-paper {
   background:
-    linear-gradient(115deg, transparent 38%, rgb(16 17 20 / 0.06) 39%, transparent 41%),
+    linear-gradient(115deg, transparent 38%, rgb(8 10 13 / 0.06) 39%, transparent 41%),
     linear-gradient(62deg, transparent 58%, rgb(255 255 255 / 0.5) 59%, transparent 61%),
-    repeating-linear-gradient(0deg, rgb(16 17 20 / 0.03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(8 10 13 / 0.03) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, #ecebe1, var(--rc-paper));
 }
 /* cancelled receipt: crumpled once, then smoothed flat (soft creases only) */
@@ -1843,7 +1843,7 @@ a.pv-trust-link:hover {
 }
 .rc-rule {
   height: 0;
-  border-top: 2px dashed rgb(16 17 20 / 0.32);
+  border-top: 2px dashed rgb(8 10 13 / 0.32);
 }
 .rc-rule--double {
   border-top: 5px double var(--ink);
@@ -1936,8 +1936,8 @@ a.pv-trust-link:hover {
   gap: 0.5rem;
   margin: 0.35rem -1.25rem 0;
   padding: 0.75rem 1.25rem 0.1rem;
-  border-top: 2px dashed rgb(16 17 20 / 0.42);
-  color: rgb(16 17 20 / 0.55);
+  border-top: 2px dashed rgb(8 10 13 / 0.42);
+  color: rgb(8 10 13 / 0.55);
   font-size: 0.58rem;
   font-weight: 800;
   letter-spacing: 0.26em;
@@ -2044,8 +2044,8 @@ a.pv-trust-link:hover {
 .ac-hero {
   background-color: var(--frame);
   background-image:
-    radial-gradient(46rem 24rem at 88% 0%, rgb(64 92 232 / 0.4), transparent 62%),
-    radial-gradient(34rem 20rem at 0% 100%, rgb(197 217 75 / 0.12), transparent 62%),
+    radial-gradient(46rem 24rem at 88% 0%, rgb(31 94 251 / 0.4), transparent 62%),
+    radial-gradient(34rem 20rem at 0% 100%, rgb(181 226 6 / 0.12), transparent 62%),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 64px),
     repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 64px);
 }
@@ -2110,14 +2110,14 @@ a.pv-trust-link:hover {
   background: linear-gradient(135deg, #3a1a0a 0%, var(--orange) 62%, #b34a15 100%);
 }
 .mc[data-tier="3"] {
-  background: linear-gradient(135deg, #0b0c0e 0%, #1c1f12 55%, #101114 100%);
+  background: linear-gradient(135deg, #0b0c0e 0%, #1c1f12 55%, #080a0d 100%);
 }
 .mc::before {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    conic-gradient(from 200deg at var(--gx) var(--gy), transparent, rgb(197 217 75 / 0.55), rgb(240 120 53 / 0.45), rgb(64 92 232 / 0.55), transparent 80%);
+    conic-gradient(from 200deg at var(--gx) var(--gy), transparent, rgb(181 226 6 / 0.55), rgb(252 111 31 / 0.45), rgb(31 94 251 / 0.55), transparent 80%);
   mix-blend-mode: overlay;
   opacity: 0.65;
   pointer-events: none;

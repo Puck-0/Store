@@ -15,7 +15,7 @@ const BRAND_INFO: Record<string, BrandInfo> = {
       fr: "Chaussures de performance bâties sur l'air, la vitesse et le swoosh.",
       ar: "أحذية أداء قائمة على الهواء والسرعة والشعار الشهير.",
     },
-    accent: "#f07835",
+    accent: "#fc6f1f",
   },
   adidas: {
     year: 1949,
@@ -25,7 +25,7 @@ const BRAND_INFO: Record<string, BrandInfo> = {
       fr: "Trois bandes d'héritage sportif, de la piste à la rue.",
       ar: "ثلاثة خطوط من إرث الرياضة، من الملعب إلى الشارع.",
     },
-    accent: "#405ce8",
+    accent: "#1f5efb",
   },
   puma: {
     year: 1948,
@@ -35,7 +35,7 @@ const BRAND_INFO: Record<string, BrandInfo> = {
       fr: "Sport et style urbain, menés par le félin bondissant.",
       ar: "رياضة وأسلوب شارع، يقودهما الفهد القافز.",
     },
-    accent: "#c5d94b",
+    accent: "#b5e206",
   },
   newbalance: {
     year: 1906,
