@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DemoNote } from "@/components/demo-note";
-import { RouteAnimation } from "@/components/pages/route-animation";
+import { GlobeAnimation } from "@/components/pages/globe-animation";
 import { FeeCalculator } from "@/components/pages/shipping-widgets";
 import { BoxIcon, ConfirmIcon, HomeIcon, RefundIcon, TruckIcon, WriteIcon } from "@/components/pages/ship-icons";
 import { InView } from "@/components/ui/in-view";
@@ -51,7 +51,7 @@ export async function ShippingPage({ page, locale }: { page: InfoPage; locale: L
           ))}
         </ul>
       </div>
-      <RouteAnimation />
+      <GlobeAnimation locale={locale} />
       <div className="container-page pb-10 pt-6">
         <DemoNote />
       </div>
