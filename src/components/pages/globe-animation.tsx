@@ -6,6 +6,7 @@ import type { Locale } from "@/config/store";
 const D = Math.PI / 180;
 const R = 205; // globe radius on the 500 x 500 drawing
 const TILT = 32 * D; // tilt of the flight path against the equator
+const CRUISE = 0.45; // how fast the land passes under the plane, in radians per second
 
 type Vec = [number, number, number];
 
@@ -43,10 +44,8 @@ const onPath = (a: number): Vec => [Math.cos(TILT) * Math.sin(a), Math.sin(TILT)
 
 type Mat = [Vec, Vec, Vec];
 
-const IDENTITY: Mat = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const apply = (m: Mat, [x, y, z]: Vec) => m.map((r) => r[0] * x + r[1] * y + r[2] * z) as Vec;
 const mul = (a: Mat, b: Mat) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j])) as Mat;
-const transpose = (m: Mat) => m.map((_, i) => [m[0][i], m[1][i], m[2][i]]) as Mat;
 
 /** The view that follows the plane at time `t`: turns by its longitude, then tilts by part of its latitude. */
 function camera(t: number): Mat {
@@ -63,29 +62,33 @@ function screenTurn(right: number, down: number): Mat {
 }
 
 const LABEL: Record<Locale, string> = {
-  ar: "طائرة تدور حول الكرة الأرضية. اضغط للإيقاف أو التشغيل، واسحب لتدوير الكرة.",
-  en: "A plane flies around the globe. Press to pause or play, drag to turn the globe.",
-  fr: "Un avion fait le tour du globe. Appuyez pour mettre en pause ou relancer, faites glisser pour tourner le globe.",
+  ar: "طائرة تدور حول الكرة الأرضية. اسحب لتغيير مسار الرحلة.",
+  en: "A plane flies around the globe. Drag to change the course of the flight.",
+  fr: "Un avion fait le tour du globe. Faites glisser pour changer le cap du vol.",
 };
 
 /**
- * A plane that flies endlessly around a dotted globe; the globe turns to keep the plane in view. Tap to pause or play.
- * The globe also turns like a real one under the finger, in every direction; only the land moves, the plane and its route stay.
- * Touches inside the circle turn the globe, touches around it scroll the page.
- * The colors come from the store theme. With reduced motion it starts paused, and it stops drawing while off screen.
+ * A plane that flies endlessly around a dotted globe. It never stops, not even while the globe is held. Dragging steers: it
+ * changes which part of the world passes under the plane, but the land can never be pushed back against the flight. The plane
+ * and its route on screen stay where they are. Touches inside the circle steer, touches around it scroll the page.
+ * The colors come from the store theme. With reduced motion nothing moves by itself, and it stops drawing while off screen.
  */
 export function GlobeAnimation({ locale }: { locale: Locale }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const playing = useRef(true);
-  // `land` is how the visitor has turned the globe; `spin` is what is left of the last flick
-  const globe = useRef({ land: IDENTITY, spin: [0, 0] as [number, number], t: 0 });
-  const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
-  const dragged = useRef(false); // the click that ends a drag must not pause the plane
+  // `land` is how the globe is turned on screen, `heading` where the plane points, `spin` what is left of the last flick
+  const globe = useRef({ land: camera(0), heading: [1, 0] as [number, number], spin: [0, 0] as [number, number] });
+  const drag = useRef<{ id: number; x: number; y: number; at: number } | null>(null);
 
-  /** Turns the globe by angles seen on screen, whatever way it is facing. */
-  const turnBy = useCallback((right: number, down: number) => {
-    const view = camera(globe.current.t);
-    globe.current.land = mul(transpose(view), mul(screenTurn(right, down), mul(view, globe.current.land)));
+  /**
+   * Moves the land by angles seen on screen. The part that would push it the way the plane points (flying backwards) is
+   * dropped; sideways and forward moves pass. Returns what was actually applied.
+   */
+  const steer = useCallback((right: number, down: number): [number, number] => {
+    const [fx, fy] = globe.current.heading;
+    const back = Math.max(0, right * fx + down * fy);
+    const move: [number, number] = [right - back * fx, down - back * fy];
+    globe.current.land = mul(screenTurn(...move), globe.current.land);
+    return move;
   }, []);
 
   useEffect(() => {
@@ -114,16 +117,15 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
 
     const draw = (t: number) => {
       const a = t * 0.55;
-      const view = camera(t);
+      const view = camera(t); // only the route follows this view; the land has its own turn
       const path = (u: number) => project(onPath(u), view, 1.13);
 
       g.setTransform(cv.width / 500, 0, 0, cv.width / 500, 0, 0);
       g.clearRect(0, 0, 500, 500);
       dot(250, 250, R + 16, orange, 0.2);
       dot(250, 250, R, blue);
-      const land = mul(view, globe.current.land);
       for (const d of dots) {
-        const [x, y, z] = project(d, land);
+        const [x, y, z] = project(d, globe.current.land);
         if (z > 0) dot(x, y, 1.9 + 1.6 * z, orange, 0.65 + 0.3 * z);
       }
 
@@ -159,6 +161,8 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
       g.globalAlpha = 1;
 
       const at = path(a), next = path(a + 0.02), prev = path(a - 0.02);
+      const length = Math.hypot(next[0] - prev[0], next[1] - prev[1]);
+      globe.current.heading = [(next[0] - prev[0]) / length, (next[1] - prev[1]) / length];
       g.save();
       g.translate(at[0], at[1] + Math.sin(t * 3) * 3);
       g.rotate(Math.atan2(next[1] - prev[1], next[0] - prev[0]));
@@ -175,25 +179,25 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
       g.restore();
     };
 
-    playing.current = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const moving = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ball = globe.current;
-    ball.t = playing.current ? 0 : 2;
+    let t = moving ? 0 : 2;
     let last: number | null = null;
     let frame = 0;
     const tick = (now: number) => {
       const size = Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio));
       if (cv.width !== size) cv.width = cv.height = size;
-      const before = ball.t;
-      if (playing.current && last !== null) ball.t += Math.min(0.05, (now - last) / 1000);
+      const dt = moving && last !== null ? Math.min(0.05, (now - last) / 1000) : 0;
+      t += dt;
       last = now;
-      if (drag.current) {
-        // the globe stays put under the finger while the plane flies on
-        ball.land = mul(transpose(camera(ball.t)), mul(camera(before), ball.land));
-      } else if (Math.hypot(...ball.spin) > 0.0005) {
-        turnBy(...ball.spin);
-        ball.spin = [ball.spin[0] * 0.94, ball.spin[1] * 0.94];
+      // the flight itself: the land always passes under the plane, held or not
+      const [fx, fy] = ball.heading;
+      steer(-fx * CRUISE * dt, -fy * CRUISE * dt);
+      if (!drag.current && Math.hypot(...ball.spin) > 0.0005) {
+        const [x, y] = steer(...ball.spin);
+        ball.spin = [x * 0.94, y * 0.94];
       }
-      draw(ball.t);
+      draw(t);
       frame = requestAnimationFrame(tick);
     };
 
@@ -207,47 +211,36 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
       io.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [turnBy]);
+  }, [steer]);
 
-  const toggle = () => {
-    playing.current = !playing.current;
-  };
-
-  const release = () => {
+  const release = (e: React.PointerEvent) => {
+    // a finger that rested before lifting does not flick the globe
+    if (drag.current && e.timeStamp - drag.current.at > 100) globe.current.spin = [0, 0];
     drag.current = null;
   };
 
   return (
     <canvas
       ref={ref}
-      role="button"
+      role="application"
       tabIndex={0}
       aria-label={LABEL[locale]}
-      onClick={() => {
-        if (!dragged.current) toggle();
-        dragged.current = false;
-      }}
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         if (!e.isPrimary || e.button !== 0) return;
-        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
-        dragged.current = false;
+        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp };
         globe.current.spin = [0, 0];
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
         const d = drag.current;
         if (!d || d.id !== e.pointerId) return;
-        const dx = e.clientX - d.x;
-        const dy = e.clientY - d.y;
-        if (!d.moved) {
-          if (Math.hypot(dx, dy) < 6) return; // still a tap
-          d.moved = dragged.current = true;
-        }
         const radius = (e.currentTarget.clientWidth * R) / 500;
-        turnBy(dx / radius, dy / radius);
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) globe.current.spin = [dx / radius, dy / radius];
+        const move = steer((e.clientX - d.x) / radius, (e.clientY - d.y) / radius);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) globe.current.spin = move;
         d.x = e.clientX;
         d.y = e.clientY;
+        d.at = e.timeStamp;
       }}
       onPointerUp={release}
       onPointerCancel={release}
@@ -256,13 +249,10 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
         const step = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[e.key];
         if (step) {
           e.preventDefault();
-          turnBy(step[0], step[1]);
-        } else if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          toggle();
+          steer(step[0], step[1]);
         }
       }}
-      className="mx-auto block aspect-square w-[calc(100%-2rem)] max-w-[28rem] cursor-grab touch-none select-none rounded-full active:cursor-grabbing"
+      className="mx-auto block aspect-square w-[calc(100%-2rem)] max-w-[28rem] cursor-grab touch-none select-none rounded-full [-webkit-touch-callout:none] active:cursor-grabbing"
     />
   );
 }
