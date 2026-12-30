@@ -103,7 +103,7 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
       const [x, y, z] = apply(view, v);
       return [250 + x * R * h, 250 - y * R * h, z];
     };
-    const dot = (x: number, y: number, r: number, fill: string | CanvasGradient, alpha = 1) => {
+    const dot = (x: number, y: number, r: number, fill: string, alpha = 1) => {
       g.globalAlpha = alpha;
       g.fillStyle = fill;
       g.beginPath();
@@ -126,13 +126,6 @@ export function GlobeAnimation({ locale }: { locale: Locale }) {
         const [x, y, z] = project(d, land);
         if (z > 0) dot(x, y, 1.9 + 1.6 * z, orange, 0.65 + 0.3 * z);
       }
-
-      // light from the top left, so it reads as a ball
-      const shade = g.createRadialGradient(180, 170, 20, 250, 250, R);
-      shade.addColorStop(0, "rgba(255,255,255,.18)");
-      shade.addColorStop(0.55, "rgba(0,0,0,0)");
-      shade.addColorStop(1, "rgba(0,0,0,.38)");
-      dot(250, 250, R, shade);
 
       // fading trail behind the plane
       g.lineCap = "round";
